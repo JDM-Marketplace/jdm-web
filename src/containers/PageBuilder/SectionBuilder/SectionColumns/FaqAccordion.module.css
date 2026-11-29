@@ -2,8 +2,9 @@
 
 .root {
   box-sizing: border-box;
+  /* Fills the section's content width, like the cards above it on the home page. Pages that
+     want a narrower FAQ (How it works, Sell) limit the section in PageBuilder.module.css. */
   width: 100%;
-  max-width: 880px;
   overflow: hidden;
   counter-reset: faq;
   border: 1.5px solid var(--colorGrey700);
