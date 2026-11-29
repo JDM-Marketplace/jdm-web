@@ -4,10 +4,12 @@
  */
 import React from 'react';
 import classNames from 'classnames';
+import { useLocation } from 'react-router-dom';
 
 import { ACCOUNT_SETTINGS_PAGES } from '../../../../routing/routeConfiguration';
 import { FormattedMessage } from '../../../../util/reactIntl';
 import { ensureCurrentUser } from '../../../../util/data';
+import { authReturnLinkState } from '../../../../util/routes';
 
 import {
   AvatarLarge,
@@ -92,6 +94,7 @@ const TopbarMobileMenu = props => {
     onLogout,
     showCreateListingsLink,
   } = props;
+  const location = useLocation();
 
   const user = ensureCurrentUser(currentUser);
 
@@ -113,13 +116,13 @@ const TopbarMobileMenu = props => {
 
   if (!isAuthenticated) {
     const signup = (
-      <NamedLink name="SignupPage" className={css.signupLink}>
+      <NamedLink name="SignupPage" className={css.signupLink} to={authReturnLinkState(location)}>
         <FormattedMessage id="TopbarMobileMenu.signupLink" />
       </NamedLink>
     );
 
     const login = (
-      <NamedLink name="LoginPage" className={css.loginLink}>
+      <NamedLink name="LoginPage" className={css.loginLink} to={authReturnLinkState(location)}>
         <FormattedMessage id="TopbarMobileMenu.loginLink" />
       </NamedLink>
     );

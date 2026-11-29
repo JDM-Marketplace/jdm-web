@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
 import { useRouteConfiguration } from '../../../../context/routeConfigurationContext.js';
-import { matchPathname } from '../../../../util/routes.js';
+import { authReturnLinkState, matchPathname } from '../../../../util/routes.js';
 
 import { NamedLink, ExternalLink } from '../../../../components/index.js';
 import css from './Link.module.css';
@@ -47,10 +47,13 @@ export const Link = React.forwardRef((props, ref) => {
     const matchedRoutes = matchPathname(testURL.pathname, routes);
     if (matchedRoutes.length > 0) {
       const found = matchedRoutes[0];
-      if (isAuthenticated && AUTH_PAGE_NAMES.includes(found.route.name)) {
+      const isAuthLink = AUTH_PAGE_NAMES.includes(found.route.name);
+      if (isAuthenticated && isAuthLink) {
         return <NamedLink name={SIGNED_IN_AUTH_LINK_TARGET} {...linkProps} ref={ref} />;
       }
-      const to = { search: testURL.search, hash: testURL.hash };
+      // Signed out: back to this page after logging in (client feedback V1 #13)
+      const returnState = isAuthLink ? authReturnLinkState(location) : {};
+      const to = { search: testURL.search, hash: testURL.hash, ...returnState };
       return (
         <NamedLink name={found.route.name} params={found.params} to={to} {...linkProps} ref={ref} />
       );

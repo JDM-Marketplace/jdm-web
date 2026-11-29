@@ -6,6 +6,7 @@ import {
   replaceParamsInHref,
   matchPathname,
   pathByRouteName,
+  authReturnLinkState,
 } from './routes';
 
 const layoutConfig = {
@@ -19,7 +20,9 @@ describe('util/routes.js', () => {
   describe('createResourceLocatorString', () => {
     it('should return meaningful strings if parameters are not needed', () => {
       // default links without params in path or search query
-      expect(createResourceLocatorString('SearchPage', routes, undefined, undefined)).toEqual('/s/');
+      expect(createResourceLocatorString('SearchPage', routes, undefined, undefined)).toEqual(
+        '/s/'
+      );
       expect(createResourceLocatorString('SearchPage', routes, {}, {})).toEqual('/s/');
     });
 
@@ -200,5 +203,32 @@ describe('util/routes.js', () => {
         'https://buy.example.com/path?client_reference_id=00000000-aaaa-bbbb-cccc-ffffffffffff&prefilled_email=user%40example.com&prefilled_userId=00000000-aaaa-bbbb-cccc-ffffffffffff'
       );
     });
+  });
+});
+
+describe('authReturnLinkState', () => {
+  it('returns to the current page, with its query and hash', () => {
+    expect(
+      authReturnLinkState({ pathname: '/l/s15/abc/', search: '?x=1', hash: '#specs' })
+    ).toEqual({ state: { from: '/l/s15/abc/?x=1#specs' } });
+    expect(authReturnLinkState({ pathname: '/jdm-cars/nissan/', search: '', hash: '' })).toEqual({
+      state: { from: '/jdm-cars/nissan/' },
+    });
+  });
+
+  it('leaves out the open phone menu or search', () => {
+    expect(
+      authReturnLinkState({ pathname: '/jdm-cars/', search: '?mobilemenu=open', hash: '' })
+    ).toEqual({ state: { from: '/jdm-cars/' } });
+    expect(
+      authReturnLinkState({ pathname: '/s/', search: '?page=2&mobilesearch=open', hash: '' })
+    ).toEqual({ state: { from: '/s/?page=2' } });
+  });
+
+  it('adds nothing on the home page or the auth pages', () => {
+    ['/', '/login/', '/signup/', '/signup/buyer/', '/confirm/', '/reset-password/'].forEach(
+      pathname => expect(authReturnLinkState({ pathname })).toEqual({})
+    );
+    expect(authReturnLinkState(undefined)).toEqual({});
   });
 });

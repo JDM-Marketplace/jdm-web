@@ -15,6 +15,30 @@ const findRouteByName = (nameToFind, routes) => routes.find(route => route.name 
  */
 export const withTrailingSlash = path => (path.endsWith('/') ? path : `${path}/`);
 
+// Login, signup and the other auth pages: a Log in link there has no page to come back to
+const TOPBAR_PARAMS = ['mobilemenu', 'mobilesearch'];
+const AUTH_PATH = /^\/(login|signup|confirm|recover-password|reset-password|verify-email)(\/|$)/;
+
+/**
+ * Router state for a "Log in" / "Sign up" link, so the visitor comes back to the page they are on
+ * once they are in (AuthenticationPage redirects to location.state.from). Client feedback V1 #13.
+ * Nothing on the home page, which is where the login page goes by default, or on auth pages.
+ *
+ * @param {Object} location current router location
+ * @returns {{ state?: { from: string } }} props for NamedLink's `to`
+ */
+export const authReturnLinkState = location => {
+  const { pathname = '/', search = '', hash = '' } = location || {};
+  if (pathname === '/' || AUTH_PATH.test(pathname)) {
+    return {};
+  }
+  // The phone menu and search open with these params: come back to the page, not the open menu
+  const params = new URLSearchParams(search);
+  TOPBAR_PARAMS.forEach(param => params.delete(param));
+  const query = params.toString();
+  return { state: { from: `${pathname}${query ? `?${query}` : ''}${hash}` } };
+};
+
 /**
  * E.g. ```const toListingPath = toPathByRouteName('ListingPage', routes);```
  * Then we can generate listing paths with given params (```toListingPath({ id: uuidX })```)

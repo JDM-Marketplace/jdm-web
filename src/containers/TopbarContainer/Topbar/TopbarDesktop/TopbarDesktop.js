@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import classNames from 'classnames';
+import { useLocation } from 'react-router-dom';
 
 import { FormattedMessage } from '../../../../util/reactIntl';
+import { authReturnLinkState } from '../../../../util/routes';
 import { ACCOUNT_SETTINGS_PAGES } from '../../../../routing/routeConfiguration';
 import { showCreateListingLinkForUser } from '../../../../util/userHelpers';
 import {
@@ -20,9 +22,16 @@ import CustomLinksMenu from './CustomLinksMenu/CustomLinksMenu';
 
 import css from './TopbarDesktop.module.css';
 
+// Log in / Sign up bring the visitor back to this page afterwards (client feedback V1 #13)
 const SignupLink = () => {
+  const location = useLocation();
   return (
-    <NamedLink id="signup-link" name="SignupPage" className={css.topbarLink}>
+    <NamedLink
+      id="signup-link"
+      name="SignupPage"
+      className={css.topbarLink}
+      to={authReturnLinkState(location)}
+    >
       <span className={css.topbarLinkLabel}>
         <FormattedMessage id="TopbarDesktop.signup" />
       </span>
@@ -31,8 +40,14 @@ const SignupLink = () => {
 };
 
 const LoginLink = () => {
+  const location = useLocation();
   return (
-    <NamedLink id="login-link" name="LoginPage" className={css.topbarLink}>
+    <NamedLink
+      id="login-link"
+      name="LoginPage"
+      className={css.topbarLink}
+      to={authReturnLinkState(location)}
+    >
       <span className={css.topbarLinkLabel}>
         <FormattedMessage id="TopbarDesktop.login" />
       </span>
