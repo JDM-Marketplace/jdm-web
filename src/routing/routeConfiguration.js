@@ -27,6 +27,8 @@ const ListingPageCoverPhoto = loadable(() => import(/* webpackChunkName: "Listin
 const ListingPageCarousel = loadable(() => import(/* webpackChunkName: "ListingPageCarousel" */ /* webpackPrefetch: true */ '../containers/ListingPage/ListingPageCarousel'));
 const ManageListingsPage = loadable(() => import(/* webpackChunkName: "ManageListingsPage" */ '../containers/ManageListingsPage/ManageListingsPage'));
 const FavoritesPage = loadable(() => import(/* webpackChunkName: "FavoritesPage" */ '../containers/FavoritesPage/FavoritesPage'));
+const BlogPage = loadable(() => import(/* webpackChunkName: "BlogPage" */ '../containers/BlogPage/BlogPage'));
+const BlogPostPage = loadable(() => import(/* webpackChunkName: "BlogPostPage" */ '../containers/BlogPostPage/BlogPostPage'));
 const ManageAccountPage = loadable(() => import(/* webpackChunkName: "ManageAccountPage" */ '../containers/ManageAccountPage/ManageAccountPage'));
 const PasswordChangePage = loadable(() => import(/* webpackChunkName: "PasswordChangePage" */ '../containers/PasswordChangePage/PasswordChangePage'));
 const PasswordRecoveryPage = loadable(() => import(/* webpackChunkName: "PasswordRecoveryPage" */ '../containers/PasswordRecoveryPage/PasswordRecoveryPage'));
@@ -529,6 +531,28 @@ const routeConfiguration = (layoutConfig, accessControlConfig) => {
       path: '/preview',
       name: 'PreviewResolverPage',
       component: PreviewResolverPage ,
+    },
+
+    // Blog (client feedback): posts written in WordPress, at the same URLs as on the old site
+    {
+      path: '/blog',
+      name: 'BlogPage',
+      component: BlogPage,
+      loadData: pageDataLoadingAPI.BlogPage.loadData,
+    },
+    {
+      path: '/blog/page/:page',
+      name: 'BlogPageNumbered',
+      component: BlogPage,
+      loadData: pageDataLoadingAPI.BlogPage.loadData,
+    },
+    // Keep this last: a single path segment that no other route matched is a blog post
+    // (/are-jdm-cars-legal-in-australia/), or a 404 when WordPress has no such post
+    {
+      path: '/:slug',
+      name: 'BlogPostPage',
+      component: BlogPostPage,
+      loadData: pageDataLoadingAPI.BlogPostPage.loadData,
     },
   ];
 };

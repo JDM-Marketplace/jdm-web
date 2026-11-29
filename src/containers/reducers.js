@@ -9,6 +9,7 @@ import EditListingPage from './EditListingPage/EditListingPage.duck';
 import InboxPage from './InboxPage/InboxPage.duck';
 import ListingPage from './ListingPage/ListingPage.duck';
 import MakeOfferPage from './MakeOfferPage/MakeOfferPage.duck';
+import BlogPage from './BlogPage/BlogPage.duck';
 import FavoritesPage from './FavoritesPage/FavoritesPage.duck';
 import ManageListingsPage from './ManageListingsPage/ManageListingsPage.duck';
 import PasswordChangePage from './PasswordChangePage/PasswordChangePage.duck';
@@ -30,6 +31,7 @@ export {
   InboxPage,
   ListingPage,
   MakeOfferPage,
+  BlogPage,
   FavoritesPage,
   ManageListingsPage,
   PasswordChangePage,
