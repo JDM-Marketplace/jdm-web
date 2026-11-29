@@ -12,6 +12,8 @@ describe('sendInquiry', () => {
   it('starts an inquiry-process conversation with the message in protectedData', async () => {
     const sdk = {
       transactions: {
+        // No earlier conversation about this listing
+        query: jest.fn(() => Promise.resolve({ data: { data: [] } })),
         initiate: jest.fn(() => Promise.resolve({ data: { data: { id: { uuid: 'tx-1' } } } })),
       },
       messages: { send: jest.fn() },

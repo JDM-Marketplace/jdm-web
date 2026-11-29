@@ -32,6 +32,7 @@ import reducer, {
   loadData,
   setInitialValues,
   getShowListingImageParams,
+  sendInquiry,
 } from './ListingPage.duck';
 
 import ActionBar from './Notifications/ActionBar';
@@ -987,5 +988,89 @@ describe('ActionBar', () => {
       />
     );
     expect(actionBar.asFragment().firstChild).toBeNull();
+  });
+});
+
+describe('sendInquiry (Message Seller pop-up, inquiry process)', () => {
+  const inquiryListing = createListing('jdm-inquiry-listing', {
+    publicData: { transactionProcessAlias: 'default-inquiry/release-1', unitType: 'inquiry' },
+  });
+  const existingTxId = new UUID('existing-tx');
+  const newTxId = new UUID('new-tx');
+
+  const setup = ({ existing = [], queryFails = false } = {}) => {
+    const sdk = {
+      transactions: {
+        query: jest.fn(() =>
+          queryFails
+            ? Promise.reject(new Error('network'))
+            : Promise.resolve({ data: { data: existing } })
+        ),
+        initiate: jest.fn(() => Promise.resolve({ data: { data: { id: newTxId } } })),
+      },
+      messages: { send: jest.fn(() => Promise.resolve({})) },
+    };
+    const store = configureStore({
+      initialState: { ListingPage: reducer(undefined, { type: '@@INIT' }) },
+      sdk,
+    });
+    return { sdk, store };
+  };
+
+  it('adds the message to the buyer’s existing conversation about the listing', async () => {
+    const { sdk, store } = setup({ existing: [{ id: existingTxId, type: 'transaction' }] });
+
+    const txId = await store.dispatch(sendInquiry(inquiryListing, 'Still for sale?'));
+
+    expect(sdk.transactions.query).toHaveBeenCalledWith({
+      only: 'order',
+      listingId: inquiryListing.id,
+      processNames: 'default-inquiry',
+      perPage: 1,
+    });
+    expect(sdk.messages.send).toHaveBeenCalledWith({
+      transactionId: existingTxId,
+      content: 'Still for sale?',
+    });
+    expect(sdk.transactions.initiate).not.toHaveBeenCalled();
+    expect(txId).toEqual(existingTxId);
+  });
+
+  it('starts a new conversation when there is none', async () => {
+    const { sdk, store } = setup();
+
+    const txId = await store.dispatch(sendInquiry(inquiryListing, 'Is it available?'));
+
+    expect(sdk.transactions.initiate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        processAlias: 'default-inquiry/release-1',
+        params: {
+          listingId: inquiryListing.id,
+          protectedData: { inquiryMessage: 'Is it available?' },
+        },
+      })
+    );
+    expect(sdk.messages.send).not.toHaveBeenCalled();
+    expect(txId).toEqual(newTxId);
+  });
+
+  it('still sends the message when the lookup fails', async () => {
+    const { sdk, store } = setup({ queryFails: true });
+    const txId = await store.dispatch(sendInquiry(inquiryListing, 'Hi'));
+    expect(sdk.transactions.initiate).toHaveBeenCalledTimes(1);
+    expect(txId).toEqual(newTxId);
+  });
+
+  it('drops a second Send while the first is on its way (double click)', async () => {
+    const { sdk, store } = setup();
+
+    const first = store.dispatch(sendInquiry(inquiryListing, 'Hi'));
+    const second = store.dispatch(sendInquiry(inquiryListing, 'Hi'));
+
+    await expect(second).rejects.toMatchObject({ name: 'ConditionError' });
+    await first;
+    expect(sdk.transactions.query).toHaveBeenCalledTimes(1);
+    expect(sdk.transactions.initiate).toHaveBeenCalledTimes(1);
+    expect(store.getState().ListingPage.sendInquiryError).toBeNull();
   });
 });

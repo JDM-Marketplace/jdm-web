@@ -255,6 +255,26 @@ export const fetchTimeSlots = (listingId, start, end, timeZone, options) => (
 //////////////////
 // Send Inquiry //
 //////////////////
+
+/**
+ * The current user's latest conversation (as the buyer) about the listing, if any.
+ * A failed lookup counts as none: the message is still sent, in a new conversation.
+ *
+ * @param {Object} sdk
+ * @param {UUID} listingId
+ * @param {string} processName transaction process of the listing
+ * @returns {Promise<UUID|null>} transaction id
+ */
+const findInquiryForListing = (sdk, listingId, processName) =>
+  Promise.resolve()
+    .then(() =>
+      sdk.transactions.query({ only: 'order', listingId, processNames: processName, perPage: 1 })
+    )
+    .then(response => response.data.data[0]?.id || null)
+    .catch(e => {
+      log.error(e, 'inquiry-existing-conversation-lookup-failed', { listingId: listingId?.uuid });
+      return null;
+    });
 const sendInquiryPayloadCreator = (
   { listing, message, protectedData = {} },
   { dispatch, rejectWithValue, extra: sdk }
@@ -286,19 +306,28 @@ const sendInquiryPayloadCreator = (
 
   const transitions = getProcess(processName)?.transitions;
 
-  // Inquiry process (JDM listings, "Message Seller" pop-up): the message is saved the same way as
-  // on the inquiry checkout page, as protectedData.inquiryMessage of inquire-without-payment
+  // Inquiry process (JDM listings, "Message Seller" pop-up). One conversation per buyer and
+  // listing (client feedback V1 #24, no duplicate enquiries): if the buyer already has one about
+  // this listing, the message is added to it. Otherwise a new inquiry is started, with the message
+  // saved the same way as on the inquiry checkout page (protectedData.inquiryMessage).
   if (isInquiryProcessAlias(processAlias)) {
-    const inquiryParams = {
-      transition: transitions.INQUIRE_WITHOUT_PAYMENT,
-      processAlias,
-      params: { listingId, protectedData: { ...protectedData, inquiryMessage: message } },
-    };
-    return sdk.transactions
-      .initiate(inquiryParams)
-      .then(response => {
+    const startInquiry = () =>
+      sdk.transactions
+        .initiate({
+          transition: transitions.INQUIRE_WITHOUT_PAYMENT,
+          processAlias,
+          params: { listingId, protectedData: { ...protectedData, inquiryMessage: message } },
+        })
+        .then(response => response.data.data.id);
+
+    const addToConversation = transactionId =>
+      sdk.messages.send({ transactionId, content: message }).then(() => transactionId);
+
+    return findInquiryForListing(sdk, listingId, processName)
+      .then(existingId => (existingId ? addToConversation(existingId) : startInquiry()))
+      .then(transactionId => {
         dispatch(setCurrentUserHasOrders());
-        return response.data.data.id;
+        return transactionId;
       })
       .catch(e => rejectWithValue(storableError(e)));
   }
@@ -326,7 +355,12 @@ const sendInquiryPayloadCreator = (
 
 export const sendInquiryThunk = createAsyncThunk(
   'ListingPage/sendInquiry',
-  sendInquiryPayloadCreator
+  sendInquiryPayloadCreator,
+  {
+    // A second Send (double click) while the first is on its way is dropped, so it can't start a
+    // second conversation. The state changes before the button re-renders as disabled.
+    condition: (arg, { getState }) => !getState().ListingPage?.sendInquiryInProgress,
+  }
 );
 // Backward compatible wrapper for the thunk
 export const sendInquiry = (listing, message, protectedData) => (dispatch, getState, sdk) => {
