@@ -15,7 +15,7 @@ import {
 } from '../../../../util/configHelpers';
 
 // Import shared components
-import { H1, ListingLink } from '../../../../components';
+import { H1, ListingLink, NamedLink } from '../../../../components';
 
 // Import modules from this directory
 import {
@@ -222,6 +222,12 @@ const EditListingAdPanel = props => {
           { listingTitle: listing?.attributes?.title || '' }
         )}
       />
+      {isPublished ? null : (
+        <NamedLink name="CMSPage" params={{ pageId: 'sell' }} className={css.backLink}>
+          <span aria-hidden="true">‹</span>
+          <FormattedMessage id="EditListingAdPanel.backToSellPage" />
+        </NamedLink>
+      )}
       <header className={css.header}>
         <H1 rootClassName={css.title}>
           <FormattedMessage

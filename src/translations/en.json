@@ -1742,5 +1742,6 @@
   "ListingPage.jdm.similarError": "Couldn’t load similar listings. Check your connection and try again.",
   "ListingPage.jdm.similarRetry": "Try again",
   "ImageCarousel.previousImage": "Previous photo",
-  "ImageCarousel.nextImage": "Next photo"
+  "ImageCarousel.nextImage": "Next photo",
+  "EditListingAdPanel.backToSellPage": "Back to Sell page"
 }

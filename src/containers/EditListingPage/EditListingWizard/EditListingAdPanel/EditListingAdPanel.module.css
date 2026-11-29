@@ -12,6 +12,26 @@
   }
 }
 
+/* "‹ Back to Sell page" above the heading (new ads) */
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -12px 0 4px 0;
+  font-size: 14px;
+  font-weight: var(--fontWeightMedium);
+  color: var(--colorGrey700);
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--marketplaceColor);
+      text-decoration: underline;
+    }
+  }
+}
+
 .header {
   text-align: center;
   margin-bottom: 32px;
