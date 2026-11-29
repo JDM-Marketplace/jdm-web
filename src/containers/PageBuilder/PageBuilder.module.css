@@ -820,15 +820,15 @@
     }
   }
 
-  /* Miro: the heading is centred, the intro and the button start at the left */
+  /* Miro: the heading, the intro and the button are centred */
   & header {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     max-width: none;
     margin: 0;
     padding: 0;
-    text-align: left;
+    text-align: center;
   }
 
   & h1 {
@@ -850,10 +850,10 @@
 
   & header p {
     max-width: 64ch;
-    margin: 20px 0 0 0;
+    margin: 20px auto 0 auto;
     font-size: 16px;
     line-height: 1.6;
-    text-align: left;
+    text-align: center;
     color: var(--colorGrey100);
     text-wrap: pretty;
   }
