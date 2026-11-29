@@ -16,10 +16,12 @@ import css from './JdmSeoHeader.module.css';
  * @param {string} [props.headingClassName] extends the h1 styles
  * @param {string} props.heading e.g. "Nissan Silvia for sale in Australia"
  * @param {Array<{ label: string, path: string }>} props.breadcrumbs the last one is this page
+ * @param {ReactNode} [props.actions] next to the heading (listing page: Share)
+ * @param {ReactNode} [props.subheading] under the heading (listing page: date listed)
  * @returns {JSX.Element}
  */
 const JdmSeoHeader = props => {
-  const { className, headingClassName, heading, breadcrumbs = [] } = props;
+  const { className, headingClassName, heading, breadcrumbs = [], actions, subheading } = props;
   const intl = useIntl();
   const lastIndex = breadcrumbs.length - 1;
 
@@ -42,7 +44,15 @@ const JdmSeoHeader = props => {
           ))}
         </ol>
       </nav>
-      <h1 className={classNames(css.heading, headingClassName)}>{heading}</h1>
+      {actions ? (
+        <div className={css.headingRow}>
+          <h1 className={classNames(css.heading, headingClassName)}>{heading}</h1>
+          <div className={css.actions}>{actions}</div>
+        </div>
+      ) : (
+        <h1 className={classNames(css.heading, headingClassName)}>{heading}</h1>
+      )}
+      {subheading}
     </header>
   );
 };

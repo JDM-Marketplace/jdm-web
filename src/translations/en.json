@@ -1752,5 +1752,12 @@
   "CMSPage.breadcrumb.how-it-works": "How it Works",
   "CMSPage.breadcrumb.sell": "Sell",
   "CMSPage.breadcrumb.about": "About Us",
-  "CMSPage.breadcrumb.contact": "Contact Us"
+  "CMSPage.breadcrumb.contact": "Contact Us",
+  "ListingPage.jdm.listedOn": "Listed {date}",
+  "ListingPage.jdm.share": "Share",
+  "ListingPage.jdm.linkCopied": "Link copied",
+  "ListingPage.jdm.copyFailed": "Couldn't copy the link. Copy it from the address bar.",
+  "ListingPage.jdm.copyLink": "Copy link",
+  "ListingPage.jdm.shareEmail": "Email",
+  "ListingPage.jdm.shareMoreOptions": "More options"
 }

@@ -23,6 +23,7 @@ import { AvatarMedium, NamedLink, PrimaryButton } from '../../../components';
 
 import JdmSeoHeader from '../../SearchPage/JdmSeoHeader/JdmSeoHeader';
 import JdmListingGallery from './JdmListingGallery';
+import ShareListingButton from './ShareListingButton';
 import SectionSimilarListings from './SectionSimilarListings';
 
 import css from './JdmListing.module.css';
@@ -156,6 +157,39 @@ const SectionSpecs = props => {
   );
 };
 
+// Same date on the server and in the browser, whatever their time zones
+const listedDateFormat = new Intl.DateTimeFormat('en-AU', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'Australia/Sydney',
+});
+
+/**
+ * "Listed 29 Nov 2026" under the listing title (client feedback).
+ *
+ * @param {Object} props
+ * @param {Date} [props.createdAt]
+ * @returns {JSX.Element|null}
+ */
+const ListedDate = props => {
+  const { createdAt } = props;
+  const date = createdAt instanceof Date ? createdAt : createdAt ? new Date(createdAt) : null;
+  if (!date || Number.isNaN(date.getTime())) {
+    return null;
+  }
+  return (
+    <p className={css.listedDate}>
+      <FormattedMessage
+        id="ListingPage.jdm.listedOn"
+        values={{
+          date: <time dateTime={date.toISOString()}>{listedDateFormat.format(date)}</time>,
+        }}
+      />
+    </p>
+  );
+};
+
 /**
  * Listing page of JDM cars and parts (Miro "Listing Ad Page Template"): breadcrumbs, the title
  * (h1), photos, price and seller, specs, the description and similar listings.
@@ -192,7 +226,14 @@ const JdmListingContent = props => {
     onFetchSimilarListings,
   } = props;
   const intl = useIntl();
-  const { title = '', description = '', price, publicData = {}, state } = listing.attributes;
+  const {
+    title = '',
+    description = '',
+    price,
+    publicData = {},
+    state,
+    createdAt,
+  } = listing.attributes;
   const listingFields = config.listing?.listingFields || [];
 
   const { breadcrumbs: seoCrumbs, heading: seoHeading } = jdmSeoPageMeta(
@@ -231,6 +272,10 @@ const JdmListingContent = props => {
         headingClassName={css.title}
         heading={title}
         breadcrumbs={breadcrumbs}
+        actions={
+          <ShareListingButton url={`${config.marketplaceRootURL}${listingPath}`} title={title} />
+        }
+        subheading={<ListedDate createdAt={createdAt} />}
       />
 
       <JdmListingGallery
