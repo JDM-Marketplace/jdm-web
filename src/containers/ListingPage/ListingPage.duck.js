@@ -25,6 +25,7 @@ import {
 import {
   getProcess,
   isBookingProcessAlias,
+  isInquiryProcessAlias,
   isNegotiationProcessAlias,
   OFFER,
 } from '../../transactions/transaction';
@@ -257,7 +258,7 @@ export const fetchTimeSlots = (listingId, start, end, timeZone, options) => (
 // Send Inquiry //
 //////////////////
 const sendInquiryPayloadCreator = (
-  { listing, message },
+  { listing, message, protectedData = {} },
   { dispatch, rejectWithValue, extra: sdk }
 ) => {
   const processAlias = listing?.attributes?.publicData?.transactionProcessAlias;
@@ -287,6 +288,23 @@ const sendInquiryPayloadCreator = (
 
   const transitions = getProcess(processName)?.transitions;
 
+  // Inquiry process (JDM listings, "Message Seller" pop-up): the message is saved the same way as
+  // on the inquiry checkout page, as protectedData.inquiryMessage of inquire-without-payment
+  if (isInquiryProcessAlias(processAlias)) {
+    const inquiryParams = {
+      transition: transitions.INQUIRE_WITHOUT_PAYMENT,
+      processAlias,
+      params: { listingId, protectedData: { ...protectedData, inquiryMessage: message } },
+    };
+    return sdk.transactions
+      .initiate(inquiryParams)
+      .then(response => {
+        dispatch(setCurrentUserHasOrders());
+        return response.data.data.id;
+      })
+      .catch(e => rejectWithValue(storableError(e)));
+  }
+
   const bodyParams = {
     transition: transitions.INQUIRE,
     processAlias,
@@ -313,8 +331,8 @@ export const sendInquiryThunk = createAsyncThunk(
   sendInquiryPayloadCreator
 );
 // Backward compatible wrapper for the thunk
-export const sendInquiry = (listing, message) => (dispatch, getState, sdk) => {
-  return dispatch(sendInquiryThunk({ listing, message })).unwrap();
+export const sendInquiry = (listing, message, protectedData) => (dispatch, getState, sdk) => {
+  return dispatch(sendInquiryThunk({ listing, message, protectedData })).unwrap();
 };
 
 // Helper function for loadData call.

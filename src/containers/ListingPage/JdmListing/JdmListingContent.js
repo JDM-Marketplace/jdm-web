@@ -42,6 +42,9 @@ const SPEC_LABEL_IDS = {
   [CONDITION_FIELD_KEY]: 'ListingPage.jdm.specCondition',
 };
 
+// Focus returns here when the message pop-up closes
+export const JDM_MESSAGE_SELLER_BUTTON_ID = 'jdm-message-seller';
+
 /**
  * Price, seller and "Message Seller" in the red-bordered box under the photos.
  */
@@ -94,6 +97,7 @@ const PriceBox = props => {
         ) : (
           <div className={css.action}>
             <PrimaryButton
+              id={JDM_MESSAGE_SELLER_BUTTON_ID}
               className={css.messageButton}
               type="button"
               onClick={onMessageSeller}

@@ -24,6 +24,7 @@ import {
   NamedLink,
   OrderPanel,
   LayoutSingleColumn,
+  Modal,
   SectionText,
 } from '../../components';
 
@@ -58,7 +59,9 @@ import SectionMapMaybe from './SectionMapMaybe';
 import SectionGallery from './SectionGallery';
 import CustomListingFields from './CustomListingFields';
 import ListingPageAccessWrapper from './ListingPageAccessWrapper';
-import JdmListingContent from './JdmListing/JdmListingContent';
+import JdmListingContent, { JDM_MESSAGE_SELLER_BUTTON_ID } from './JdmListing/JdmListingContent';
+import { getTransactionTypeData } from '../CheckoutPage/CheckoutPageTransactionHelpers';
+import InquiryForm from './InquiryForm/InquiryForm';
 
 import css from './ListingPage.module.css';
 
@@ -187,6 +190,19 @@ export const ListingPageComponent = props => {
     onSendInquiry,
     setInquiryModalOpen,
   });
+  // JDM "Message Seller" pop-up (Miro: "pop-up chat wheel"): the inquiry gets the same transaction
+  // data as on the inquiry checkout page
+  const onSubmitJdmInquiry = handleSubmitInquiry({
+    ...commonParams,
+    getListing,
+    onSendInquiry: (listing, message) =>
+      onSendInquiry(
+        listing,
+        message,
+        getTransactionTypeData(publicData.listingType, publicData.unitType, config)
+      ),
+    setInquiryModalOpen,
+  });
 
   const handleOrderSubmit = values => {
     const isCurrentlyClosed = currentListing.attributes.state === LISTING_STATE_CLOSED;
@@ -292,11 +308,30 @@ export const ListingPageComponent = props => {
             author={ensuredAuthor}
             authorDisplayName={authorDisplayName}
             isOwnListing={isOwnListing}
-            onMessageSeller={() => handleOrderSubmit({})}
+            onMessageSeller={onContactUser}
             onManageDisableScrolling={onManageDisableScrolling}
             similarListings={similarListings}
             onFetchSimilarListings={onFetchSimilarListings}
           />
+          <Modal
+            id="ListingPage.jdmInquiry"
+            contentClassName={css.inquiryModalContent}
+            isOpen={isAuthenticated && inquiryModalOpen}
+            onClose={() => setInquiryModalOpen(false)}
+            usePortal
+            onManageDisableScrolling={onManageDisableScrolling}
+            focusElementId={JDM_MESSAGE_SELLER_BUTTON_ID}
+          >
+            <InquiryForm
+              className={css.inquiryForm}
+              submitButtonWrapperClassName={css.inquirySubmitButtonWrapper}
+              listingTitle={title}
+              authorDisplayName={authorDisplayName}
+              sendInquiryError={sendInquiryError}
+              onSubmit={onSubmitJdmInquiry}
+              inProgress={sendInquiryInProgress}
+            />
+          </Modal>
         </LayoutSingleColumn>
       </Page>
     );
@@ -523,9 +558,10 @@ const ListingPage = props => {
     params => dispatch(fetchTransactionLineItems(params)),
     [dispatch]
   );
-  const onSendInquiry = useCallback((listing, message) => dispatch(sendInquiry(listing, message)), [
-    dispatch,
-  ]);
+  const onSendInquiry = useCallback(
+    (listing, message, protectedData) => dispatch(sendInquiry(listing, message, protectedData)),
+    [dispatch]
+  );
   const onInitializeCardPaymentData = useCallback(() => dispatch(initializeCardPaymentData()), [
     dispatch,
   ]);
