@@ -174,3 +174,21 @@ export const metaTagProps = (tagData, config) => {
 
   return [...defaultMeta, ...openGraphMeta, ...twitterMeta];
 };
+
+/**
+ * schema.org BreadcrumbList for a page with breadcrumbs (SEO search pages, content pages).
+ *
+ * @param {Array<{ label: string, path: string }>} breadcrumbs
+ * @param {string} marketplaceRootURL
+ * @returns {Object}
+ */
+export const breadcrumbListSchema = (breadcrumbs, marketplaceRootURL) => ({
+  '@context': 'http://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: breadcrumbs.map((crumb, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: crumb.label,
+    item: `${marketplaceRootURL}${crumb.path}`,
+  })),
+});

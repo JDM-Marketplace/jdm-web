@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { useConfiguration } from '../../context/configurationContext';
+import { breadcrumbListSchema } from '../../util/seo';
 import { IconSpinner, LayoutComposer } from '../../components/index.js';
 import TopbarContainer from '../../containers/TopbarContainer/TopbarContainer.js';
 import FooterContainer from '../FooterContainer/FooterContainer.js';
@@ -7,6 +9,7 @@ import FooterContainer from '../FooterContainer/FooterContainer.js';
 import { validProps } from './Field';
 
 import SectionBuilder from './SectionBuilder/SectionBuilder.js';
+import PageBreadcrumbs from './PageBreadcrumbs/PageBreadcrumbs.js';
 import StaticPage from './StaticPage.js';
 
 import css from './PageBuilder.module.css';
@@ -97,6 +100,10 @@ const LoadingSpinner = () => {
  * @param {string?} props.currentPage name of the current page based on route configuration
  * @param {Object} props.options
  * @param {Object<string,FieldComponentConfig>} props.options.fieldComponents custom field components
+ * @param {Object?} props.breadcrumbs breadcrumbs over the first section, with their BreadcrumbList schema
+ * @param {Array<{ label: string, path: string }>} props.breadcrumbs.items the last one is this page
+ * @param {boolean?} props.breadcrumbs.isDark the first section is dark
+ * @param {number?} props.breadcrumbs.contentWidth width of the page's content column in px
  * @returns {JSX.Element} page component
  */
 const PageBuilder = props => {
@@ -109,8 +116,10 @@ const PageBuilder = props => {
     options,
     currentPage,
     featuredListings,
+    breadcrumbs,
     ...pageProps
   } = props;
+  const config = useConfiguration();
 
   if (!pageAssetsData && fallbackPage && !inProgress && error) {
     return fallbackPage;
@@ -121,6 +130,11 @@ const PageBuilder = props => {
   // - "meta" (which is data that goes inside <head>)
   const { sections = [], meta = {} } = pageAssetsData || {};
   const pageMetaProps = getMetadata(meta, schemaType, options?.fieldComponents);
+  const breadcrumbItems = breadcrumbs?.items || [];
+  const hasBreadcrumbs = breadcrumbItems.length > 0;
+  const schema = hasBreadcrumbs
+    ? [pageMetaProps.schema, breadcrumbListSchema(breadcrumbItems, config.marketplaceRootURL)]
+    : pageMetaProps.schema;
 
   const layoutAreas = `
     topbar
@@ -128,7 +142,7 @@ const PageBuilder = props => {
     footer
   `;
   return (
-    <StaticPage {...pageMetaProps} {...pageProps}>
+    <StaticPage {...pageMetaProps} schema={schema} {...pageProps}>
       <LayoutComposer areas={layoutAreas} className={css.layout}>
         {props => {
           const { Topbar, Main, Footer } = props;
@@ -138,6 +152,13 @@ const PageBuilder = props => {
                 <TopbarContainer currentPage={currentPage} />
               </Topbar>
               <Main as="main" id="main-content" className={css.main}>
+                {hasBreadcrumbs ? (
+                  <PageBreadcrumbs
+                    breadcrumbs={breadcrumbItems}
+                    isDark={breadcrumbs.isDark}
+                    contentWidth={breadcrumbs.contentWidth}
+                  />
+                ) : null}
                 {sections.length === 0 && inProgress ? (
                   <LoadingSpinner />
                 ) : (

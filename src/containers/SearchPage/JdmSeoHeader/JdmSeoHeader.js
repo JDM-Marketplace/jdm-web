@@ -7,24 +7,6 @@ import { useIntl } from '../../../util/reactIntl';
 import css from './JdmSeoHeader.module.css';
 
 /**
- * schema.org BreadcrumbList for an SEO search page.
- *
- * @param {Array<{ label: string, path: string }>} breadcrumbs
- * @param {string} marketplaceRootURL
- * @returns {Object}
- */
-export const breadcrumbListSchema = (breadcrumbs, marketplaceRootURL) => ({
-  '@context': 'http://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: breadcrumbs.map((crumb, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    name: crumb.label,
-    item: `${marketplaceRootURL}${crumb.path}`,
-  })),
-});
-
-/**
  * Breadcrumbs and page heading of an SEO search page ("Home > JDM Cars > Nissan > Silvia").
  * The listing page uses it too, with the listing title as the heading and the last crumb.
  *

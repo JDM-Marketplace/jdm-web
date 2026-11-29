@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import classNames from 'classnames';
 
 import { parse } from '../../util/urlHelpers';
+import { breadcrumbListSchema } from '../../util/seo';
 import { makeGetListingsByIdSelector } from '../../ducks/marketplaceData.duck';
 import { manageDisableScrolling, isScrollingDisabled } from '../../ducks/ui.duck';
 
@@ -27,7 +28,7 @@ import SearchResultsPanel from './SearchResultsPanel/SearchResultsPanel';
 import NoSearchResultsMaybe from './NoSearchResultsMaybe/NoSearchResultsMaybe';
 import SearchPageAccessWrapper from './SearchPageAccessWrapper';
 import SearchErrors from './SearchErrors';
-import JdmSeoHeader, { breadcrumbListSchema } from './JdmSeoHeader/JdmSeoHeader';
+import JdmSeoHeader from './JdmSeoHeader/JdmSeoHeader';
 
 import css from './SearchPage.module.css';
 

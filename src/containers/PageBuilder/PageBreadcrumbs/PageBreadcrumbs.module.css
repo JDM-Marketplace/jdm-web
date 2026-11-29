@@ -1,0 +1,81 @@
+@import '../../../styles/customMediaQueries.css';
+
+/* Over the top of the first section, in its content column */
+.root {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--pageBreadcrumbsWidth, 1120px) + 48px);
+  margin: 0 auto;
+  padding: 0 24px;
+  pointer-events: none;
+
+  @media (--viewportMedium) {
+    top: 24px;
+  }
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--colorGrey700);
+}
+
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  pointer-events: auto;
+
+  & + &::before {
+    content: '›';
+    padding: 0 8px;
+    color: var(--colorGrey500);
+  }
+}
+
+.link {
+  color: var(--colorGrey700);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--marketplaceColor);
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+/* Current page in red, as on the search pages */
+.current {
+  font-weight: var(--fontWeightSemiBold);
+  color: var(--marketplaceColor);
+}
+
+/* On a dark first section (Sell) */
+.dark {
+  & .list,
+  & .link {
+    color: var(--colorGrey100);
+  }
+
+  & .crumb + .crumb::before {
+    color: var(--colorGrey300);
+  }
+
+  & .current {
+    color: var(--colorWhite);
+  }
+}

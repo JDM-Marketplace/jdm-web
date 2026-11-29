@@ -15,6 +15,8 @@
 }
 
 .main {
+  /* Breadcrumbs sit over the first section */
+  position: relative;
   display: grid;
   /* Never let a wide child stretch the page sideways */
   grid-template-columns: minmax(0, 1fr);
@@ -1020,6 +1022,36 @@
   }
 }
 
+/* Miro "IMAGE" band under the black section. Hidden until an image is set in Console. */
+:global(#sell-image) {
+  &:not(:has(img)) {
+    display: none;
+  }
+
+  & > [class*='SectionContainer_sectionContent'] {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 928px;
+    margin: 0 auto;
+    padding: 48px 24px;
+
+    @media (--viewportMedium) {
+      padding: 64px 24px;
+    }
+  }
+
+  & [class*='SectionBuilder_blockContainer'] {
+    padding: 0;
+  }
+
+  & [class*='BlockDefault_media'] {
+    overflow: hidden;
+    border-radius: 8px;
+    outline: 1px solid rgb(0 0 0 / 10%);
+    outline-offset: -1px;
+  }
+}
+
 /* On this page the FAQ lines up with the card above it */
 :global(#sell) ~ :global(#faq) {
   & > [class*='SectionContainer_sectionContent'] > * {
@@ -1027,5 +1059,171 @@
     max-width: 880px;
     margin-left: auto;
     margin-right: auto;
+  }
+}
+
+/* =====================================================================
+   About and Contact pages (Content > Pages > about, contact), from the Miro
+   frames: one left-aligned 720px column under the breadcrumbs. Image blocks
+   show only once an image is set in Console.
+   ===================================================================== */
+
+:global(#about),
+:global(#contact) {
+  & > [class*='SectionContainer_sectionContent'] {
+    box-sizing: border-box;
+    width: 100%;
+    /* 720px of content, lined up with the breadcrumbs */
+    max-width: 768px;
+    margin: 0 auto;
+    padding: 56px 24px 64px 24px;
+
+    @media (--viewportMedium) {
+      padding: 80px 24px 96px 24px;
+    }
+  }
+
+  & header {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    justify-content: stretch;
+  }
+
+  & h1 {
+    justify-self: start;
+    max-width: none;
+    margin: 0;
+    text-align: start;
+    font-weight: var(--fontWeightBlack);
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--colorGrey900);
+    text-wrap: balance;
+
+    @media (--viewportMedium) {
+      font-size: 44px;
+    }
+  }
+
+  & header p {
+    justify-self: start;
+    max-width: none;
+    margin: 16px 0 0 0;
+    text-align: start;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--colorGrey700);
+    text-wrap: pretty;
+  }
+
+  & [class*='SectionBuilder_blockContainer'] {
+    padding: 16px 0 0 0;
+    gap: 0;
+  }
+
+  /* Each block follows the one before it: a heading opens a new part */
+  & [class*='SectionBuilder_blockContainer'] > * + * {
+    margin-top: 24px;
+  }
+
+  /* An image block with no image set yet */
+  & [class*='SectionBuilder_blockContainer'] > :empty {
+    display: none;
+  }
+
+  & [class*='SectionBuilder_blockContainer'] > :has(h2) {
+    margin-top: 24px;
+  }
+
+  & [class*='SectionBuilder_blockContainer'] > * + :has(h2) {
+    margin-top: 40px;
+  }
+
+  & [class*='BlockDefault_media'] {
+    overflow: hidden;
+    border-radius: 8px;
+    outline: 1px solid rgb(0 0 0 / 10%);
+    outline-offset: -1px;
+  }
+
+  & [class*='BlockDefault_media'] + [class*='BlockDefault_text'] {
+    margin-top: 24px;
+  }
+
+  & h2 {
+    margin: 0;
+    padding: 0;
+    text-align: start;
+    font-weight: var(--fontWeightBlack);
+    font-size: 24px;
+    line-height: 1.25;
+    color: var(--colorGrey900);
+
+    @media (--viewportMedium) {
+      font-size: 28px;
+    }
+  }
+
+  & [class*='BlockDefault_text'] p,
+  & [class*='BlockDefault_text'] li {
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--colorGrey700);
+    text-wrap: pretty;
+  }
+
+  & [class*='BlockDefault_text'] h2 + p,
+  & [class*='BlockDefault_text'] h2 + ul,
+  & [class*='BlockDefault_text'] p + p,
+  & [class*='BlockDefault_text'] p + ul,
+  & [class*='BlockDefault_text'] ul + p {
+    margin-top: 16px;
+  }
+
+  & [class*='BlockDefault_text'] ul {
+    margin: 0;
+    padding-inline-start: 20px;
+    list-style: disc;
+  }
+
+  & [class*='BlockDefault_text'] li + li {
+    margin-top: 8px;
+  }
+
+  & [class*='BlockDefault_text'] li::marker {
+    color: var(--marketplaceColor);
+  }
+
+  & [class*='BlockDefault_text'] a:not([class*='ctaButton']) {
+    color: var(--marketplaceColor);
+    font-weight: var(--fontWeightSemiBold);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+
+    @media (hover: hover) {
+      &:hover {
+        text-decoration-color: currentColor;
+      }
+    }
+  }
+
+  /* Contact: "Send us a message" */
+  & a[class*='ctaButton'] {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin: 28px 0 0 0;
+    padding: 10px 28px;
+    border-radius: 6px;
+    box-shadow: none;
+    text-align: center;
+    font-weight: var(--fontWeightSemiBold);
   }
 }

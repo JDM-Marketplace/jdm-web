@@ -1748,5 +1748,9 @@
   "HeroListingSearch.typeLabel": "Type of listing",
   "HeroListingSearch.modelNotForParts": "Not used for parts",
   "TopbarBuyMenu.byState": "By State",
-  "TopbarBuyMenu.all": "All {name}"
+  "TopbarBuyMenu.all": "All {name}",
+  "CMSPage.breadcrumb.how-it-works": "How it Works",
+  "CMSPage.breadcrumb.sell": "Sell",
+  "CMSPage.breadcrumb.about": "About Us",
+  "CMSPage.breadcrumb.contact": "Contact Us"
 }
