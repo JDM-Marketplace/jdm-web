@@ -321,10 +321,11 @@
   contain: inline-size;
   min-width: 0;
 
-  /* Line the logo and the button up with the page content on wide screens.
+  /* Line the logo and the button up with the page content on wide screens (sections have
+     32px side padding inside --contentMaxWidthPages).
      Uses vw, not %: a % padding grows with the bar and made every page scroll sideways. */
   @media (--viewportLarge) {
-    padding: 0 max(24px, calc((100vw - var(--contentMaxWidthPages)) / 2));
+    padding: 0 max(32px, calc((100vw - var(--contentMaxWidthPages)) / 2 + 32px));
   }
 }
 

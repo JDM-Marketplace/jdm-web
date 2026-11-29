@@ -16,7 +16,7 @@ import SectionContainer from '../SectionContainer';
 
 import css from './SectionListings.module.css';
 
-// JDM: these listings sections (anchor IDs set in Console) show a grid of up to 16 listings
+// JDM: these listings sections (anchor IDs set in Console) show a grid of up to 20 listings
 // instead of the carousel, with the description as a sub-heading and the CTA below the grid.
 const GRID_SECTION_IDS = ['latest-listings'];
 

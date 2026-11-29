@@ -41,10 +41,15 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  /* JDM: two columns like the Miro search template, in a centred 1188px page */
+  /* JDM: two columns like the Miro search template, three once the page is wide enough
+     (the page shares the 1440px site width, SearchPage.module.css) */
   @media (--viewportMedium) {
     padding: 0 0 48px 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1280px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

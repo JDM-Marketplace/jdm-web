@@ -330,14 +330,15 @@
 
 /*
  * JDM search page (Miro "Search Result Pages Template"): a white page with the filters and
- * results centred in one 1188px column, filters 264px wide, no divider between them.
+ * results centred in one column of the site width (lined up with the top bar), filters 264px
+ * wide, no divider between them.
  * These come last so they override the template's grid layout above.
  */
 .layoutWrapperContainer {
   background-color: var(--colorWhite);
 
   @media (--viewportMedium) {
-    max-width: 1188px;
+    max-width: var(--contentMaxWidthPages);
     margin-left: auto;
     margin-right: auto;
     padding-left: 24px;
@@ -346,6 +347,8 @@
   }
 
   @media (--viewportLarge) {
+    padding-left: 32px;
+    padding-right: 32px;
     gap: 40px;
   }
 }

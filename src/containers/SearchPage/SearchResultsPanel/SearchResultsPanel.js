@@ -63,12 +63,13 @@ const SearchResultsPanel = props => {
         `${panelLargeWidth / 3}vw`,
       ].join(', ');
     } else {
-      // JDM: two columns next to the filters, in a page of at most 1188px (SearchPage.module.css)
+      // JDM: two columns next to the filters, three from 1280px in a page of at most 1440px
+      // (SearchPage.module.css)
       return [
         '(max-width: 549px) 100vw',
         '(max-width: 767px) 50vw',
-        '(max-width: 1187px) 34vw',
-        '420px',
+        '(max-width: 1279px) 34vw',
+        '360px',
       ].join(', ');
     }
   };

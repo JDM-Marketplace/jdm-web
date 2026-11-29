@@ -248,6 +248,11 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
+  /* 4 rows of 5 on wide screens, like GearSource */
+  @media (min-width: 1280px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
   /* Undo the carousel sizing: grid tracks size the cards */
   & .listItem {
     display: block;

@@ -5,8 +5,8 @@ import { addMarketplaceEntities } from './marketplaceData.duck';
 import { createImageVariantConfig } from '../util/sdkLoader';
 import { JDM_CARD_PUBLIC_DATA_FIELDS } from '../util/jdmFields';
 
-// JDM: the landing page "Latest listings" grid shows 4 rows of 4
-const MAX_LISTING_COUNT = 16;
+// JDM: the landing page "Latest listings" grid shows 4 rows of 5
+const MAX_LISTING_COUNT = 20;
 
 // ================ HELPERS ==================== //
 
