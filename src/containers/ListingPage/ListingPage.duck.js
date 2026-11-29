@@ -468,6 +468,10 @@ export const fetchTransactionLineItems = ({ orderData, listingId, isOwnListing }
 const initialState = {
   id: null,
   showListingError: null,
+  // JDM: uuid of the listing showListing last loaded in full. Until it matches the page's listing,
+  // the page has at most the listing card's few fields (e.g. coming from the home page).
+  showListingFetchedForId: null,
+  showListingInProgress: false,
   reviews: [],
   fetchReviewsError: null,
   monthlyTimeSlots: {
@@ -500,7 +504,14 @@ const listingPageSlice = createSlice({
   initialState,
   reducers: {
     setInitialValues: (state, action) => {
-      return { ...initialState, ...action.payload };
+      // loadData starts with this on every visit (also when only the query string changes, e.g.
+      // the phone menu opening): keep which listing is already loaded in full, so that listing
+      // doesn't go back to the loading placeholder
+      return {
+        ...initialState,
+        showListingFetchedForId: state.showListingFetchedForId,
+        ...action.payload,
+      };
     },
   },
   extraReducers: builder => {
@@ -508,13 +519,17 @@ const listingPageSlice = createSlice({
       .addCase(showListingThunk.pending, (state, action) => {
         state.id = action.meta.arg.listingId;
         state.showListingError = null;
+        state.showListingInProgress = true;
       })
       .addCase(showListingThunk.fulfilled, (state, action) => {
         // Data is handled by addMarketplaceEntities in the thunk
         state.id = action.payload.data.data.id;
+        state.showListingFetchedForId = action.payload.data.data.id?.uuid || null;
+        state.showListingInProgress = false;
       })
       .addCase(showListingThunk.rejected, (state, action) => {
         state.showListingError = action.payload;
+        state.showListingInProgress = false;
       })
       .addCase(fetchReviewsThunk.pending, state => {
         state.fetchReviewsError = null;

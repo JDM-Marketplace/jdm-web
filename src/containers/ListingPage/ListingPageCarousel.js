@@ -40,7 +40,6 @@ import {
 } from './ListingPage.duck';
 
 import {
-  LoadingPage,
   ErrorPage,
   handleContactUser,
   handleSubmitInquiry,
@@ -58,6 +57,7 @@ import SectionGallery from './SectionGallery';
 import CustomListingFields from './CustomListingFields';
 import ListingPageAccessWrapper from './ListingPageAccessWrapper';
 import JdmListingContent, { JDM_MESSAGE_SELLER_BUTTON_ID } from './JdmListing/JdmListingContent';
+import JdmListingSkeleton from './JdmListing/JdmListingSkeleton';
 import { getTransactionTypeData } from '../CheckoutPage/CheckoutPageTransactionHelpers';
 import InquiryForm from './InquiryForm/InquiryForm';
 
@@ -86,6 +86,8 @@ export const ListingPageComponent = props => {
     location,
     scrollingDisabled,
     showListingError,
+    showListingInProgress,
+    showListingFetchedForId,
     reviews = [],
     fetchReviewsError,
     sendInquiryInProgress,
@@ -155,9 +157,26 @@ export const ListingPageComponent = props => {
   } else if (showListingError) {
     // Other error in fetching listing
     return <ErrorPage topbar={topbar} scrollingDisabled={scrollingDisabled} intl={intl} />;
-  } else if (!currentListing.id) {
-    // Still loading the listing
-    return <LoadingPage topbar={topbar} scrollingDisabled={scrollingDisabled} intl={intl} />;
+  } else if (
+    !currentListing.id ||
+    (showListingInProgress && showListingFetchedForId !== listingId.uuid)
+  ) {
+    // Still loading the listing, or only its card's few fields so far (opened from the home page
+    // or search): a placeholder of the JDM page instead of a page that switches layouts
+    return (
+      <Page
+        title={intl.formatMessage({ id: 'ListingPage.loadingListingTitle' })}
+        scrollingDisabled={scrollingDisabled}
+      >
+        <LayoutSingleColumn
+          className={css.jdmPageRoot}
+          topbar={topbar}
+          footer={<FooterContainer />}
+        >
+          <JdmListingSkeleton />
+        </LayoutSingleColumn>
+      </Page>
+    );
   }
 
   if (hasInvalidListingData) {
@@ -491,6 +510,8 @@ const ListingPage = props => {
     fetchLineItemsInProgress,
     fetchLineItemsError,
     inquiryModalOpenForListingId,
+    showListingInProgress,
+    showListingFetchedForId,
   } = useSelector(state => state.ListingPage);
   const currentUser = useSelector(state => state.user?.currentUser);
   const scrollingDisabled = useSelector(state => isScrollingDisabled(state));
@@ -552,6 +573,8 @@ const ListingPage = props => {
       scrollingDisabled={scrollingDisabled}
       inquiryModalOpenForListingId={inquiryModalOpenForListingId}
       showListingError={showListingError}
+      showListingInProgress={showListingInProgress}
+      showListingFetchedForId={showListingFetchedForId}
       reviews={reviews}
       fetchReviewsError={fetchReviewsError}
       monthlyTimeSlots={monthlyTimeSlots}

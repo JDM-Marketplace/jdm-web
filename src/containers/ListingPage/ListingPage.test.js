@@ -404,6 +404,39 @@ const jdmInitialState = {
 };
 
 describe('ListingPage JDM layout', () => {
+  it('shows a placeholder, not the template page, while the listing is still loading', async () => {
+    const config = getJdmConfig();
+    const routeConfiguration = getRouteConfiguration(config.layout);
+    const ListingPage = routeConfiguration.find(conf => conf.name === 'ListingPage').component;
+    // Opened from a listing card: the card's listing is in the store, the full one is on its way
+    const loadingState = {
+      ...jdmInitialState,
+      ListingPage: {
+        ...jdmInitialState.ListingPage,
+        showListingInProgress: true,
+        showListingFetchedForId: 'another-listing',
+      },
+    };
+    const props = {
+      params: { id: jdmId, slug: 'clean-s15-spec-r' },
+      scrollingDisabled: false,
+      onManageDisableScrolling: noop,
+      callSetInitialValues: noop,
+      setInitialValues: noop,
+    };
+
+    const { getByRole, queryByRole } = render(<ListingPage {...props} />, {
+      initialState: loadingState,
+      config,
+      routeConfiguration,
+    });
+
+    await waitFor(() => {
+      expect(getByRole('status')).toHaveTextContent('ListingPage.loadingListingMessage');
+    });
+    expect(queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+  });
+
   it('renders breadcrumbs, the title, specs and the price box, without other listings', async () => {
     const config = getJdmConfig();
     const routeConfiguration = getRouteConfiguration(config.layout);
@@ -501,6 +534,8 @@ describe('Duck', () => {
         sendInquiryInProgress: false,
         sendInquiryError: null,
         inquiryModalOpenForListingId: null,
+        showListingFetchedForId: null,
+        showListingInProgress: false,
       });
     });
 
