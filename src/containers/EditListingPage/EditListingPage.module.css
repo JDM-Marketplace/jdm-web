@@ -1,5 +1,12 @@
 @import '../../styles/customMediaQueries.css';
 
+/* The top bar stays at the top while the form scrolls (client feedback) */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--zIndexTopbar);
+}
+
 .mobileTopbar {
   /* Size */
   width: 100%;

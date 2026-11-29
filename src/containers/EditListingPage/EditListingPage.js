@@ -301,11 +301,14 @@ export const EditListingPageComponent = props => {
 
     return (
       <Page title={intl.formatMessage({ id: titleId })} scrollingDisabled={scrollingDisabled}>
-        <TopbarContainer
-          mobileRootClassName={css.mobileTopbar}
-          desktopClassName={css.desktopTopbar}
-          mobileClassName={css.mobileTopbar}
-        />
+        {/* Sticky like the shared layouts (LayoutSingleColumn), which this page doesn't use */}
+        <div className={css.topbar}>
+          <TopbarContainer
+            mobileRootClassName={css.mobileTopbar}
+            desktopClassName={css.desktopTopbar}
+            mobileClassName={css.mobileTopbar}
+          />
+        </div>
         <EditListingWizard
           id="EditListingWizard"
           className={css.wizard}
@@ -366,11 +369,14 @@ export const EditListingPageComponent = props => {
     };
     return (
       <Page title={intl.formatMessage(loadingPageMsg)} scrollingDisabled={scrollingDisabled}>
-        <TopbarContainer
-          mobileRootClassName={css.mobileTopbar}
-          desktopClassName={css.desktopTopbar}
-          mobileClassName={css.mobileTopbar}
-        />
+        {/* Sticky like the shared layouts (LayoutSingleColumn), which this page doesn't use */}
+        <div className={css.topbar}>
+          <TopbarContainer
+            mobileRootClassName={css.mobileTopbar}
+            desktopClassName={css.desktopTopbar}
+            mobileClassName={css.mobileTopbar}
+          />
+        </div>
       </Page>
     );
   }
