@@ -335,8 +335,9 @@
   }
 }
 
-/* Manufacturers: make links as outlined chips with an arrow */
-:global(#manufacturers) {
+/* Manufacturers and Browse by State: links as outlined chips with an arrow */
+:global(#manufacturers),
+:global(#states) {
   & header {
     width: 100%;
     justify-content: start;
@@ -410,6 +411,7 @@
 
 /* JDM Cars / JDM Parts: two big image cards, the whole card is the link */
 :global(#categories),
+:global(#states),
 :global(#faq) {
   background-color: #fffdf8;
 }
