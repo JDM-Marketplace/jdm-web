@@ -17,6 +17,9 @@ import {
   NotificationBadge,
 } from '../../../../components';
 
+import BuyMenuMobile from '../BuyMenu/BuyMenuMobile';
+import { isBuyLink } from '../BuyMenu/buyMenuGroups';
+
 import css from './TopbarMobileMenu.module.css';
 
 const CustomLinkComponent = ({ linkConfig, currentPage }) => {
@@ -31,6 +34,11 @@ const CustomLinkComponent = ({ linkConfig, currentPage }) => {
       ? css.currentPage
       : null;
   };
+
+  // JDM: "Buy" (/jdm-cars/) expands to the Buy menu
+  if (isBuyLink(linkConfig)) {
+    return <BuyMenuMobile text={text} className={css.navigationLink} />;
+  }
 
   // Note: if the config contains 'route' keyword,
   // then in-app linking config has been resolved already.

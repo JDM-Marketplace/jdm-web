@@ -1,0 +1,185 @@
+@import '../../../../styles/customMediaQueries.css';
+
+/* Desktop dropdown (Miro "Drop Down Menu for Buy") */
+.root {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.chevron {
+  stroke: currentColor;
+  fill: currentColor;
+  transition: transform 150ms ease-out;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
+
+.panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: var(--zIndexPopup);
+  min-width: 200px;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  border-top: 3px solid var(--marketplaceColor);
+  border-radius: 0 0 6px 6px;
+  background-color: var(--colorWhite);
+  box-shadow: var(--boxShadowPopup);
+}
+
+.group {
+  position: relative;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  border: none;
+  background: none;
+  font-size: 14px;
+  font-weight: var(--fontWeightMedium);
+  line-height: 1.4;
+  text-align: left;
+  color: var(--colorGrey800);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.rowChevron {
+  stroke: var(--colorGrey500);
+  fill: var(--colorGrey500);
+}
+
+/* The open group: grey row, its submenu to the right */
+.group:hover > .row,
+.group:focus-within > .row {
+  background-color: var(--colorGrey50);
+  color: var(--marketplaceColor);
+  text-decoration: none;
+}
+
+.submenu {
+  display: none;
+  position: absolute;
+  top: -9px;
+  left: 100%;
+  min-width: 220px;
+  max-height: min(80vh, 560px);
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 3px solid var(--marketplaceColor);
+  border-radius: 0 6px 6px 6px;
+  background-color: var(--colorWhite);
+  box-shadow: var(--boxShadowPopup);
+}
+
+.group:hover > .submenu,
+.group:focus-within > .submenu {
+  display: block;
+}
+
+.submenuLink {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--colorGrey800);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--colorGrey50);
+    color: var(--marketplaceColor);
+    text-decoration: none;
+  }
+}
+
+/* Mobile menu: Buy expands in place */
+.mobileRoot {
+  width: 100%;
+}
+
+.mobileDetails > summary {
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::after {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-left: 10px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-3px) rotate(45deg);
+  }
+}
+
+.mobileDetails[open] > summary::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+
+.mobileSummary {
+  display: inline-flex;
+  align-items: center;
+}
+
+.mobileGroups,
+.mobileItems {
+  margin: 8px 0 0 0;
+  padding: 0 0 0 16px;
+  list-style: none;
+}
+
+.mobileGroupSummary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 18px;
+  font-weight: var(--fontWeightSemiBold);
+  color: var(--colorGrey800);
+}
+
+.mobileItemLink {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 16px;
+  font-weight: var(--fontWeightRegular);
+  color: var(--colorGrey700);
+}

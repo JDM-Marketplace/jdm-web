@@ -5,6 +5,9 @@ import { FormattedMessage } from '../../../../../util/reactIntl';
 
 import { ExternalLink, NamedLink } from '../../../../../components';
 
+import BuyMenuDesktop from '../../BuyMenu/BuyMenuDesktop';
+import { isBuyLink } from '../../BuyMenu/buyMenuGroups';
+
 import css from './PriorityLinks.module.css';
 
 /**
@@ -35,6 +38,13 @@ const PriorityLink = ({ linkConfig }) => {
   const { text, type, href, route, highlight } = linkConfig;
   const classes = classNames(css.priorityLink, { [css.highlight]: highlight });
   const id = `priority-link-${text.toLowerCase().replace(/ /g, '-')}`;
+
+  // JDM: "Buy" (/jdm-cars/) opens the Buy dropdown
+  if (isBuyLink(linkConfig)) {
+    return (
+      <BuyMenuDesktop text={text} className={classes} labelClassName={css.priorityLinkLabel} />
+    );
+  }
 
   // Note: if the config contains 'route' keyword,
   // then in-app linking config has been resolved already.

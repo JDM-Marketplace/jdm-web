@@ -1746,5 +1746,7 @@
   "EditListingAdPanel.backToSellPage": "Back to Sell page",
   "EditListingAdForm.descriptionRequired": "Please add a description",
   "HeroListingSearch.typeLabel": "Type of listing",
-  "HeroListingSearch.modelNotForParts": "Not used for parts"
+  "HeroListingSearch.modelNotForParts": "Not used for parts",
+  "TopbarBuyMenu.byState": "By State",
+  "TopbarBuyMenu.all": "All {name}"
 }
