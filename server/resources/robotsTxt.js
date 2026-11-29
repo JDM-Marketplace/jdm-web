@@ -54,6 +54,7 @@ Disallow: /reset-password
 Disallow: /verify-email
 Disallow: /preview
 Disallow: /styleguide
+Disallow: /*?
 Crawl-Delay: 5
 `;
 

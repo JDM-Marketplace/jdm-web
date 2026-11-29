@@ -27,6 +27,8 @@ Disallow: /account
 Disallow: /reset-password
 Disallow: /verify-email
 Disallow: /preview
+# Client's rule: no URLs with a query string (filters, sorting, tracking parameters)
+Disallow: /*?
 Crawl-Delay: 5
 
 Sitemap: https://my.marketplace.com/sitemap-index.xml

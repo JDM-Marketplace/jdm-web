@@ -46,7 +46,7 @@ const dataLoader = require('./dataLoader');
 const { generateCSPNonce, csp } = require('./csp');
 const sdkUtils = require('./api-util/sdk');
 const { getSDKProxy } = require('./api-util/sdkCacheProxy');
-const { redirectToTrailingSlash } = require('./services/seo');
+const { redirectLegacyUrls, redirectToTrailingSlash } = require('./services/seo');
 
 const buildPath = path.resolve(__dirname, '..', 'build');
 const dev = process.env.REACT_APP_ENV === 'development';
@@ -228,6 +228,8 @@ app.use(passport.initialize());
 // Server-side routes that do not render the application
 app.use('/api', apiRouter);
 
+// Old site URLs redirect to their new pages (/category/nissan/ => /jdm-cars/nissan/)
+app.use(redirectLegacyUrls);
 // Page URLs redirect to their trailing slash version (/p/sell => /p/sell/)
 app.use(redirectToTrailingSlash);
 
