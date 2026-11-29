@@ -279,7 +279,7 @@ const getSearchParams = config => {
   const aspectRatio = aspectHeight / aspectWidth;
   return {
     page: 1,
-    perPage: 24,
+    perPage: 16,
     include: ['author', 'images'],
     'fields.listing': [
       'title',
