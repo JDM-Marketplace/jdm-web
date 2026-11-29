@@ -161,6 +161,14 @@
   margin: 0;
 }
 
+/* Description: grows with the text up to about 15 lines, then scrolls inside the box
+   (autosize keeps to max-height and turns on the scrollbar) */
+.descriptionField textarea {
+  min-height: 160px;
+  max-height: 24em;
+  overflow-y: auto;
+}
+
 .counter {
   margin: 6px 0 0 0;
   padding: 0;

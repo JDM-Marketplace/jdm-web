@@ -44,7 +44,8 @@ import css from './EditListingAdForm.module.css';
 const { Money } = sdkTypes;
 
 export const TITLE_MAX_LENGTH = 100;
-export const DESCRIPTION_MAX_LENGTH = 400;
+// Required, up to 3000 characters (client feedback)
+export const DESCRIPTION_MAX_LENGTH = 3000;
 const OTHER_TEXT_MAX_LENGTH = 50;
 
 // Where known listing fields go in the 3-column layout of the design.
@@ -429,7 +430,7 @@ const DescriptionField = props => {
   const { formId, length, intl } = props;
   const countId = `${formId}.descriptionCount`;
   return (
-    <div className={css.field}>
+    <div className={classNames(css.field, css.descriptionField)}>
       <FieldTextInput
         id={`${formId}.description`}
         name="description"
@@ -438,12 +439,15 @@ const DescriptionField = props => {
         placeholder={intl.formatMessage({ id: 'EditListingAdForm.descriptionPlaceholder' })}
         maxLength={DESCRIPTION_MAX_LENGTH}
         aria-describedby={countId}
-        validate={validators.maxLength(
-          intl.formatMessage(
-            { id: 'EditListingAdForm.maxLength' },
-            { maxLength: DESCRIPTION_MAX_LENGTH }
-          ),
-          DESCRIPTION_MAX_LENGTH
+        validate={validators.composeValidators(
+          validators.required(intl.formatMessage({ id: 'EditListingAdForm.descriptionRequired' })),
+          validators.maxLength(
+            intl.formatMessage(
+              { id: 'EditListingAdForm.maxLength' },
+              { maxLength: DESCRIPTION_MAX_LENGTH }
+            ),
+            DESCRIPTION_MAX_LENGTH
+          )
         )}
       />
       <p

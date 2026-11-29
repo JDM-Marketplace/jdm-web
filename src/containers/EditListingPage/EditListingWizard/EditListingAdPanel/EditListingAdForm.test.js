@@ -154,6 +154,15 @@ describe('EditListingAdForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByText('EditListingAdForm.titleRequired')).toBeInTheDocument();
     expect(screen.getByText('EditListingAdForm.priceRequired')).toBeInTheDocument();
+    expect(screen.getByText('EditListingAdForm.descriptionRequired')).toBeInTheDocument();
     expect(screen.getByText('EditListingPhotosForm.imageRequired')).toBeInTheDocument();
+  });
+
+  it('limits the description to 3000 characters', () => {
+    renderForm({}, jest.fn());
+    expect(screen.getByLabelText('EditListingAdForm.descriptionLabel')).toHaveAttribute(
+      'maxlength',
+      '3000'
+    );
   });
 });

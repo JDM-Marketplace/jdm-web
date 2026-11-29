@@ -1547,10 +1547,10 @@
   "EditListingAdForm.adTypeLabel": "Type of ad",
   "EditListingAdForm.createListingDraftError": "We couldn't save your ad. Please try again.",
   "EditListingAdForm.descriptionCount": "{count}/{max}",
-  "EditListingAdForm.descriptionLabel": "Description (optional)",
+  "EditListingAdForm.descriptionLabel": "Description",
   "EditListingAdForm.descriptionPlaceholder": "Anything the buyer should know? Is the price negotiable?",
   "EditListingAdForm.dropzoneHint": "Drag and drop or click to choose. Up to {maxImages} photos, JPG or PNG, max. 20 MB each.",
-  "EditListingAdForm.dropzoneTitle": "Add photos",
+  "EditListingAdForm.dropzoneTitle": "Add photos (landscape highly recommended)",
   "EditListingAdForm.maxLength": "Must be {maxLength} characters or less",
   "EditListingAdForm.modelPlaceholderNoMake": "Select a make first",
   "EditListingAdForm.photosCount": "{count}/{max}",
@@ -1579,7 +1579,7 @@
   "EditListingAdForm.updateFailed": "We couldn't save your changes. Please try again.",
   "EditListingAdForm.waitForUploads": "Wait for your photos to finish uploading.",
   "EditListingAdPanel.editTitle": "Edit {listingTitle}",
-  "EditListingAdPanel.requiredInfo": "All fields are required except for the description.",
+  "EditListingAdPanel.requiredInfo": "All fields are required. With the description, please provide important details like rego status and any information your potential buyer should know.",
   "EditListingAdPanel.reviewInfo": "Once submitted, your listing will be reviewed before going live. Approved listings will remain active for 120 days.",
   "EditListingAdPanel.saveChanges": "Save changes",
   "EditListingAdPanel.submit": "Submit ad",
@@ -1743,5 +1743,6 @@
   "ListingPage.jdm.similarRetry": "Try again",
   "ImageCarousel.previousImage": "Previous photo",
   "ImageCarousel.nextImage": "Next photo",
-  "EditListingAdPanel.backToSellPage": "Back to Sell page"
+  "EditListingAdPanel.backToSellPage": "Back to Sell page",
+  "EditListingAdForm.descriptionRequired": "Please add a description"
 }
