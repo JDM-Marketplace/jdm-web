@@ -6,7 +6,7 @@ import { FormattedMessage } from '../../../../../util/reactIntl';
 import { ExternalLink, NamedLink } from '../../../../../components';
 
 import BuyMenuDesktop from '../../BuyMenu/BuyMenuDesktop';
-import { isBuyLink } from '../../BuyMenu/buyMenuGroups';
+import { buyLinkHref, isBuyLink } from '../../BuyMenu/buyMenuGroups';
 
 import css from './PriorityLinks.module.css';
 
@@ -39,10 +39,15 @@ const PriorityLink = ({ linkConfig }) => {
   const classes = classNames(css.priorityLink, { [css.highlight]: highlight });
   const id = `priority-link-${text.toLowerCase().replace(/ /g, '-')}`;
 
-  // JDM: "Buy" (/jdm-cars/) opens the Buy dropdown
+  // JDM: "Buy" (/s/) is a link with the Buy dropdown
   if (isBuyLink(linkConfig)) {
     return (
-      <BuyMenuDesktop text={text} className={classes} labelClassName={css.priorityLinkLabel} />
+      <BuyMenuDesktop
+        text={text}
+        href={buyLinkHref(linkConfig)}
+        className={classes}
+        labelClassName={css.priorityLinkLabel}
+      />
     );
   }
 

@@ -13,21 +13,31 @@ import {
   jdmSeoUrl,
 } from '../../../../util/jdmSearchUrls';
 
-const BUY_LINK_PATH = '/jdm-cars/';
+// Miro URL pathing: Buy goes to all listings (/s/). /jdm-cars/ was its earlier target.
+const BUY_LINK_PATHS = ['/s/', '/jdm-cars/'];
+
+const linkPath = linkConfig => {
+  const href = `${linkConfig?.href || ''}`.split(/[?#]/)[0];
+  return href.endsWith('/') ? href : `${href}/`;
+};
 
 /**
- * The "Buy" link of the top bar (Console > Content > Top bar) points to /jdm-cars/. The top bar
- * shows it as the Buy dropdown (client feedback, Miro "Drop Down Menu for Buy").
+ * The "Buy" link of the top bar (Console > Content > Top bar) points to /s/. The top bar shows it
+ * as the Buy link with its dropdown (client feedback, Miro "Drop Down Menu for Buy").
  *
  * @param {Object} linkConfig top bar custom link
  * @returns {boolean}
  */
-export const isBuyLink = linkConfig => {
-  const href = `${linkConfig?.href || ''}`.split(/[?#]/)[0];
-  return (
-    linkConfig?.type === 'internal' && (href === BUY_LINK_PATH || `${href}/` === BUY_LINK_PATH)
-  );
-};
+export const isBuyLink = linkConfig =>
+  linkConfig?.type === 'internal' && BUY_LINK_PATHS.includes(linkPath(linkConfig));
+
+/**
+ * Where the Buy link goes, with its trailing slash (/s/).
+ *
+ * @param {Object} linkConfig top bar custom link
+ * @returns {string}
+ */
+export const buyLinkHref = linkConfig => linkPath(linkConfig);
 
 const seoPath = (searchParams, listingFields) => {
   const location = jdmSeoLocationFromSearchParams(searchParams, listingFields);

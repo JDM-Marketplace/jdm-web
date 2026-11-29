@@ -1765,5 +1765,7 @@
   "ManageListingCard.soldListing": "Sold. This listing is no longer shown in search.",
   "ListingPage.jdm.soldBadge": "Sold",
   "ListingPage.jdm.soldNote": "This listing has been sold.",
-  "ListingPage.jdm.ownSoldListing": "You marked this listing as sold. To sell it again, open it from Your listings."
+  "ListingPage.jdm.ownSoldListing": "You marked this listing as sold. To sell it again, open it from Your listings.",
+  "TopbarBuyMenu.toggle": "Show {name} menu",
+  "TopbarBuyMenu.allListings": "All listings"
 }

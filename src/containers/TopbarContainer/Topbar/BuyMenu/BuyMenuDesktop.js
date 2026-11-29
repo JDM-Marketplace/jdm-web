@@ -12,20 +12,22 @@ import css from './BuyMenu.module.css';
 const CLOSE_DELAY_MS = 150;
 
 /**
- * "Buy" dropdown of the desktop top bar: JDM Cars, JDM Parts and By State, each with a submenu
- * of makes, part makes or states (Miro "Drop Down Menu for Buy"). A disclosure: the button opens
- * the panel (click, Enter or hover), Esc or clicking outside closes it, and the submenus open on
- * hover or when a row has focus.
+ * "Buy" in the desktop top bar: a link to all listings (/s/, Miro URL pathing) with a dropdown of
+ * JDM Cars, JDM Parts and By State, each with a submenu of makes, part makes or states (Miro
+ * "Drop Down Menu for Buy"). Hovering opens the dropdown; the arrow button next to the link opens
+ * it for keyboard and touch (a disclosure). Esc or clicking outside closes it, and the submenus
+ * open on hover or when a row has focus.
  *
  * @component
  * @param {Object} props
  * @param {string} props.text the link text from Console ("Buy")
+ * @param {string} props.href where the link goes (/s/)
  * @param {string} [props.className] top bar link styles
  * @param {string} [props.labelClassName] top bar link label styles
  * @returns {JSX.Element}
  */
 const BuyMenuDesktop = props => {
-  const { text, className, labelClassName } = props;
+  const { text, href, className, labelClassName } = props;
   const intl = useIntl();
   const config = useConfiguration();
   const panelId = `buy-menu-${useId().replace(/:/g, '')}`;
@@ -86,6 +88,14 @@ const BuyMenuDesktop = props => {
     }
   };
   const close = () => setIsOpen(false);
+  // Down arrow on the link or the arrow button opens the menu and moves to its first row
+  const openWithArrowDown = e => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setIsOpen(true);
+      window.requestAnimationFrame(() => rootRef.current?.querySelector('[data-buy-row]')?.focus());
+    }
+  };
 
   // Arrow keys: up / down between the rows (or the items of the open submenu),
   // right into a row's submenu, left back to its row
@@ -124,31 +134,27 @@ const BuyMenuDesktop = props => {
       onPointerLeave={handleMouseLeave}
       onBlur={handleBlur}
     >
-      <button
-        ref={buttonRef}
-        type="button"
-        className={classNames(className, css.button)}
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        onClick={handleClick}
-        onKeyDown={e => {
-          // Down arrow opens the menu and moves to its first row
-          if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            setIsOpen(true);
-            window.requestAnimationFrame(() =>
-              rootRef.current?.querySelector('[data-buy-row]')?.focus()
-            );
-          }
-        }}
-      >
-        <span className={labelClassName}>{text}</span>
-        <IconArrowHead
-          direction="down"
-          size="small"
-          rootClassName={classNames(css.chevron, { [css.chevronOpen]: isOpen })}
-        />
-      </button>
+      <div className={classNames(className, css.trigger)}>
+        <Link to={href} className={css.buyLink} onClick={close} onKeyDown={openWithArrowDown}>
+          <span className={labelClassName}>{text}</span>
+        </Link>
+        <button
+          ref={buttonRef}
+          type="button"
+          className={css.button}
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+          aria-label={intl.formatMessage({ id: 'TopbarBuyMenu.toggle' }, { name: text })}
+          onClick={handleClick}
+          onKeyDown={openWithArrowDown}
+        >
+          <IconArrowHead
+            direction="down"
+            size="small"
+            rootClassName={classNames(css.chevron, { [css.chevronOpen]: isOpen })}
+          />
+        </button>
+      </div>
 
       {isOpen ? (
         <ul id={panelId} className={css.panel} onKeyDown={handlePanelKeyDown}>

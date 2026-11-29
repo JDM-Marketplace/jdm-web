@@ -8,7 +8,7 @@ import {
 } from '../../../../util/testHelpers';
 
 import BuyMenuDesktop from './BuyMenuDesktop';
-import { getBuyMenuGroups, isBuyLink } from './buyMenuGroups';
+import { buyLinkHref, getBuyMenuGroups, isBuyLink } from './buyMenuGroups';
 
 const { screen, userEvent } = testingLibrary;
 
@@ -41,11 +41,16 @@ const categories = [
 ];
 
 describe('isBuyLink', () => {
-  it('matches the internal /jdm-cars/ link', () => {
+  it('matches the internal /s/ link (and the earlier /jdm-cars/ one)', () => {
+    expect(isBuyLink({ type: 'internal', href: '/s' })).toBe(true);
+    expect(isBuyLink({ type: 'internal', href: '/s/' })).toBe(true);
     expect(isBuyLink({ type: 'internal', href: '/jdm-cars/' })).toBe(true);
-    expect(isBuyLink({ type: 'internal', href: '/jdm-cars' })).toBe(true);
     expect(isBuyLink({ type: 'internal', href: '/p/sell' })).toBe(false);
-    expect(isBuyLink({ type: 'external', href: '/jdm-cars/' })).toBe(false);
+    expect(isBuyLink({ type: 'external', href: '/s' })).toBe(false);
+  });
+
+  it('gives the Buy link its trailing slash', () => {
+    expect(buyLinkHref({ type: 'internal', href: '/s' })).toEqual('/s/');
   });
 });
 
@@ -76,11 +81,16 @@ describe('BuyMenuDesktop', () => {
     listingFields: { listingFields },
   };
 
-  it('opens with a click and closes with Escape', async () => {
-    const user = userEvent.setup();
-    render(<BuyMenuDesktop text="Buy" />, { config });
+  it('links Buy to all listings', () => {
+    render(<BuyMenuDesktop text="Buy" href="/s/" />, { config });
+    expect(screen.getByRole('link', { name: 'Buy' })).toHaveAttribute('href', '/s/');
+  });
 
-    const button = screen.getByRole('button', { name: 'Buy' });
+  it('opens with the arrow button and closes with Escape', async () => {
+    const user = userEvent.setup();
+    render(<BuyMenuDesktop text="Buy" href="/s/" />, { config });
+
+    const button = screen.getByRole('button', { name: 'TopbarBuyMenu.toggle' });
     expect(button).toHaveAttribute('aria-expanded', 'false');
 
     await user.click(button);

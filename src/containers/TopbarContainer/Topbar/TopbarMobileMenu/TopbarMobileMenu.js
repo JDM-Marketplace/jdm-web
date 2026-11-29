@@ -18,7 +18,7 @@ import {
 } from '../../../../components';
 
 import BuyMenuMobile from '../BuyMenu/BuyMenuMobile';
-import { isBuyLink } from '../BuyMenu/buyMenuGroups';
+import { buyLinkHref, isBuyLink } from '../BuyMenu/buyMenuGroups';
 
 import css from './TopbarMobileMenu.module.css';
 
@@ -35,9 +35,11 @@ const CustomLinkComponent = ({ linkConfig, currentPage }) => {
       : null;
   };
 
-  // JDM: "Buy" (/jdm-cars/) expands to the Buy menu
+  // JDM: "Buy" (/s/) expands to the Buy menu
   if (isBuyLink(linkConfig)) {
-    return <BuyMenuMobile text={text} className={css.navigationLink} />;
+    return (
+      <BuyMenuMobile text={text} href={buyLinkHref(linkConfig)} className={css.navigationLink} />
+    );
   }
 
   // Note: if the config contains 'route' keyword,

@@ -7,13 +7,44 @@
   height: 100%;
 }
 
+/* "Buy" link and the arrow button that opens the dropdown */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.buyLink {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
 .button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
   border: none;
+  border-radius: 4px;
   background: none;
+  color: inherit;
   cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--colorGrey50);
+    }
+  }
 }
 
 .chevron {
@@ -182,4 +213,13 @@
   font-size: 16px;
   font-weight: var(--fontWeightRegular);
   color: var(--colorGrey700);
+}
+
+.mobileAllLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 18px;
+  font-weight: var(--fontWeightSemiBold);
+  color: var(--colorGrey800);
 }
