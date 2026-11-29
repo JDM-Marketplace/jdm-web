@@ -47,6 +47,7 @@ const { generateCSPNonce, csp } = require('./csp');
 const sdkUtils = require('./api-util/sdk');
 const { getSDKProxy } = require('./api-util/sdkCacheProxy');
 const { redirectLegacyUrls, redirectToTrailingSlash } = require('./services/seo');
+const { startListingJobs } = require('./services/listings');
 
 const buildPath = path.resolve(__dirname, '..', 'build');
 const dev = process.env.REACT_APP_ENV === 'development';
@@ -353,6 +354,8 @@ if (cspEnabled) {
 const server = app.listen(PORT, () => {
   const mode = dev ? 'development' : 'production';
   console.log(`Listening to port ${PORT} in ${mode} mode`); // eslint-disable-line no-console
+  // Daily listing expiry (120 days), see server/services/listings/jobs.js
+  startListingJobs();
   if (dev) {
     console.log(`Open http://localhost:${PORT}/ and start hacking!\n`); // eslint-disable-line no-console
   }

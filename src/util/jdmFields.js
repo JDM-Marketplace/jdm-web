@@ -230,3 +230,29 @@ export const SOLD_AT_KEY = 'soldAt';
  */
 export const isListingSold = listing =>
   listing?.attributes?.state === 'closed' && listing?.attributes?.publicData?.[SOLD_KEY] === true;
+
+/**
+ * Listing expiry (120 days, set by the daily job in server/services/listings): the listing
+ * closed because its time was up, and is not marked sold.
+ *
+ * @param {Object} listing listing or own listing entity
+ * @returns {boolean}
+ */
+export const isListingExpired = listing =>
+  listing?.attributes?.state === 'closed' &&
+  !!listing?.attributes?.metadata?.expiredAt &&
+  !isListingSold(listing);
+
+/**
+ * When a live listing expires, or null.
+ *
+ * @param {Object} listing listing or own listing entity
+ * @returns {Date|null}
+ */
+export const listingExpiresAt = listing => {
+  const value = listing?.attributes?.metadata?.expiresAt;
+  const date = value ? new Date(value) : null;
+  return listing?.attributes?.state === 'published' && date && !Number.isNaN(date.getTime())
+    ? date
+    : null;
+};

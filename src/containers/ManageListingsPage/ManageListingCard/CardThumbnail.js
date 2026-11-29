@@ -12,7 +12,7 @@ import {
   STOCK_MULTIPLE_ITEMS,
 } from '../../../util/types';
 import { createSlug } from '../../../util/urlHelpers';
-import { isListingSold } from '../../../util/jdmFields';
+import { isListingExpired, isListingSold } from '../../../util/jdmFields';
 import {
   LISTING_PAGE_PARAM_TYPE_DRAFT,
   LISTING_PAGE_PARAM_TYPE_EDIT,
@@ -154,14 +154,14 @@ const DraftOverlay = props => {
 };
 
 const ClosedOverlay = props => {
-  const { title, listingId, intl, inProgressListingId, onOpenListing, isSold } = props;
+  const { title, listingId, intl, inProgressListingId, onOpenListing, isSold, isExpired } = props;
+  const messageId = isSold
+    ? 'ManageListingCard.soldListing'
+    : isExpired
+    ? 'ManageListingCard.expiredListing'
+    : 'ManageListingCard.closedListing';
   return (
-    <Overlay
-      message={intl.formatMessage(
-        { id: isSold ? 'ManageListingCard.soldListing' : 'ManageListingCard.closedListing' },
-        { listingTitle: title }
-      )}
-    >
+    <Overlay message={intl.formatMessage({ id: messageId }, { listingTitle: title })}>
       <PrimaryButtonInline
         className={css.openListingButton}
         disabled={!!inProgressListingId}
@@ -380,7 +380,11 @@ const CardThumbnail = props => {
       {overlayType === 'draft' ? (
         <DraftOverlay {...overlayProps} />
       ) : overlayType === 'closed' ? (
-        <ClosedOverlay {...overlayProps} isSold={isListingSold(listing)} />
+        <ClosedOverlay
+          {...overlayProps}
+          isSold={isListingSold(listing)}
+          isExpired={isListingExpired(listing)}
+        />
       ) : overlayType === 'outOfStock' ? (
         <OutOfStockOverlay {...overlayProps} />
       ) : overlayType === 'pendingApproval' ? (

@@ -1811,5 +1811,8 @@
   "BlogPostPage.ctaBrowse": "Browse JDM cars",
   "BlogPostPage.ctaSell": "Sell yours free",
   "BlogPostPage.keepReading": "Keep reading",
-  "BlogPostPage.allArticles": "All articles"
+  "BlogPostPage.allArticles": "All articles",
+  "ManageListingCard.expiresOn": "Expires {date}",
+  "ManageListingCard.expiresInDays": "{days, plural, =0 {Expires today} one {Expires in # day} other {Expires in # days}}",
+  "ManageListingCard.expiredListing": "Expired after 120 days. Open it to list it for another 120 days."
 }

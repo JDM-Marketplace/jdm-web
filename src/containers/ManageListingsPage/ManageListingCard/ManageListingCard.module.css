@@ -94,6 +94,20 @@
   line-height: 24px;
 }
 
+/* 120-day expiry of a live listing */
+.expiry {
+  margin: 2px 0 0 0;
+  padding: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--colorGrey700);
+}
+
+.expirySoon {
+  color: var(--marketplaceColor);
+  font-weight: var(--fontWeightSemiBold);
+}
+
 .title {
   composes: p from global;
 

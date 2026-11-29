@@ -10,6 +10,7 @@ import {
   propTypes,
 } from '../../../util/types';
 import { ensureOwnListing } from '../../../util/data';
+import { listingExpiresAt } from '../../../util/jdmFields';
 import {
   LISTING_PAGE_DRAFT_VARIANT,
   LISTING_PAGE_PENDING_APPROVAL_VARIANT,
@@ -152,6 +153,36 @@ const LinkToStockOrAvailabilityTab = props => {
   );
 };
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const SOON_DAYS = 7;
+const expiryDateFormat = new Intl.DateTimeFormat('en-AU', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'Australia/Sydney',
+});
+
+/**
+ * "Expires 12 Mar 2027" under the title of a live listing (120-day expiry); red in the last week.
+ */
+const ExpiryNote = ({ expiresAt, intl }) => {
+  if (!expiresAt) {
+    return null;
+  }
+  const daysLeft = Math.max(0, Math.ceil((expiresAt.getTime() - Date.now()) / DAY_MS));
+  const isSoon = daysLeft <= SOON_DAYS;
+  return (
+    <p className={classNames(css.expiry, { [css.expirySoon]: isSoon })}>
+      {isSoon
+        ? intl.formatMessage({ id: 'ManageListingCard.expiresInDays' }, { days: daysLeft })
+        : intl.formatMessage(
+            { id: 'ManageListingCard.expiresOn' },
+            { date: expiryDateFormat.format(expiresAt) }
+          )}
+    </p>
+  );
+};
+
 /**
  * Manage listing card
  *
@@ -255,6 +286,7 @@ export const ManageListingCard = props => {
           <div className={css.titleWrapper}>
             <LinkedListingTitle state={state} id={id} slug={slug} title={title} />
           </div>
+          <ExpiryNote expiresAt={listingExpiresAt(currentListing)} intl={intl} />
         </div>
 
         <div className={css.manageLinks}>
