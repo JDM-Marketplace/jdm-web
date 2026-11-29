@@ -4,6 +4,7 @@ import { storableError } from '../../util/errors';
 import { createImageVariantConfig } from '../../util/sdkLoader';
 import { parse } from '../../util/urlHelpers';
 import { getReferralParams } from '../../util/webStorageHelpers';
+import { SOLD_AT_KEY, SOLD_KEY } from '../../util/jdmFields';
 
 import { fetchCurrentUser } from '../../ducks/user.duck';
 
@@ -80,13 +81,46 @@ export const closeListing = listingId => (dispatch, getState, sdk) => {
   return dispatch(closeListingThunk(listingId)).unwrap();
 };
 
+/////////////////////
+// Mark As Sold //
+/////////////////////
+// Saves the sold flag and closes the listing (out of search, page stays with a "Sold" badge)
+const markListingSoldPayloadCreator = (listingId, { extra: sdk, rejectWithValue }) => {
+  return sdk.ownListings
+    .update({
+      id: listingId,
+      publicData: { [SOLD_KEY]: true, [SOLD_AT_KEY]: new Date().toISOString() },
+    })
+    .then(() => sdk.ownListings.close({ id: listingId }, { expand: true }))
+    .catch(e => {
+      return rejectWithValue(storableError(e));
+    });
+};
+
+export const markListingSoldThunk = createAsyncThunk(
+  'app/ManageListingsPage/markListingSold',
+  markListingSoldPayloadCreator
+);
+export const markListingSold = listingId => (dispatch, getState, sdk) => {
+  return dispatch(markListingSoldThunk(listingId)).unwrap();
+};
+
 //////////////////
 // Open Listing //
 //////////////////
 const openListingPayloadCreator = (listingId, { extra: sdk, rejectWithValue }) => {
   return sdk.ownListings
     .open({ id: listingId }, { expand: true })
-    .then(response => response)
+    .then(response => {
+      // Reopening a sold listing puts it back on sale
+      const wasSold = response.data.data.attributes.publicData?.[SOLD_KEY] === true;
+      return wasSold
+        ? sdk.ownListings.update(
+            { id: listingId, publicData: { [SOLD_KEY]: null, [SOLD_AT_KEY]: null } },
+            { expand: true }
+          )
+        : response;
+    })
     .catch(e => {
       return rejectWithValue(storableError(e));
     });
@@ -236,6 +270,27 @@ const manageListingsPageSlice = createSlice({
         state.closingListing = null;
       })
       .addCase(closeListingThunk.rejected, (state, action) => {
+        console.error(action.payload || action.error);
+        state.closingListingError = {
+          listingId: state.closingListing,
+          error: action.payload,
+        };
+        state.closingListing = null;
+      });
+
+    // Mark as sold: shares the closing state, as it closes the listing
+    builder
+      .addCase(markListingSoldThunk.pending, (state, action) => {
+        state.closingListing = action.meta.arg;
+        state.closingListingError = null;
+      })
+      .addCase(markListingSoldThunk.fulfilled, (state, action) => {
+        const listing = action.payload.data.data;
+        const updatedState = updateListingAttributes(state, listing);
+        state.ownEntities = updatedState.ownEntities;
+        state.closingListing = null;
+      })
+      .addCase(markListingSoldThunk.rejected, (state, action) => {
         console.error(action.payload || action.error);
         state.closingListingError = {
           listingId: state.closingListing,

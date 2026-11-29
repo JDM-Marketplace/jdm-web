@@ -1759,5 +1759,11 @@
   "ListingPage.jdm.copyFailed": "Couldn't copy the link. Copy it from the address bar.",
   "ListingPage.jdm.copyLink": "Copy link",
   "ListingPage.jdm.shareEmail": "Email",
-  "ListingPage.jdm.shareMoreOptions": "More options"
+  "ListingPage.jdm.shareMoreOptions": "More options",
+  "ManageListingCard.markSold": "Mark as sold",
+  "ManageListingCard.markSoldConfirm": "Mark “{title}” as sold? It will be removed from search and buyers can no longer message you. You can reopen it later.",
+  "ManageListingCard.soldListing": "Sold. This listing is no longer shown in search.",
+  "ListingPage.jdm.soldBadge": "Sold",
+  "ListingPage.jdm.soldNote": "This listing has been sold.",
+  "ListingPage.jdm.ownSoldListing": "You marked this listing as sold. To sell it again, open it from Your listings."
 }

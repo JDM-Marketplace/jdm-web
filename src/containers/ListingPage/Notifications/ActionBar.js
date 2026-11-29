@@ -5,6 +5,7 @@ import { useConfiguration } from '../../../context/configurationContext';
 import { useRouteConfiguration } from '../../../context/routeConfigurationContext';
 import { FormattedMessage } from '../../../util/reactIntl';
 import { generateLinkProps } from '../../../util/routes';
+import { isListingSold } from '../../../util/jdmFields';
 import {
   LISTING_STATE_PENDING_APPROVAL,
   LISTING_STATE_CLOSED,
@@ -114,7 +115,9 @@ export const ActionBar = props => {
     if (isPendingApproval) {
       ownListingTextTranslationId = 'ListingPage.ownListingPendingApproval';
     } else if (isClosed) {
-      ownListingTextTranslationId = 'ListingPage.ownClosedListing';
+      ownListingTextTranslationId = isListingSold(listing)
+        ? 'ListingPage.jdm.ownSoldListing'
+        : 'ListingPage.ownClosedListing';
     } else if (isDraft) {
       ownListingTextTranslationId = 'ListingPage.ownListingDraft';
     }
@@ -161,7 +164,9 @@ export const ActionBar = props => {
     return (
       <div className={classes}>
         <p className={css.closedListingText}>
-          <FormattedMessage id="ListingPage.closedListing" />
+          <FormattedMessage
+            id={isListingSold(listing) ? 'ListingPage.jdm.soldNote' : 'ListingPage.closedListing'}
+          />
         </p>
       </div>
     );

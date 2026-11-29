@@ -30,6 +30,7 @@ import ManageListingCard from './ManageListingCard/ManageListingCard';
 
 import {
   closeListing,
+  markListingSold,
   openListing,
   getOwnListingsById,
   discardDraft,
@@ -87,6 +88,7 @@ const PaginationLinksMaybe = props => {
  * @param {propTypes.error} props.closingListingError.error - The closing listing error
  * @param {propTypes.ownListing[]} props.listings - The listings
  * @param {function} props.onCloseListing - The onCloseListing function
+ * @param {function} props.onMarkListingSold - Marks the listing sold (and closes it)
  * @param {function} props.onDiscardDraft - The onDiscardDraft function
  * @param {function} props.onOpenListing - The onOpenListing function
  * @param {Object} props.openingListing - The opening listing
@@ -119,6 +121,7 @@ export const ManageListingsPageComponent = props => {
     discardingDraftError,
     listings = [],
     onCloseListing,
+    onMarkListingSold,
     onDiscardDraft,
     onOpenListing,
     openingListing,
@@ -233,6 +236,7 @@ export const ManageListingsPageComponent = props => {
                   actionsInProgressListingId={openingListing || closingListing || discardingDraft}
                   onToggleMenu={onToggleMenu}
                   onCloseListing={onCloseListing}
+                  onMarkListingSold={onMarkListingSold}
                   onOpenListing={handleOpenListing}
                   onDiscardDraft={openDiscardDraftModal}
                   hasOpeningError={openingErrorListingId.uuid === l.id.uuid}
@@ -303,6 +307,7 @@ const mapStateToProps = state => {
 
 const mapDispatchToProps = dispatch => ({
   onCloseListing: listingId => dispatch(closeListing(listingId)),
+  onMarkListingSold: listingId => dispatch(markListingSold(listingId)),
   onOpenListing: listingId => dispatch(openListing(listingId)),
   onDiscardDraft: listingId => dispatch(discardDraft(listingId)),
   onManageDisableScrolling: (componentId, disableScrolling) =>

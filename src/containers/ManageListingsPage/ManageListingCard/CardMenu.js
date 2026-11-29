@@ -44,12 +44,12 @@ const getMenuItems = listing => {
     return [];
   }
 
-  return ['close-listing'];
+  return ['mark-sold', 'close-listing'];
 };
 
 /**
  * Card menu for manage listing card.
- * Only shows the "close listing" menu item for active listings at the moment.
+ * Shows "Mark as sold" and "Close listing" for active listings.
  *
  * @param {Object} props
  * @param {boolean} props.isMenuOpen - Whether the menu is open
@@ -57,10 +57,18 @@ const getMenuItems = listing => {
  * @param {Object} [props.inProgressListingId] - The actions in progress for the listing
  * @param {function} props.onToggleMenu - The function to toggle the menu
  * @param {function} props.onCloseListing - The function to close the listing
+ * @param {function} props.onMarkListingSold - The function to mark the listing sold (and close it)
  * @returns {JSX.Element|null}
  */
 const CardMenu = props => {
-  const { isMenuOpen, listing, inProgressListingId, onToggleMenu, onCloseListing } = props;
+  const {
+    isMenuOpen,
+    listing,
+    inProgressListingId,
+    onToggleMenu,
+    onCloseListing,
+    onMarkListingSold,
+  } = props;
   const intl = useIntl();
   const menuItems = getMenuItems(listing);
 
@@ -103,6 +111,35 @@ const CardMenu = props => {
           </MenuLabel>
           <MenuContent rootClassName={css.menuContent}>
             {menuItems.map(itemKey => {
+              if (itemKey === 'mark-sold') {
+                return (
+                  <MenuItem key={itemKey}>
+                    <InlineTextButton
+                      rootClassName={menuItemClasses}
+                      onClick={event => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (inProgressListingId) {
+                          return;
+                        }
+                        onToggleMenu(null);
+                        const confirmed = window.confirm(
+                          intl.formatMessage(
+                            { id: 'ManageListingCard.markSoldConfirm' },
+                            { title: listing.attributes.title }
+                          )
+                        );
+                        if (confirmed) {
+                          onMarkListingSold(listing.id);
+                        }
+                      }}
+                    >
+                      <FormattedMessage id="ManageListingCard.markSold" />
+                    </InlineTextButton>
+                  </MenuItem>
+                );
+              }
+
               if (itemKey === 'close-listing') {
                 return (
                   <MenuItem key={itemKey}>

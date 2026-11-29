@@ -167,6 +167,7 @@ const LinkToStockOrAvailabilityTab = props => {
  * @param {propTypes.ownListing} props.listing - The listing
  * @param {string} [props.renderSizes] - The render sizes for the ResponsiveImage component
  * @param {function} props.onCloseListing - The function to close the listing
+ * @param {function} props.onMarkListingSold - The function to mark the listing sold
  * @param {function} props.onOpenListing - The function to open the listing
  * @param {function} props.onDiscardDraft - The function to discard the draft
  * @param {function} props.onToggleMenu - The function to toggle the menu
@@ -186,6 +187,7 @@ export const ManageListingCard = props => {
     listing,
     renderSizes,
     onCloseListing,
+    onMarkListingSold,
     onOpenListing,
     onDiscardDraft,
     onToggleMenu,
@@ -229,6 +231,7 @@ export const ManageListingCard = props => {
           inProgressListingId={actionsInProgressListingId}
           onToggleMenu={onToggleMenu}
           onCloseListing={onCloseListing}
+          onMarkListingSold={onMarkListingSold}
         />
 
         {thisListingInProgress ? (

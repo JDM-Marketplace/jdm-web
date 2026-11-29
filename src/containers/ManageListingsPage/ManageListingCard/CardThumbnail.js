@@ -12,6 +12,7 @@ import {
   STOCK_MULTIPLE_ITEMS,
 } from '../../../util/types';
 import { createSlug } from '../../../util/urlHelpers';
+import { isListingSold } from '../../../util/jdmFields';
 import {
   LISTING_PAGE_PARAM_TYPE_DRAFT,
   LISTING_PAGE_PARAM_TYPE_EDIT,
@@ -153,11 +154,11 @@ const DraftOverlay = props => {
 };
 
 const ClosedOverlay = props => {
-  const { title, listingId, intl, inProgressListingId, onOpenListing } = props;
+  const { title, listingId, intl, inProgressListingId, onOpenListing, isSold } = props;
   return (
     <Overlay
       message={intl.formatMessage(
-        { id: 'ManageListingCard.closedListing' },
+        { id: isSold ? 'ManageListingCard.soldListing' : 'ManageListingCard.closedListing' },
         { listingTitle: title }
       )}
     >
@@ -379,7 +380,7 @@ const CardThumbnail = props => {
       {overlayType === 'draft' ? (
         <DraftOverlay {...overlayProps} />
       ) : overlayType === 'closed' ? (
-        <ClosedOverlay {...overlayProps} />
+        <ClosedOverlay {...overlayProps} isSold={isListingSold(listing)} />
       ) : overlayType === 'outOfStock' ? (
         <OutOfStockOverlay {...overlayProps} />
       ) : overlayType === 'pendingApproval' ? (

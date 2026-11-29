@@ -17,6 +17,7 @@ import {
   TRANSMISSION_FIELD_KEY,
   YEAR_FIELD_KEY,
   getJdmListingSpecs,
+  isListingSold,
 } from '../../../util/jdmFields';
 import { jdmSeoBasePath, jdmSeoPageMeta } from '../../../util/jdmSearchUrls';
 import { AvatarMedium, NamedLink, PrimaryButton } from '../../../components';
@@ -45,7 +46,15 @@ const SPEC_LABEL_IDS = {
  * Price, seller and "Message Seller" in the red-bordered box under the photos.
  */
 const PriceBox = props => {
-  const { price, author, authorDisplayName, isOwnListing, isClosed, onMessageSeller } = props;
+  const {
+    price,
+    author,
+    authorDisplayName,
+    isOwnListing,
+    isClosed,
+    isSold,
+    onMessageSeller,
+  } = props;
   const intl = useIntl();
   const formattedPrice = price ? formatMoney(intl, price) : null;
   const authorId = author?.id?.uuid;
@@ -78,7 +87,9 @@ const PriceBox = props => {
         </div>
         {isClosed ? (
           <p className={css.actionNote}>
-            <FormattedMessage id="ListingPage.closedListing" />
+            <FormattedMessage
+              id={isSold ? 'ListingPage.jdm.soldNote' : 'ListingPage.closedListing'}
+            />
           </p>
         ) : (
           <div className={css.action}>
@@ -235,6 +246,7 @@ const JdmListingContent = props => {
     createdAt,
   } = listing.attributes;
   const listingFields = config.listing?.listingFields || [];
+  const isSold = isListingSold(listing);
 
   const { breadcrumbs: seoCrumbs, heading: seoHeading } = jdmSeoPageMeta(
     seoPage,
@@ -275,7 +287,16 @@ const JdmListingContent = props => {
         actions={
           <ShareListingButton url={`${config.marketplaceRootURL}${listingPath}`} title={title} />
         }
-        subheading={<ListedDate createdAt={createdAt} />}
+        subheading={
+          <div className={css.subheading}>
+            {isSold ? (
+              <span className={css.soldBadge}>
+                <FormattedMessage id="ListingPage.jdm.soldBadge" />
+              </span>
+            ) : null}
+            <ListedDate createdAt={createdAt} />
+          </div>
+        }
       />
 
       <JdmListingGallery
@@ -290,6 +311,7 @@ const JdmListingContent = props => {
         authorDisplayName={authorDisplayName}
         isOwnListing={isOwnListing}
         isClosed={state === LISTING_STATE_CLOSED}
+        isSold={isSold}
         onMessageSeller={onMessageSeller}
       />
 

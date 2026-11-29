@@ -36,6 +36,28 @@
   }
 }
 
+/* Sold badge and the date listed */
+.subheading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.soldBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: var(--marketplaceColor);
+  color: var(--colorWhite);
+  font-size: 12px;
+  font-weight: var(--fontWeightBold);
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
 /* "Listed 29 Nov 2026" under the title */
 .listedDate {
   margin: 0;

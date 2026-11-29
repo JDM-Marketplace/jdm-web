@@ -166,6 +166,18 @@ exports[`ManageListingCard matches snapshot (purchase) 1`] = `
                   class="menuItem inlineTextButton"
                 >
                   <span>
+                    ManageListingCard.markSold
+                  </span>
+                </button>
+              </li>
+              <li
+                class="root"
+                role="menuitem"
+              >
+                <button
+                  class="menuItem inlineTextButton"
+                >
+                  <span>
                     ManageListingCard.closeListing
                   </span>
                 </button>

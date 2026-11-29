@@ -215,3 +215,18 @@ export const getJdmListingSpecs = (publicData = {}, listingFields = [], formatOd
   const keys = carMake ? CAR_SPEC_KEYS : PART_SPEC_KEYS;
   return keys.map(key => ({ key, value: valueOf(key) })).filter(spec => hasValue(spec.value));
 };
+
+/**
+ * Sold listings (client feedback: sellers mark their ad as sold). Marking a listing sold saves
+ * publicData.sold and closes it, so it leaves search and similar listings but its page stays up
+ * with a "Sold" badge. Reopening the listing clears the flag.
+ */
+export const SOLD_KEY = 'sold';
+export const SOLD_AT_KEY = 'soldAt';
+
+/**
+ * @param {Object} listing listing or own listing entity
+ * @returns {boolean} the listing is closed and marked sold
+ */
+export const isListingSold = listing =>
+  listing?.attributes?.state === 'closed' && listing?.attributes?.publicData?.[SOLD_KEY] === true;
