@@ -32,9 +32,6 @@ import reducer, {
   loadData,
   setInitialValues,
   getShowListingImageParams,
-  fetchSimilarListings,
-  fetchSimilarListingsThunk,
-  similarListingsQueryParams,
 } from './ListingPage.duck';
 
 import ActionBar from './Notifications/ActionBar';
@@ -406,7 +403,7 @@ const jdmInitialState = {
 };
 
 describe('ListingPage JDM layout', () => {
-  it('renders breadcrumbs, the title, specs, the price box and similar listings', async () => {
+  it('renders breadcrumbs, the title, specs and the price box, without other listings', async () => {
     const config = getJdmConfig();
     const routeConfiguration = getRouteConfiguration(config.layout);
     const ListingPage = routeConfiguration.find(conf => conf.name === 'ListingPage').component;
@@ -418,7 +415,7 @@ describe('ListingPage JDM layout', () => {
       setInitialValues: noop,
     };
 
-    const { getByRole, getAllByRole, getByText, queryByTestId } = render(
+    const { getByRole, getAllByRole, getByText, queryByRole, queryByTestId } = render(
       <ListingPage {...props} />,
       { initialState: jdmInitialState, config, routeConfiguration }
     );
@@ -432,12 +429,11 @@ describe('ListingPage JDM layout', () => {
       expect(
         getByRole('heading', { level: 2, name: 'ListingPage.jdm.descriptionTitle' })
       ).toBeInTheDocument();
-      expect(
-        getByRole('heading', { level: 2, name: 'ListingPage.jdm.similarTitle' })
-      ).toBeInTheDocument();
       // Not the template carousel layout
       expect(queryByTestId('carousel')).not.toBeInTheDocument();
     });
+    // Client feedback V1 #6: no "Other listings" section under the ad
+    expect(queryByRole('heading', { level: 2, name: /similar/i })).not.toBeInTheDocument();
 
     // Breadcrumbs: Home > JDM Cars > Nissan > Silvia > title
     const crumbs = within(getByRole('navigation', { name: 'JdmSeo.breadcrumbAriaLabel' }));
@@ -504,10 +500,6 @@ describe('Duck', () => {
         sendInquiryInProgress: false,
         sendInquiryError: null,
         inquiryModalOpenForListingId: null,
-        similarListingsForId: null,
-        similarListingIds: [],
-        similarListingsInProgress: false,
-        similarListingsError: null,
       });
     });
 
@@ -995,69 +987,5 @@ describe('ActionBar', () => {
       />
     );
     expect(actionBar.asFragment().firstChild).toBeNull();
-  });
-});
-
-describe('Similar listings', () => {
-  const config = {
-    layout: { listingImage: { aspectWidth: 4, aspectHeight: 3, variantPrefix: 'listing-card' } },
-    listing: { listingFields: jdmListingFields },
-  };
-  const other = createListing('jdm-listing-2', {
-    publicData: { categoryLevel1: 'jdm-cars', make: 'nissan', model: 'nissan-silvia' },
-  });
-
-  it('queries the same category, make and model with the card fields', () => {
-    const params = similarListingsQueryParams(jdmListing, config);
-    expect(params).toEqual(
-      expect.objectContaining({
-        pub_categoryLevel1: 'jdm-cars',
-        pub_make: 'nissan',
-        pub_model: 'nissan-silvia',
-        perPage: 9,
-        'limit.images': 1,
-      })
-    );
-    expect(params['fields.listing']).toEqual(
-      expect.arrayContaining(['title', 'price', 'publicData.year', 'publicData.odometer'])
-    );
-    expect(params).not.toHaveProperty('pub_state');
-  });
-
-  it('queries nothing for listings outside the JDM categories', () => {
-    expect(similarListingsQueryParams(listing1, config)).toBeNull();
-  });
-
-  it('leaves the listing itself out of the results and the store', () => {
-    const response = { data: { data: [jdmListing, other], included: [] } };
-    const sdk = { listings: { query: jest.fn(() => Promise.resolve(response)) } };
-    const actions = [];
-    const store = configureStore({
-      initialState: { ListingPage: reducer(undefined, { type: '@@INIT' }) },
-      sdk,
-      extraMiddlewares: [logger(actions)],
-    });
-
-    return store.dispatch(fetchSimilarListings(jdmListing, config)).then(() => {
-      const added = actions.find(a => a.type === 'marketplaceData/addEntities');
-      expect(added.payload.sdkResponse.data.data).toEqual([other]);
-      const state = store.getState().ListingPage;
-      expect(state.similarListingsForId).toEqual(jdmId);
-      expect(state.similarListingIds).toEqual([other.id]);
-      expect(state.similarListingsInProgress).toBe(false);
-    });
-  });
-
-  it('ignores results for a listing the visitor already left', () => {
-    const arg = { listing: jdmListing, config };
-    const pending = reducer(undefined, fetchSimilarListingsThunk.pending('req1', arg));
-    const moved = reducer(
-      pending,
-      fetchSimilarListingsThunk.pending('req2', { listing: other, config })
-    );
-    const stale = reducer(moved, fetchSimilarListingsThunk.fulfilled([other.id], 'req1', arg));
-    expect(stale.similarListingsForId).toEqual('jdm-listing-2');
-    expect(stale.similarListingIds).toEqual([]);
-    expect(stale.similarListingsInProgress).toBe(true);
   });
 });

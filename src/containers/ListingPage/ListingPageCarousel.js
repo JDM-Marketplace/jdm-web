@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import classNames from 'classnames';
 
@@ -6,7 +6,6 @@ import classNames from 'classnames';
 import { FormattedMessage } from '../../util/reactIntl';
 import { LISTING_STATE_CLOSED, propTypes } from '../../util/types';
 import { OFFER, REQUEST } from '../../transactions/transaction';
-import { denormalisedEntities } from '../../util/data';
 import { jdmSeoPageForListing } from '../../util/jdmSearchUrls';
 import { createResourceLocatorString, pathByRouteName } from '../../util/routes';
 
@@ -38,7 +37,6 @@ import {
   setInitialValues,
   fetchTimeSlots,
   fetchTransactionLineItems,
-  fetchSimilarListings,
 } from './ListingPage.duck';
 
 import {
@@ -99,8 +97,6 @@ export const ListingPageComponent = props => {
     config,
     routeConfiguration,
     showOwnListingsOnly,
-    similarListings,
-    onFetchSimilarListings,
     ...restOfProps
   } = props;
 
@@ -310,8 +306,6 @@ export const ListingPageComponent = props => {
             isOwnListing={isOwnListing}
             onMessageSeller={onContactUser}
             onManageDisableScrolling={onManageDisableScrolling}
-            similarListings={similarListings}
-            onFetchSimilarListings={onFetchSimilarListings}
           />
           <Modal
             id="ListingPage.jdmInquiry"
@@ -497,31 +491,7 @@ const ListingPage = props => {
     fetchLineItemsInProgress,
     fetchLineItemsError,
     inquiryModalOpenForListingId,
-    similarListingsForId,
-    similarListingIds,
-    similarListingsInProgress,
-    similarListingsError,
   } = useSelector(state => state.ListingPage);
-  const entities = useSelector(state => state.marketplaceData.entities);
-  const similarListings = useMemo(
-    () => ({
-      listings: denormalisedEntities(
-        entities,
-        (similarListingIds || []).map(id => ({ id, type: 'listing' })),
-        false
-      ),
-      fetchedForId: similarListingsForId,
-      inProgress: similarListingsInProgress,
-      error: similarListingsError,
-    }),
-    [
-      entities,
-      similarListingIds,
-      similarListingsForId,
-      similarListingsInProgress,
-      similarListingsError,
-    ]
-  );
   const currentUser = useSelector(state => state.user?.currentUser);
   const scrollingDisabled = useSelector(state => isScrollingDisabled(state));
 
@@ -565,10 +535,6 @@ const ListingPage = props => {
   const onInitializeCardPaymentData = useCallback(() => dispatch(initializeCardPaymentData()), [
     dispatch,
   ]);
-  const onFetchSimilarListings = useCallback(
-    (listing, config) => dispatch(fetchSimilarListings(listing, config)),
-    [dispatch]
-  );
   const onFetchTimeSlots = useCallback(
     (listingId, start, end, timeZone, options) =>
       dispatch(fetchTimeSlots(listingId, start, end, timeZone, options)),
@@ -601,8 +567,6 @@ const ListingPage = props => {
       onSendInquiry={onSendInquiry}
       onInitializeCardPaymentData={onInitializeCardPaymentData}
       onFetchTimeSlots={onFetchTimeSlots}
-      similarListings={similarListings}
-      onFetchSimilarListings={onFetchSimilarListings}
     />
   );
 };

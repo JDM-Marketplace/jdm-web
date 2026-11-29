@@ -2,8 +2,8 @@
 
 /*
  * JDM listing page (Miro "Listing Ad Page Template"): one white 1188px column like the search
- * page, with the breadcrumbs and h1, photos, the red-bordered price box, Specs, the description
- * and Similar Listings.
+ * page, with the breadcrumbs and h1, photos, the red-bordered price box, Specs and the
+ * description.
  */
 .root {
   width: 100%;
@@ -312,127 +312,4 @@
 
 .longWord {
   word-break: break-word;
-}
-
-/* ================ Similar listings ================ */
-
-.similarSection {
-  margin-top: 48px;
-  padding-top: 40px;
-  border-top: 1px solid var(--colorGrey100);
-
-  @media (--viewportMedium) {
-    margin-top: 64px;
-    padding-top: 48px;
-  }
-}
-
-.similarHeader {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 24px;
-  text-align: center;
-}
-
-.similarHeading {
-  composes: sectionHeading;
-  margin: 0;
-}
-
-.seeAllLink {
-  color: var(--marketplaceColor);
-  font-size: 15px;
-  line-height: 1.4;
-  font-weight: var(--fontWeightSemiBold);
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 3px;
-  text-wrap: balance;
-
-  @media (hover: hover) {
-    &:hover {
-      text-decoration-color: currentColor;
-    }
-  }
-}
-
-.similarGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  @media (--viewportMedium) {
-    gap: 24px 16px;
-  }
-
-  @media (--viewportLarge) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 32px 24px;
-  }
-}
-
-.similarItem {
-  display: flex;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-
-  & > * {
-    width: 100%;
-  }
-}
-
-/* Same footprint as a card: a 4:3 photo plus its details */
-.similarPlaceholder {
-  aspect-ratio: 3 / 4;
-  border-radius: var(--borderRadiusMedium);
-  background-color: var(--colorGrey50);
-  border: 1px solid var(--colorGrey100);
-}
-
-.similarMessage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 24px 0;
-  text-align: center;
-}
-
-.similarMessageText {
-  margin: 0;
-  padding: 0;
-  color: var(--colorGrey700);
-  font-size: 16px;
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
-.retryButton {
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--colorGrey300);
-  border-radius: var(--borderRadiusMedium);
-  background-color: var(--colorWhite);
-  color: var(--colorGrey900);
-  font-size: 15px;
-  font-weight: var(--fontWeightSemiBold);
-  cursor: pointer;
-  transition: background-color 150ms ease-out;
-
-  @media (hover: hover) {
-    &:hover {
-      background-color: var(--colorGrey50);
-    }
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--marketplaceColor);
-    outline-offset: 2px;
-  }
 }

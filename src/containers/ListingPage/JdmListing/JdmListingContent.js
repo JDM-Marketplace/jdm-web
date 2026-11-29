@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 
 import { FormattedMessage, useIntl } from '../../../util/reactIntl';
@@ -25,7 +25,6 @@ import { AvatarMedium, FavoriteButton, NamedLink, PrimaryButton } from '../../..
 import JdmSeoHeader from '../../SearchPage/JdmSeoHeader/JdmSeoHeader';
 import JdmListingGallery from './JdmListingGallery';
 import ShareListingButton from './ShareListingButton';
-import SectionSimilarListings from './SectionSimilarListings';
 
 import css from './JdmListing.module.css';
 
@@ -207,7 +206,7 @@ const ListedDate = props => {
 
 /**
  * Listing page of JDM cars and parts (Miro "Listing Ad Page Template"): breadcrumbs, the title
- * (h1), photos, price and seller, specs, the description and similar listings.
+ * (h1), photos, price and seller, specs and the description.
  *
  * @component
  * @param {Object} props
@@ -221,8 +220,6 @@ const ListedDate = props => {
  * @param {boolean} props.isOwnListing
  * @param {Function} props.onMessageSeller starts the inquiry
  * @param {Function} props.onManageDisableScrolling
- * @param {Object} props.similarListings { listings, fetchedForId, inProgress, error }
- * @param {Function} props.onFetchSimilarListings called with (listing, config)
  * @returns {JSX.Element}
  */
 const JdmListingContent = props => {
@@ -237,8 +234,6 @@ const JdmListingContent = props => {
     isOwnListing,
     onMessageSeller,
     onManageDisableScrolling,
-    similarListings,
-    onFetchSimilarListings,
   } = props;
   const intl = useIntl();
   const {
@@ -252,11 +247,7 @@ const JdmListingContent = props => {
   const listingFields = config.listing?.listingFields || [];
   const isSold = isListingSold(listing);
 
-  const { breadcrumbs: seoCrumbs, heading: seoHeading } = jdmSeoPageMeta(
-    seoPage,
-    intl,
-    config.marketplaceName
-  );
+  const { breadcrumbs: seoCrumbs } = jdmSeoPageMeta(seoPage, intl, config.marketplaceName);
   const breadcrumbs = [...seoCrumbs, { label: title, path: listingPath }];
 
   const specs = getJdmListingSpecs(publicData, listingFields, km =>
@@ -268,17 +259,6 @@ const JdmListingContent = props => {
     ...(model ? { [MODEL_FIELD_KEY]: jdmSeoBasePath(seoPage) } : {}),
     ...(partMake ? { [PART_MAKE_FIELD_KEY]: jdmSeoBasePath(seoPage) } : {}),
   };
-
-  // "See all" goes to the make / model page, the empty state to the whole category
-  const hasMakePage = !!(make || partMake);
-  const seeAll = hasMakePage ? { label: seoHeading, path: jdmSeoBasePath(seoPage) } : null;
-  const browseAll = seoCrumbs[1] || null;
-
-  const onFetchSimilar = useCallback(() => onFetchSimilarListings(listing, config), [
-    onFetchSimilarListings,
-    listing,
-    config,
-  ]);
 
   return (
     <div className={css.root}>
@@ -336,18 +316,6 @@ const JdmListingContent = props => {
           </p>
         </section>
       ) : null}
-
-      <SectionSimilarListings
-        key={listing.id.uuid}
-        listingId={listing.id.uuid}
-        listings={similarListings.listings}
-        fetchedForId={similarListings.fetchedForId}
-        inProgress={similarListings.inProgress}
-        error={similarListings.error}
-        onFetch={onFetchSimilar}
-        seeAll={seeAll}
-        browseAll={browseAll}
-      />
     </div>
   );
 };
