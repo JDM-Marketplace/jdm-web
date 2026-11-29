@@ -9,6 +9,7 @@ import { createResourceLocatorString } from '../../../../util/routes';
 import {
   MAKE_FIELD_KEY,
   MODEL_FIELD_KEY,
+  PART_MAKE_FIELD_KEY,
   STATE_FIELD_KEY,
   findListingField,
   modelOptionsForMake,
@@ -16,6 +17,7 @@ import {
 import {
   CARS_CATEGORY_ID,
   CATEGORY_PARAM,
+  PARTS_CATEGORY_ID,
   jdmSeoLocationFromSearchParams,
   jdmSeoUrl,
 } from '../../../../util/jdmSearchUrls';
@@ -52,8 +54,9 @@ const SelectField = props => {
 };
 
 /**
- * Make / Model / Location / Price search shown in the landing page hero.
- * Options come from the listing fields configured in Console.
+ * Make / Model / Location / Price search shown in the landing page hero, for JDM Cars (default)
+ * or JDM Parts. Parts use the part makes and have no model. Search goes to the category's SEO
+ * page (/jdm-cars/..., /jdm-parts/...). Options come from the listing fields in Console.
  *
  * @component
  * @returns {JSX.Element}
@@ -64,16 +67,29 @@ const HeroListingSearch = () => {
   const routeConfiguration = useRouteConfiguration();
   const history = useHistory();
 
+  const [category, setCategory] = useState(CARS_CATEGORY_ID);
   const [make, setMake] = useState('');
   const [model, setModel] = useState('');
   const [state, setState] = useState('');
   const [priceRange, setPriceRange] = useState('');
 
+  const isParts = category === PARTS_CATEGORY_ID;
+  const makeKey = isParts ? PART_MAKE_FIELD_KEY : MAKE_FIELD_KEY;
   const listingFields = config.listing?.listingFields || [];
-  const makeOptions = findListingField(listingFields, MAKE_FIELD_KEY)?.enumOptions || [];
+  const makeOptions = findListingField(listingFields, makeKey)?.enumOptions || [];
   const allModelOptions = findListingField(listingFields, MODEL_FIELD_KEY)?.enumOptions || [];
   const stateOptions = findListingField(listingFields, STATE_FIELD_KEY)?.enumOptions || [];
-  const modelOptions = modelOptionsForMake(allModelOptions, make);
+  const modelOptions = isParts ? [] : modelOptionsForMake(allModelOptions, make);
+  // Radio labels are the category names from Console (JDM Cars, JDM Parts)
+  const categories = config.categoryConfiguration?.categories || [];
+  const categoryName = id => categories.find(c => c.id === id)?.name || id;
+
+  const handleCategoryChange = id => {
+    setCategory(id);
+    // Car makes and part makes are different lists, and parts have no model
+    setMake('');
+    setModel('');
+  };
 
   const handleSubmit = e => {
     e.preventDefault();
@@ -82,14 +98,13 @@ const HeroListingSearch = () => {
     const priceFilterMax =
       config.search?.defaultFilters?.find(f => f.schemaType === 'price')?.max || 1000000;
     const searchParams = {
-      // Make and model are car fields
-      ...(make ? { [CATEGORY_PARAM]: CARS_CATEGORY_ID } : {}),
-      ...(make ? { [`pub_${MAKE_FIELD_KEY}`]: make } : {}),
-      ...(model ? { [`pub_${MODEL_FIELD_KEY}`]: model } : {}),
+      [CATEGORY_PARAM]: category,
+      ...(make ? { [`pub_${makeKey}`]: make } : {}),
+      ...(model && !isParts ? { [`pub_${MODEL_FIELD_KEY}`]: model } : {}),
       ...(state ? { [`pub_${STATE_FIELD_KEY}`]: state } : {}),
       ...(range ? { price: `${range.min},${range.max ?? priceFilterMax}` } : {}),
     };
-    // SEO page when there is one (/jdm-cars/nissan/silvia/, /vic/), otherwise /s
+    // SEO page (/jdm-cars/nissan/silvia/, /jdm-parts/universal/vic/), otherwise /s
     const seoLocation = jdmSeoLocationFromSearchParams(searchParams, listingFields);
     history.push(
       seoLocation
@@ -146,11 +161,15 @@ const HeroListingSearch = () => {
         label={intl.formatMessage({ id: 'HeroListingSearch.modelLabel' })}
         value={model}
         onChange={setModel}
-        disabled={!make}
+        disabled={isParts || !make}
       >
         <option value="">
           {intl.formatMessage({
-            id: make ? 'HeroListingSearch.allModels' : 'HeroListingSearch.selectMakeFirst',
+            id: isParts
+              ? 'HeroListingSearch.modelNotForParts'
+              : make
+              ? 'HeroListingSearch.allModels'
+              : 'HeroListingSearch.selectMakeFirst',
           })}
         </option>
         {modelOptions.map(o => (
@@ -191,6 +210,26 @@ const HeroListingSearch = () => {
       <button type="submit" className={css.submit}>
         <FormattedMessage id="HeroListingSearch.submit" />
       </button>
+
+      {/* Miro: JDM Cars / JDM Parts under the fields, cars by default */}
+      <fieldset className={css.types}>
+        <legend className={css.visuallyHidden}>
+          {intl.formatMessage({ id: 'HeroListingSearch.typeLabel' })}
+        </legend>
+        {[CARS_CATEGORY_ID, PARTS_CATEGORY_ID].map(id => (
+          <label key={id} className={css.typeOption}>
+            <input
+              type="radio"
+              name="hero-search-type"
+              value={id}
+              checked={category === id}
+              onChange={() => handleCategoryChange(id)}
+              className={css.typeRadio}
+            />
+            {categoryName(id)}
+          </label>
+        ))}
+      </fieldset>
     </form>
   );
 };

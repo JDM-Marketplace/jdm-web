@@ -80,3 +80,50 @@
     width: auto;
   }
 }
+
+/* JDM Cars / JDM Parts radios under the fields */
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0;
+  border: none;
+
+  @media (--viewportMedium) {
+    grid-column: 1 / -1;
+  }
+}
+
+.typeOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  font-weight: var(--fontWeightMedium);
+  color: var(--colorGrey700);
+  cursor: pointer;
+}
+
+.typeRadio {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--marketplaceColor);
+  cursor: pointer;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

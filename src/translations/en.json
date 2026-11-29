@@ -1744,5 +1744,7 @@
   "ImageCarousel.previousImage": "Previous photo",
   "ImageCarousel.nextImage": "Next photo",
   "EditListingAdPanel.backToSellPage": "Back to Sell page",
-  "EditListingAdForm.descriptionRequired": "Please add a description"
+  "EditListingAdForm.descriptionRequired": "Please add a description",
+  "HeroListingSearch.typeLabel": "Type of listing",
+  "HeroListingSearch.modelNotForParts": "Not used for parts"
 }
