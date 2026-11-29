@@ -18,6 +18,7 @@ import {
   ListingCardThumbnail,
 } from '../../components';
 
+import FavoriteButton from '../FavoriteButton/FavoriteButton';
 import { getListingCardTranslations } from './ListingCard.helpers';
 
 import css from './ListingCard.module.css';
@@ -94,6 +95,7 @@ const ListingCardImage = props => {
  * @param {string?} props.renderSizes for img/srcset
  * @param {Function?} props.setActiveListing
  * @param {boolean?} props.showAuthorInfo
+ * @param {boolean?} props.showFavorite heart over the photo of JDM cards (default true)
  * @returns {JSX.Element} listing card to be used in search result panel etc.
  */
 export const ListingCard = props => {
@@ -110,6 +112,7 @@ export const ListingCard = props => {
     setActiveListing,
     showAuthorInfo = true,
     lazyLoadImage = true,
+    showFavorite = true,
   } = props;
 
   const translations = getListingCardTranslations(listing, config, intl);
@@ -157,7 +160,7 @@ export const ListingCard = props => {
       }
     : null;
 
-  return (
+  const link = (
     <NamedLink
       className={classes}
       name="ListingPage"
@@ -233,6 +236,22 @@ export const ListingCard = props => {
         </div>
       )}
     </NamedLink>
+  );
+
+  // JDM cards: heart over the photo (client feedback). A sibling of the link, not inside it.
+  if (!jdmDetails || !showFavorite || !id) {
+    return link;
+  }
+  return (
+    <div className={css.favoriteWrapper}>
+      {link}
+      <FavoriteButton
+        className={css.favorite}
+        listingId={id}
+        listingTitle={titlePlain}
+        variant="icon"
+      />
+    </div>
   );
 };
 

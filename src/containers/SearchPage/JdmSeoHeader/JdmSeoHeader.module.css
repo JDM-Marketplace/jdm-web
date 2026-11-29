@@ -69,12 +69,14 @@
 /* Heading with actions on the right (listing page: Share) */
 .headingRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
 
+  /* A long title keeps at least 240px; the actions wrap below it on narrow screens */
   & .heading {
-    flex: 1 1 auto;
+    flex: 1 1 240px;
     min-width: 0;
   }
 }

@@ -20,7 +20,7 @@ import {
   isListingSold,
 } from '../../../util/jdmFields';
 import { jdmSeoBasePath, jdmSeoPageMeta } from '../../../util/jdmSearchUrls';
-import { AvatarMedium, NamedLink, PrimaryButton } from '../../../components';
+import { AvatarMedium, FavoriteButton, NamedLink, PrimaryButton } from '../../../components';
 
 import JdmSeoHeader from '../../SearchPage/JdmSeoHeader/JdmSeoHeader';
 import JdmListingGallery from './JdmListingGallery';
@@ -289,7 +289,12 @@ const JdmListingContent = props => {
         heading={title}
         breadcrumbs={breadcrumbs}
         actions={
-          <ShareListingButton url={`${config.marketplaceRootURL}${listingPath}`} title={title} />
+          <>
+            {isOwnListing ? null : (
+              <FavoriteButton listingId={listing.id.uuid} listingTitle={title} variant="pill" />
+            )}
+            <ShareListingButton url={`${config.marketplaceRootURL}${listingPath}`} title={title} />
+          </>
         }
         subheading={
           <div className={css.subheading}>

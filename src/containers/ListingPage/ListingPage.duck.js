@@ -30,7 +30,7 @@ import {
   OFFER,
 } from '../../transactions/transaction';
 import { fetchCurrentUser, setCurrentUserHasOrders } from '../../ducks/user.duck';
-import { JDM_CARD_PUBLIC_DATA_FIELDS } from '../../util/jdmFields';
+import { listingCardQueryParams } from '../../util/listingCardQuery';
 import { jdmSeoPageForListing } from '../../util/jdmSearchUrls';
 
 const { UUID } = sdkTypes;
@@ -453,42 +453,13 @@ export const similarListingsQueryParams = (listing, config) => {
   if (!seoPage) {
     return null;
   }
-  const {
-    aspectWidth = 1,
-    aspectHeight = 1,
-    variantPrefix = 'listing-card',
-  } = config.layout.listingImage;
-  const aspectRatio = aspectHeight / aspectWidth;
-
   return {
     ...seoPage.filters,
     page: 1,
     perPage: SIMILAR_LISTINGS_COUNT + 1,
     minStock: 1,
     stockMode: 'match-undefined',
-    include: ['author', 'images'],
-    'fields.listing': [
-      'title',
-      'price',
-      'deleted',
-      'state',
-      'publicData.listingType',
-      'publicData.transactionProcessAlias',
-      'publicData.unitType',
-      'publicData.cardStyle',
-      // JDM listing card: year, make, model, state, odometer / condition
-      ...JDM_CARD_PUBLIC_DATA_FIELDS,
-    ],
-    'fields.user': ['profile.displayName', 'profile.abbreviatedName'],
-    'fields.image': [
-      'variants.scaled-small',
-      'variants.scaled-medium',
-      `variants.${variantPrefix}`,
-      `variants.${variantPrefix}-2x`,
-    ],
-    ...createImageVariantConfig(`${variantPrefix}`, 400, aspectRatio),
-    ...createImageVariantConfig(`${variantPrefix}-2x`, 800, aspectRatio),
-    'limit.images': 1,
+    ...listingCardQueryParams(config),
   };
 };
 

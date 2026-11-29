@@ -105,6 +105,37 @@ const InboxLink = ({ notificationCount, inboxTab, intl }) => {
   );
 };
 
+const FavoritesIcon = () => (
+  <svg
+    className={css.inboxIcon}
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+  </svg>
+);
+
+// Miro: "see all favourited listings", next to the inbox when logged in
+const FavoritesLink = ({ intl }) => {
+  const label = intl.formatMessage({ id: 'TopbarDesktop.favorites' });
+  return (
+    <NamedLink className={css.topbarLink} name="FavoritesPage" title={label}>
+      <span className={css.topbarLinkLabel}>
+        <FavoritesIcon />
+        <span className={css.visuallyHidden}>{label}</span>
+      </span>
+    </NamedLink>
+  );
+};
+
 const ProfileMenu = ({ currentPage, currentUser, onLogout, showManageListingsLink, intl }) => {
   const currentPageClass = page => {
     const isAccountSettingsPage =
@@ -134,6 +165,15 @@ const ProfileMenu = ({ currentPage, currentUser, onLogout, showManageListingsLin
             </NamedLink>
           </MenuItem>
         ) : null}
+        <MenuItem key="FavoritesPage">
+          <NamedLink
+            className={classNames(css.menuLink, currentPageClass('FavoritesPage'))}
+            name="FavoritesPage"
+          >
+            <span className={css.menuItemBorder} />
+            <FormattedMessage id="TopbarDesktop.favorites" />
+          </NamedLink>
+        </MenuItem>
         <MenuItem key="ProfileSettingsPage">
           <NamedLink
             className={classNames(css.menuLink, currentPageClass('ProfileSettingsPage'))}
@@ -224,6 +264,7 @@ const TopbarDesktop = props => {
   const inboxLinkMaybe = authenticatedOnClientSide ? (
     <InboxLink notificationCount={notificationCount} inboxTab={inboxTab} intl={intl} />
   ) : null;
+  const favoritesLinkMaybe = authenticatedOnClientSide ? <FavoritesLink intl={intl} /> : null;
 
   const profileMenuMaybe = authenticatedOnClientSide ? (
     <ProfileMenu
@@ -276,6 +317,7 @@ const TopbarDesktop = props => {
         showCreateListingsLink={false}
       />
 
+      {favoritesLinkMaybe}
       {inboxLinkMaybe}
       {profileMenuMaybe}
       {authLinksMaybe}

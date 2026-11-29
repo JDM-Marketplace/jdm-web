@@ -1767,5 +1767,21 @@
   "ListingPage.jdm.soldNote": "This listing has been sold.",
   "ListingPage.jdm.ownSoldListing": "You marked this listing as sold. To sell it again, open it from Your listings.",
   "TopbarBuyMenu.toggle": "Show {name} menu",
-  "TopbarBuyMenu.allListings": "All listings"
+  "TopbarBuyMenu.allListings": "All listings",
+  "FavoriteButton.save": "Save",
+  "FavoriteButton.saved": "Saved",
+  "FavoriteButton.add": "Save {title} to favourites",
+  "FavoriteButton.remove": "Remove {title} from favourites",
+  "FavoriteButton.failed": "Couldn't save. Try again.",
+  "FavoriteButton.limitReached": "You can save up to {limit} listings. Remove one to save this.",
+  "TopbarDesktop.favorites": "Favourites",
+  "TopbarMobileMenu.favoritesLink": "Favourites",
+  "FavoritesPage.title": "Favourites | JDM Marketplace",
+  "FavoritesPage.heading": "Favourites",
+  "FavoritesPage.loading": "Loading your favourites…",
+  "FavoritesPage.count": "{count, plural, one {# saved listing} other {# saved listings}}",
+  "FavoritesPage.queryError": "Your favourites couldn't be loaded. Refresh the page to try again.",
+  "FavoritesPage.emptyTitle": "No favourites yet",
+  "FavoritesPage.emptyText": "Tap the heart on any car or part to save it here and come back to it later.",
+  "FavoritesPage.browse": "Browse listings"
 }
