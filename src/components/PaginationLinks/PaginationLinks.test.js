@@ -77,11 +77,11 @@ describe('PaginationLinks', () => {
     expect(screen.getByText('PaginationLinks.pageOf')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'PaginationLinks.back' })).toHaveAttribute(
       'href',
-      '/s?page=1&param=foobar'
+      '/s/?page=1&param=foobar'
     );
     expect(screen.getByRole('link', { name: 'PaginationLinks.nextPage' })).toHaveAttribute(
       'href',
-      '/s?page=3&param=foobar'
+      '/s/?page=3&param=foobar'
     );
   });
 

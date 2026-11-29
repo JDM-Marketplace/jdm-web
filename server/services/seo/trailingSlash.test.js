@@ -1,33 +1,43 @@
 const { trailingSlashUrl } = require('./trailingSlash');
 
 describe('trailingSlashUrl', () => {
-  it('adds the trailing slash to SEO paths', () => {
+  it('adds the trailing slash to page paths', () => {
+    expect(trailingSlashUrl('/p/sell')).toEqual('/p/sell/');
+    expect(trailingSlashUrl('/s')).toEqual('/s/');
+    expect(trailingSlashUrl('/login')).toEqual('/login/');
+    expect(trailingSlashUrl('/l/some-listing/123')).toEqual('/l/some-listing/123/');
     expect(trailingSlashUrl('/jdm-cars')).toEqual('/jdm-cars/');
-    expect(trailingSlashUrl('/jdm-cars/honda')).toEqual('/jdm-cars/honda/');
     expect(trailingSlashUrl('/jdm-cars/honda/civic/page-2')).toEqual(
       '/jdm-cars/honda/civic/page-2/'
     );
-    expect(trailingSlashUrl('/jdm-parts/universal')).toEqual('/jdm-parts/universal/');
     expect(trailingSlashUrl('/vic')).toEqual('/vic/');
-    expect(trailingSlashUrl('/int/page-3')).toEqual('/int/page-3/');
-    expect(trailingSlashUrl('/jdm-cars/nissan/silvia/vic/page-2')).toEqual(
-      '/jdm-cars/nissan/silvia/vic/page-2/'
-    );
   });
 
   it('keeps the query string', () => {
     expect(trailingSlashUrl('/jdm-cars/honda?pub_transmission=manual')).toEqual(
       '/jdm-cars/honda/?pub_transmission=manual'
     );
+    expect(trailingSlashUrl('/p/sell?utm_source=x')).toEqual('/p/sell/?utm_source=x');
   });
 
-  it('leaves other URLs alone', () => {
-    expect(trailingSlashUrl('/jdm-cars/')).toBeNull();
+  it('leaves URLs that already end with a slash alone', () => {
+    expect(trailingSlashUrl('/')).toBeNull();
+    expect(trailingSlashUrl('/p/sell/')).toBeNull();
     expect(trailingSlashUrl('/jdm-cars/honda/?page=2')).toBeNull();
-    expect(trailingSlashUrl('/s')).toBeNull();
-    expect(trailingSlashUrl('/login')).toBeNull();
-    expect(trailingSlashUrl('/l/some-listing/123')).toBeNull();
-    expect(trailingSlashUrl('/victoria')).toBeNull();
-    expect(trailingSlashUrl('/jdm-cars/a/b/c/d/e')).toBeNull();
+  });
+
+  it('leaves the API, files and .well-known alone', () => {
+    expect(trailingSlashUrl('/api')).toBeNull();
+    expect(trailingSlashUrl('/api/auth/google')).toBeNull();
+    expect(trailingSlashUrl('/static/js/main.js')).toBeNull();
+    expect(trailingSlashUrl('/robots.txt')).toBeNull();
+    expect(trailingSlashUrl('/favicon.ico')).toBeNull();
+    expect(trailingSlashUrl('/sitemap-index.xml')).toBeNull();
+    expect(trailingSlashUrl('/.well-known/openid-configuration')).toBeNull();
+  });
+
+  it('never redirects to another host', () => {
+    expect(trailingSlashUrl('//evil.example')).toBeNull();
+    expect(trailingSlashUrl('/\\evil.example')).toBeNull();
   });
 });

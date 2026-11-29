@@ -19,14 +19,14 @@ describe('util/routes.js', () => {
   describe('createResourceLocatorString', () => {
     it('should return meaningful strings if parameters are not needed', () => {
       // default links without params in path or search query
-      expect(createResourceLocatorString('SearchPage', routes, undefined, undefined)).toEqual('/s');
-      expect(createResourceLocatorString('SearchPage', routes, {}, {})).toEqual('/s');
+      expect(createResourceLocatorString('SearchPage', routes, undefined, undefined)).toEqual('/s/');
+      expect(createResourceLocatorString('SearchPage', routes, {}, {})).toEqual('/s/');
     });
 
     it('should return meaningful strings with path parameters', () => {
       expect(
         createResourceLocatorString('ListingPage', routes, { id: '1234', slug: 'nice-listing' }, {})
-      ).toEqual('/l/nice-listing/1234');
+      ).toEqual('/l/nice-listing/1234/');
       expect(() => createResourceLocatorString('ListingPage', routes, {}, {})).toThrow(
         TypeError('Missing parameters: slug, id')
       );
@@ -40,11 +40,11 @@ describe('util/routes.js', () => {
 
     it('should return meaningful strings with search parameters', () => {
       expect(createResourceLocatorString('SearchPage', routes, {}, { page: 2 })).toEqual(
-        '/s?page=2'
+        '/s/?page=2'
       );
       expect(
         createResourceLocatorString('SearchPage', routes, {}, { address: 'Helsinki', page: 2 })
-      ).toEqual('/s?address=Helsinki&page=2');
+      ).toEqual('/s/?address=Helsinki&page=2');
     });
 
     it('should return meaningful strings with path and search parameters', () => {
@@ -55,7 +55,7 @@ describe('util/routes.js', () => {
           { id: '1234', slug: 'nice-listing' },
           { extrainfo: true }
         )
-      ).toEqual('/l/nice-listing/1234?extrainfo=true');
+      ).toEqual('/l/nice-listing/1234/?extrainfo=true');
     });
   });
 
@@ -80,7 +80,7 @@ describe('util/routes.js', () => {
         search: '?some=value',
         hash: '#and-some-hash',
       };
-      expect(canonicalRoutePath(routes, location)).toEqual('/s?some=value#and-some-hash');
+      expect(canonicalRoutePath(routes, location)).toEqual('/s/?some=value#and-some-hash');
     });
     it('drops the query string of LandingPage', () => {
       const location = { pathname: '/', search: '?some=value', hash: '#and-some-hash' };
@@ -104,17 +104,17 @@ describe('util/routes.js', () => {
         hash: '',
       };
       expect(canonicalRoutePath(routes, location)).toEqual(
-        '/l/00000000-0000-0000-0000-000000000000'
+        '/l/some-slug-here/00000000-0000-0000-0000-000000000000/'
       );
     });
     it('handles ListingPage book', () => {
       const location = {
-        pathname: '/l/some-slug-here/00000000-0000-0000-0000-000000000000?book=true',
-        search: '',
+        pathname: '/l/some-slug-here/00000000-0000-0000-0000-000000000000/',
+        search: '?book=true',
         hash: '',
       };
       expect(canonicalRoutePath(routes, location)).toEqual(
-        '/l/00000000-0000-0000-0000-000000000000?book=true'
+        '/l/some-slug-here/00000000-0000-0000-0000-000000000000/?book=true'
       );
     });
     it('handles ListingBasePage', () => {
@@ -123,7 +123,7 @@ describe('util/routes.js', () => {
         search: '',
         hash: '',
       };
-      expect(canonicalRoutePath(routes, location)).toEqual('/l');
+      expect(canonicalRoutePath(routes, location)).toEqual('/l/');
     });
     it('handles CheckoutPage', () => {
       const location = {
@@ -132,7 +132,7 @@ describe('util/routes.js', () => {
         hash: '',
       };
       expect(canonicalRoutePath(routes, location)).toEqual(
-        '/l/some-slug-here/00000000-0000-0000-0000-000000000000/checkout'
+        '/l/some-slug-here/00000000-0000-0000-0000-000000000000/checkout/'
       );
     });
     it('handles NewListingPage', () => {
@@ -141,7 +141,7 @@ describe('util/routes.js', () => {
         search: '',
         hash: '',
       };
-      expect(canonicalRoutePath(routes, location)).toEqual('/l/new');
+      expect(canonicalRoutePath(routes, location)).toEqual('/l/new/');
     });
     it('handles ListingPageCanonical', () => {
       const location = {
@@ -150,7 +150,15 @@ describe('util/routes.js', () => {
         hash: '',
       };
       expect(canonicalRoutePath(routes, location)).toEqual(
-        '/l/00000000-0000-0000-0000-000000000000'
+        '/l/00000000-0000-0000-0000-000000000000/'
+      );
+    });
+    it('adds the trailing slash to page paths', () => {
+      expect(canonicalRoutePath(routes, { pathname: '/p/sell', search: '', hash: '' })).toEqual(
+        '/p/sell/'
+      );
+      expect(canonicalRoutePath(routes, { pathname: '/p/sell/', search: '', hash: '' })).toEqual(
+        '/p/sell/'
       );
     });
   });

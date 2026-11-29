@@ -556,3 +556,11 @@ export const jdmSeoPageForListing = (publicData = {}, listingFields = []) => {
 
   return null;
 };
+
+/**
+ * The template's search page path, with or without the trailing slash (/s, /s/).
+ *
+ * @param {string} pathname
+ * @returns {boolean}
+ */
+export const isSearchPagePathname = pathname => pathname === '/s' || pathname === '/s/';

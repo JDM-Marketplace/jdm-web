@@ -42,6 +42,6 @@ describe('NamedLink', () => {
       </NamedLink>
     );
     const link = screen.getByRole('link', { name: 'to ListingPage' });
-    expect(link.getAttribute('href')).toEqual(`/l/${id}`);
+    expect(link.getAttribute('href')).toEqual(`/l/${id}/`);
   });
 });

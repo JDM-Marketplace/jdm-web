@@ -228,7 +228,7 @@ app.use(passport.initialize());
 // Server-side routes that do not render the application
 app.use('/api', apiRouter);
 
-// SEO search pages (/jdm-cars/honda) redirect to their trailing slash version (/jdm-cars/honda/)
+// Page URLs redirect to their trailing slash version (/p/sell => /p/sell/)
 app.use(redirectToTrailingSlash);
 
 const noCacheHeaders = {

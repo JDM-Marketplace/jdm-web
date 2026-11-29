@@ -7,6 +7,15 @@ import { jdmSeoCanonicalPath } from './jdmSearchUrls';
 const findRouteByName = (nameToFind, routes) => routes.find(route => route.name === nameToFind);
 
 /**
+ * Client's URL rule: page URLs end with a slash (/p/sell/). Keep in sync with
+ * server/services/seo/trailingSlash.js, which 301s URLs without it.
+ *
+ * @param {string} path URL path without query string or hash
+ * @returns {string}
+ */
+export const withTrailingSlash = path => (path.endsWith('/') ? path : `${path}/`);
+
+/**
  * E.g. ```const toListingPath = toPathByRouteName('ListingPage', routes);```
  * Then we can generate listing paths with given params (```toListingPath({ id: uuidX })```)
  */
@@ -16,8 +25,8 @@ const toPathByRouteName = (nameToFind, routes) => {
     throw new Error(`Path "${nameToFind}" was not found.`);
   }
   const toPath = compile(route.path);
-  // SEO search pages always end with a slash (/jdm-cars/nissan/), see util/jdmSearchUrls.js
-  return route.isJdmSeoSearchPage ? params => `${toPath(params)}/` : toPath;
+  // Every page URL ends with a slash (/p/sell/); server/services/seo 301s the rest
+  return params => withTrailingSlash(toPath(params));
 };
 
 /**
@@ -121,7 +130,8 @@ export const canonicalRoutePath = (routes, location, pathOnly = false) => {
     if (parts.length !== 4) {
       throw new Error('Expected ListingPage route to have 4 parts');
     }
-    const canonicalListingPathname = `/${parts[1]}/${parts[3]}`;
+    // Client's rule: the listing canonical is the URL with the slug (/l/nissan-silvia/<id>/)
+    const canonicalListingPathname = `/${parts[1]}/${parts[2]}/${parts[3]}/`;
     return pathOnly ? canonicalListingPathname : `${canonicalListingPathname}${search}${hash}`;
   }
 
@@ -136,7 +146,8 @@ export const canonicalRoutePath = (routes, location, pathOnly = false) => {
     return jdmSeoCanonicalPath(pathname, search);
   }
 
-  return pathOnly ? pathname : `${pathname}${search}${hash}`;
+  const slashedPathname = withTrailingSlash(pathname);
+  return pathOnly ? slashedPathname : `${slashedPathname}${search}${hash}`;
 };
 
 // Regex that replaces {userId}, {listingId} or {userEmail} in the href string

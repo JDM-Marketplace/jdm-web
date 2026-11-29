@@ -10,7 +10,7 @@ exports[`NamedLink matches snapshot 1`] = `
   </a>
   <a
     class=""
-    href="/s"
+    href="/s/"
   >
     link to b
   </a>

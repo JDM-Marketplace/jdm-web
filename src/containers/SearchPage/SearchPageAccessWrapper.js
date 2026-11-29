@@ -15,7 +15,7 @@ import {
   NO_ACCESS_PAGE_VIEW_LISTINGS,
 } from '../../util/urlHelpers';
 import { hasPermissionToViewData, isUserAuthorized } from '../../util/userHelpers';
-import { jdmSeoUrlForSearch } from '../../util/jdmSearchUrls';
+import { isSearchPagePathname, jdmSeoUrlForSearch } from '../../util/jdmSearchUrls';
 
 import { NamedRedirect } from '../../components';
 
@@ -47,7 +47,7 @@ const SearchPageAccessWrapper = ({ PageComponent, ...rest }) => {
 
   // /s searches that have an SEO page (a category or a state) live at that page
   const seoUrl =
-    !jdmSeo && location.pathname === '/s'
+    !jdmSeo && isSearchPagePathname(location.pathname)
       ? jdmSeoUrlForSearch(location.search, config.listing?.listingFields)
       : null;
   if (seoUrl) {

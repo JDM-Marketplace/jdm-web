@@ -13,7 +13,7 @@ exports[`ManageListingCard matches snapshot (purchase) 1`] = `
       <a
         aria-label="ManageListingCard.screenreader.viewListing"
         class="thumbnailTrigger"
-        href="/l/listing1-title/listing1"
+        href="/l/listing1-title/listing1/"
       >
         <div
           class="root"
@@ -207,7 +207,7 @@ exports[`ManageListingCard matches snapshot (purchase) 1`] = `
         <a
           aria-label="ManageListingCard.screenreader.viewListing"
           class="title"
-          href="/l/listing1-title/listing1"
+          href="/l/listing1-title/listing1/"
         >
           <span
             style="word-break: break-all;"
@@ -224,7 +224,7 @@ exports[`ManageListingCard matches snapshot (purchase) 1`] = `
       <a
         aria-label="ManageListingCard.screenreader.editListing"
         class="manageLink"
-        href="/l/listing1-title/listing1/edit/details"
+        href="/l/listing1-title/listing1/edit/details/"
       >
         <span>
           ManageListingCard.editListing

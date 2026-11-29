@@ -4,7 +4,7 @@ exports[`ListingCard matches snapshot 1`] = `
 <a
   aria-label="ListingCard.screenreader.label"
   class="root"
-  href="/l/listing1-title/listing1"
+  href="/l/listing1-title/listing1/"
 >
   <div
     class="root aspectRatioWrapper"
@@ -53,7 +53,7 @@ exports[`ListingCard matches snapshot without price 1`] = `
 <a
   aria-label="listing1 title"
   class="root"
-  href="/l/listing1-title/listing1"
+  href="/l/listing1-title/listing1/"
 >
   <div
     class="root aspectRatioWrapper"

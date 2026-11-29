@@ -8,7 +8,7 @@ import { LISTING_STATE_CLOSED, propTypes } from '../../util/types';
 import { OFFER, REQUEST } from '../../transactions/transaction';
 import { denormalisedEntities } from '../../util/data';
 import { jdmSeoPageForListing } from '../../util/jdmSearchUrls';
-import { createResourceLocatorString } from '../../util/routes';
+import { createResourceLocatorString, pathByRouteName } from '../../util/routes';
 
 // Global ducks (for Redux actions and thunks)
 import { getMarketplaceEntities } from '../../ducks/marketplaceData.duck';
@@ -261,6 +261,11 @@ export const ListingPageComponent = props => {
       params,
       {}
     );
+    // Canonical: the URL with the slug, also for /l/<id>/ and variants
+    const canonicalListingPath = pathByRouteName('ListingPage', routeConfiguration, {
+      id: listingId.uuid,
+      slug: listingSlug,
+    });
     return (
       <Page
         title={schemaTitle}
@@ -271,6 +276,7 @@ export const ListingPageComponent = props => {
         twitterImages={twitterImages}
         {...noIndexMaybe}
         schema={productSchema}
+        canonicalPath={canonicalListingPath}
       >
         <LayoutSingleColumn
           className={css.jdmPageRoot}

@@ -33,28 +33,28 @@ describe('Application - node environment', () => {
   });
 
   it('renders the styleguide without crashing', () => {
-    render('/styleguide', {});
+    render('/styleguide/', {});
   });
 
   it('server renders redirects for pages that require authentication', () => {
-    const loginPath = '/login';
-    const signupPath = '/signup';
+    const loginPath = '/login/';
+    const signupPath = '/signup/';
     const urlRedirects = {
-      '/l/new': signupPath,
-      '/l/listing-title-slug/1234/new/description': signupPath,
-      '/l/listing-title-slug/1234/checkout': signupPath,
-      '/profile-settings': loginPath,
-      '/inbox': loginPath,
-      '/inbox/orders': loginPath,
-      '/inbox/sales': loginPath,
-      '/order/1234': loginPath,
-      '/sale/1234': loginPath,
-      '/listings': loginPath,
-      '/account': loginPath,
-      '/account/contact-details': loginPath,
-      '/account/change-password': loginPath,
-      '/account/payments': loginPath,
-      '/verify-email': loginPath,
+      '/l/new/': signupPath,
+      '/l/listing-title-slug/1234/new/description/': signupPath,
+      '/l/listing-title-slug/1234/checkout/': signupPath,
+      '/profile-settings/': loginPath,
+      '/inbox/': loginPath,
+      '/inbox/orders/': loginPath,
+      '/inbox/sales/': loginPath,
+      '/order/1234/': loginPath,
+      '/sale/1234/': loginPath,
+      '/listings/': loginPath,
+      '/account/': loginPath,
+      '/account/contact-details/': loginPath,
+      '/account/change-password/': loginPath,
+      '/account/payments/': loginPath,
+      '/verify-email/': loginPath,
     };
     Object.entries(urlRedirects).forEach(([url, redirectPath]) => {
       const context = {};
@@ -64,7 +64,7 @@ describe('Application - node environment', () => {
   });
 
   it('redirects to correct URLs', () => {
-    const urlRedirects = { '/l': '/', '/u': '/' };
+    const urlRedirects = { '/l/': '/', '/u/': '/' };
     Object.entries(urlRedirects).forEach(([url, redirectPath]) => {
       const context = {};
       render(url, context);

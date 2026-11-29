@@ -13,6 +13,7 @@ import {
   jdmSeoUrl,
   jdmSeoUrlForSearch,
   parseJdmSeoPath,
+  isSearchPagePathname,
 } from '../../util/jdmSearchUrls';
 
 import NotFoundPage from '../NotFoundPage/NotFoundPage';
@@ -29,10 +30,14 @@ export const createJdmSeoHistory = (history, listingFields) => {
   const toSeo = to => {
     if (typeof to === 'string') {
       const url = new URL(to, 'http://localhost');
-      const seoUrl = url.pathname === '/s' ? jdmSeoUrlForSearch(url.search, listingFields) : null;
+      const seoUrl = isSearchPagePathname(url.pathname)
+        ? jdmSeoUrlForSearch(url.search, listingFields)
+        : null;
       return seoUrl ? `${seoUrl}${url.hash}` : to;
     }
-    const seoUrl = to?.pathname === '/s' ? jdmSeoUrlForSearch(to.search, listingFields) : null;
+    const seoUrl = isSearchPagePathname(to?.pathname)
+      ? jdmSeoUrlForSearch(to.search, listingFields)
+      : null;
     if (!seoUrl) {
       return to;
     }
@@ -82,7 +87,7 @@ const JdmSeoSearchPage = props => {
   // The template search page reads its filters from location: give it the matching /s location
   const searchLocation = useMemo(
     () =>
-      searchParams ? { ...location, pathname: '/s', search: `?${stringify(searchParams)}` } : null,
+      searchParams ? { ...location, pathname: '/s/', search: `?${stringify(searchParams)}` } : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [location.key, pathname, search, searchParams]
   );
@@ -101,7 +106,7 @@ const JdmSeoSearchPage = props => {
       // Read by server/index.js: SEO redirects are permanent
       staticContext.status = 301;
     }
-    return <Redirect to={canonical ? jdmSeoUrl(canonical) : `/s?${stringify(searchParams)}`} />;
+    return <Redirect to={canonical ? jdmSeoUrl(canonical) : `/s/?${stringify(searchParams)}`} />;
   }
 
   const jdmSeo = {

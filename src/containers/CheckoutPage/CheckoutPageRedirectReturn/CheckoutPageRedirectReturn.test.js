@@ -202,7 +202,7 @@ describe('CheckoutPageRedirectReturn', () => {
 
     await waitFor(() => {
       expect(mockHistory.replace).toHaveBeenCalledWith({
-        pathname: '/l/listing1/listing1/checkout',
+        pathname: '/l/listing1/listing1/checkout/',
         state: { redirectPaymentStatusError: 'failed' },
       });
     });
@@ -247,7 +247,7 @@ describe('CheckoutPageRedirectReturn', () => {
 
     await waitFor(() => {
       expect(mockHistory.replace).toHaveBeenCalledWith({
-        pathname: '/l/listing1/listing1/checkout',
+        pathname: '/l/listing1/listing1/checkout/',
         state: { redirectPaymentStatusError: 'failed' },
       });
     });
@@ -272,7 +272,7 @@ describe('CheckoutPageRedirectReturn', () => {
 
     await waitFor(() => {
       expect(mockHistory.replace).toHaveBeenCalledWith({
-        pathname: '/l/listing1/listing1/checkout',
+        pathname: '/l/listing1/listing1/checkout/',
         state: { redirectPaymentStatusError: 'canceled' },
       });
     });

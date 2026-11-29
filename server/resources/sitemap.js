@@ -44,13 +44,14 @@ const dev = process.env.REACT_APP_ENV === 'development';
 //
 // Note 3: You can add relevant searches here
 //         E.g. searchHats: { url: '/s?pub_category=hats' },
+// Client's URL rule: page URLs end with a slash (server/services/seo/trailingSlash.js)
 const defaultPublicPaths = {
   landingPage: { url: '/' },
-  termsOfService: { url: '/terms-of-service' },
-  privacyPolicy: { url: '/privacy-policy' },
-  signup: { url: '/signup' },
-  login: { url: '/login' },
-  search: { url: '/s' },
+  termsOfService: { url: '/terms-of-service/' },
+  privacyPolicy: { url: '/privacy-policy/' },
+  signup: { url: '/signup/' },
+  login: { url: '/login/' },
+  search: { url: '/s/' },
 };
 
 // Time-to-live (ttl) is set to one day aka 86400 seconds
@@ -191,7 +192,7 @@ const sitemapListings = (req, res, rootUrl, sdk) => {
     .then(response => {
       const listings = response.data.data || [];
       // Use canonical URL: https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
-      const ids = listings.map(l => `l/${l.id?.uuid}`);
+      const ids = listings.map(l => `l/${l.id?.uuid}/`);
 
       // If there's no listings, let's just return empty sitemap
       const hasListingIds = ids.length > 0;
@@ -261,7 +262,7 @@ const sitemapPages = (req, res, rootUrl, sdk) => {
         const assetFileName = asset.attributes?.assetPath?.slice(pathPrefix.length);
         const assetName = assetFileName.split('.')[0];
         const permanentPaths = ['landing-page', 'terms-of-service', 'privacy-policy'];
-        return permanentPaths.includes(assetName) ? picked : [...picked, `p/${assetName}`];
+        return permanentPaths.includes(assetName) ? picked : [...picked, `p/${assetName}/`];
       }, []);
 
       // After filtering permanent paths, there may be nothing left to include
