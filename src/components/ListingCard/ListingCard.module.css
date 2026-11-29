@@ -215,10 +215,3 @@
 .jdmMetaSeparator {
   color: var(--colorGrey500);
 }
-
-.jdmAuthor {
-  margin-top: 4px;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--colorGrey700);
-}

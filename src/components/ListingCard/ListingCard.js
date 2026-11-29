@@ -130,7 +130,8 @@ export const ListingCard = props => {
   const { title = '', publicData } = listing?.attributes || {};
 
   // JDM listings (with a make) show "[Year] [Make] [Model]", the title, price and
-  // "[State] · [Odometer or Condition]", like the design.
+  // "[State] · [Odometer or Condition]", like the design, without the seller's name (client
+  // feedback V1 #32).
   const jdmDetails = getJdmCardDetails(publicData, config.listing?.listingFields, km =>
     intl.formatMessage({ id: 'ListingCard.odometer' }, { km: intl.formatNumber(km) })
   );
@@ -212,7 +213,6 @@ export const ListingCard = props => {
               ))}
             </div>
           ) : null}
-          {showAuthorInfo ? <div className={css.jdmAuthor}>{authorName}</div> : null}
         </div>
       ) : (
         <div className={css.info}>
