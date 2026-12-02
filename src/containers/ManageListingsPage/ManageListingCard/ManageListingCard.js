@@ -22,7 +22,7 @@ import { isBookingProcessAlias, isPurchaseProcessAlias } from '../../../transact
 
 import { NamedLink, IconSpinner } from '../../../components';
 
-import CardMenu from './CardMenu';
+import CardSoldButton from './CardSoldButton';
 import CardThumbnail from './CardThumbnail';
 import Overlay from './Overlay';
 import PriceInfo from './PriceInfo';
@@ -192,16 +192,13 @@ const ExpiryNote = ({ expiresAt, intl }) => {
  * @param {boolean} props.hasClosingError - Whether the closing error is present
  * @param {boolean} props.hasDiscardingError - Whether the discarding error is present
  * @param {boolean} props.hasOpeningError - Whether the opening error is present
- * @param {boolean} props.isMenuOpen - Whether the menu is open
  * @param {Object} [props.actionsInProgressListingId] - The actions in progress for the specific listing
  * @param {propTypes.uuid} [props.actionsInProgressListingId.uuid] - The uuid of the listing
  * @param {propTypes.ownListing} props.listing - The listing
  * @param {string} [props.renderSizes] - The render sizes for the ResponsiveImage component
  * @param {function} props.onCloseListing - The function to close the listing
- * @param {function} props.onMarkListingSold - The function to mark the listing sold
  * @param {function} props.onOpenListing - The function to open the listing
  * @param {function} props.onDiscardDraft - The function to discard the draft
- * @param {function} props.onToggleMenu - The function to toggle the menu
  * @returns {JSX.Element} Manage listing card component
  */
 export const ManageListingCard = props => {
@@ -213,15 +210,12 @@ export const ManageListingCard = props => {
     hasClosingError,
     hasDiscardingError,
     hasOpeningError,
-    isMenuOpen,
     actionsInProgressListingId,
     listing,
     renderSizes,
     onCloseListing,
-    onMarkListingSold,
     onOpenListing,
     onDiscardDraft,
-    onToggleMenu,
   } = props;
   const classes = classNames(rootClassName || css.root, className);
   const currentListing = ensureOwnListing(listing);
@@ -249,20 +243,16 @@ export const ManageListingCard = props => {
         <CardThumbnail
           listing={currentListing}
           renderSizes={renderSizes}
-          isBlended={isMenuOpen}
           inProgressListingId={actionsInProgressListingId}
           onCloseListing={onCloseListing}
           onOpenListing={onOpenListing}
           onDiscardDraft={onDiscardDraft}
         />
 
-        <CardMenu
-          isMenuOpen={isMenuOpen}
+        <CardSoldButton
           listing={currentListing}
           inProgressListingId={actionsInProgressListingId}
-          onToggleMenu={onToggleMenu}
           onCloseListing={onCloseListing}
-          onMarkListingSold={onMarkListingSold}
         />
 
         {thisListingInProgress ? (

@@ -32,10 +32,8 @@ const renderCard = attributes =>
     <ManageListingCard
       listing={createOwnListing('listing-1', { publicData, ...attributes })}
       intl={fakeIntl}
-      isMenuOpen={false}
       onCloseListing={noop}
       onOpenListing={noop}
-      onToggleMenu={noop}
     />,
     { config }
   );

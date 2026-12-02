@@ -30,7 +30,6 @@ import ManageListingCard from './ManageListingCard/ManageListingCard';
 
 import {
   closeListing,
-  markListingSold,
   openListing,
   getOwnListingsById,
   discardDraft,
@@ -88,7 +87,6 @@ const PaginationLinksMaybe = props => {
  * @param {propTypes.error} props.closingListingError.error - The closing listing error
  * @param {propTypes.ownListing[]} props.listings - The listings
  * @param {function} props.onCloseListing - The onCloseListing function
- * @param {function} props.onMarkListingSold - Marks the listing sold (and closes it)
  * @param {function} props.onDiscardDraft - The onDiscardDraft function
  * @param {function} props.onOpenListing - The onOpenListing function
  * @param {Object} props.openingListing - The opening listing
@@ -105,7 +103,6 @@ const PaginationLinksMaybe = props => {
  * @returns {JSX.Element} manage listings page component
  */
 export const ManageListingsPageComponent = props => {
-  const [listingMenuOpen, setListingMenuOpen] = useState(null);
   const [discardDraftModalOpen, setDiscardDraftModalOpen] = useState(null);
   const [discardDraftModalId, setDiscardDraftModalId] = useState(null);
   const history = useHistory();
@@ -121,7 +118,6 @@ export const ManageListingsPageComponent = props => {
     discardingDraftError,
     listings = [],
     onCloseListing,
-    onMarkListingSold,
     onDiscardDraft,
     onOpenListing,
     openingListing,
@@ -142,10 +138,6 @@ export const ManageListingsPageComponent = props => {
       history.push(noAccessPagePath);
     }
   }, [openingListingError]);
-
-  const onToggleMenu = listing => {
-    setListingMenuOpen(listing);
-  };
 
   const handleOpenListing = listingId => {
     const hasPostingRights = hasPermissionToPostListings(currentUser);
@@ -232,11 +224,8 @@ export const ManageListingsPageComponent = props => {
               <li key={l.id.uuid} className={css.listingCard}>
                 <ManageListingCard
                   listing={l}
-                  isMenuOpen={!!listingMenuOpen && listingMenuOpen.id.uuid === l.id.uuid}
                   actionsInProgressListingId={openingListing || closingListing || discardingDraft}
-                  onToggleMenu={onToggleMenu}
                   onCloseListing={onCloseListing}
-                  onMarkListingSold={onMarkListingSold}
                   onOpenListing={handleOpenListing}
                   onDiscardDraft={openDiscardDraftModal}
                   hasOpeningError={openingErrorListingId.uuid === l.id.uuid}
@@ -307,7 +296,6 @@ const mapStateToProps = state => {
 
 const mapDispatchToProps = dispatch => ({
   onCloseListing: listingId => dispatch(closeListing(listingId)),
-  onMarkListingSold: listingId => dispatch(markListingSold(listingId)),
   onOpenListing: listingId => dispatch(openListing(listingId)),
   onDiscardDraft: listingId => dispatch(discardDraft(listingId)),
   onManageDisableScrolling: (componentId, disableScrolling) =>

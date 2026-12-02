@@ -81,112 +81,14 @@ exports[`ManageListingCard matches snapshot (purchase) 1`] = `
         </div>
       </a>
     </div>
-    <div
-      class="menubarWrapper"
+    <button
+      class="root"
+      type="button"
     >
-      <div
-        class="menubarGradient"
-      />
-      <div
-        class="menubar"
-      >
-        <div
-          class="root"
-        >
-          <button
-            aria-label="ManageListingCard.screenreader.menu"
-            class="root menuLabel"
-          >
-            <div
-              class="iconWrapper"
-            >
-              <svg
-                class="menuIcon menuIcon"
-                height="12"
-                role="none"
-                viewBox="0 0 26 12"
-                width="26"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <defs>
-                  <filter
-                    filterUnits="objectBoundingBox"
-                    height="450%"
-                    width="177.8%"
-                    x="-38.9%"
-                    y="-125%"
-                  >
-                    <feoffset
-                      dy="2"
-                      in="SourceAlpha"
-                      result="shadowOffsetOuter1"
-                    />
-                    <fegaussianblur
-                      in="shadowOffsetOuter1"
-                      result="shadowBlurOuter1"
-                      stdDeviation="2"
-                    />
-                    <fecolormatrix
-                      in="shadowBlurOuter1"
-                      values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"
-                    />
-                  </filter>
-                </defs>
-                <g
-                  filter="url(#a)"
-                  transform="translate(-342 -18)"
-                >
-                  <path
-                    d="M348 24c-1.105 0-2-.895-2-2s.895-2 2-2 2 .895 2 2-.895 2-2 2zm7 0c-1.105 0-2-.895-2-2s.895-2 2-2 2 .895 2 2-.895 2-2 2zm7 0c-1.105 0-2-.895-2-2s.895-2 2-2 2 .895 2 2-.895 2-2 2z"
-                  />
-                </g>
-                <g
-                  transform="translate(-342 -18)"
-                >
-                  <path
-                    d="M348 24c-1.105 0-2-.895-2-2s.895-2 2-2 2 .895 2 2-.895 2-2 2zm7 0c-1.105 0-2-.895-2-2s.895-2 2-2 2 .895 2 2-.895 2-2 2zm7 0c-1.105 0-2-.895-2-2s.895-2 2-2 2 .895 2 2-.895 2-2 2z"
-                  />
-                </g>
-              </svg>
-            </div>
-          </button>
-          <div
-            class="menuContent isClosed"
-            style="left: -10000px;"
-          >
-            <ul
-              class="content"
-              role="menu"
-            >
-              <li
-                class="root"
-                role="menuitem"
-              >
-                <button
-                  class="menuItem inlineTextButton"
-                >
-                  <span>
-                    ManageListingCard.markSold
-                  </span>
-                </button>
-              </li>
-              <li
-                class="root"
-                role="menuitem"
-              >
-                <button
-                  class="menuItem inlineTextButton"
-                >
-                  <span>
-                    ManageListingCard.closeListing
-                  </span>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
+      <span>
+        ManageListingCard.closeListing
+      </span>
+    </button>
   </div>
   <div
     class="info"
