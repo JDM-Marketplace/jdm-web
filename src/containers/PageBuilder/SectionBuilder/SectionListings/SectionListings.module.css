@@ -219,18 +219,120 @@
   }
 }
 
-/* JDM: grid layout (see GRID_SECTION_IDS in SectionListings.js) */
-.gridContainer {
+/* JDM: "Latest JDM Cars" and "Latest JDM Parts" (see GRID_SECTIONS in SectionListings.js) */
+.gridSection {
   width: 100%;
   max-width: var(--contentMaxWidthPages);
   margin: 0 auto;
-  padding: 24px 24px 0 24px;
+  padding: 0 24px;
 
   @media (--viewportMedium) {
-    padding: 32px 32px 0 32px;
+    padding: 0 32px;
   }
 }
 
+/* Parts: a light grey panel inside the page column */
+.band {
+  padding: 20px 0 24px 16px;
+  border-radius: 12px;
+  background-color: var(--colorGrey100);
+
+  @media (--viewportMedium) {
+    padding: 28px 0 32px 28px;
+  }
+
+  @media (min-width: 1280px) {
+    padding: 28px;
+  }
+
+  /* The header keeps its right edge while the row scrolls under it */
+  & .gridHeader {
+    padding-right: 16px;
+
+    @media (--viewportMedium) {
+      padding-right: 28px;
+    }
+
+    @media (min-width: 1280px) {
+      padding-right: 0;
+    }
+  }
+}
+
+.gridHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 20px;
+
+  @media (--viewportMedium) {
+    margin-bottom: 24px;
+  }
+}
+
+.gridHeading {
+  min-width: 0;
+}
+
+.gridTitle {
+  margin: 0;
+  padding: 0;
+  text-align: start;
+  font-weight: var(--fontWeightBlack);
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--colorGrey900);
+
+  @media (--viewportMedium) {
+    font-size: 32px;
+  }
+}
+
+.gridDescription {
+  margin: 4px 0 0 0;
+  padding: 0;
+  text-align: start;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--colorGrey600);
+
+  @media (--viewportMedium) {
+    font-size: 15px;
+  }
+}
+
+/* "View all Cars →": a text link, not a button */
+.viewAllLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  margin: 0;
+  padding: 2px 0;
+  color: var(--marketplaceColor);
+  font-weight: var(--fontWeightSemiBold);
+  font-size: 15px;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+
+  &::after {
+    content: '\00a0\2192';
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--marketplaceColorDark);
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+/* Cars: 2 columns on phones, 3 on tablets and small laptops, 5 from 1280px (3 rows of 5) */
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -244,16 +346,58 @@
     gap: 24px;
   }
 
-  @media (--viewportLarge) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  /* 4 rows of 5 on wide screens, like GearSource */
   @media (min-width: 1280px) {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
-  /* Undo the carousel sizing: grid tracks size the cards */
+  /* 7 full rows on phones instead of 7 and a half */
+  @media (max-width: 767px) {
+    & .listItem:nth-child(n + 15) {
+      display: none;
+    }
+  }
+}
+
+/* Parts: one row of 5 from 1280px; below that the row scrolls sideways and the next card peeks
+   in at the edge, with cards about as wide as the car grid's */
+.row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 16px) / 1.8);
+  gap: 16px;
+  margin: 0;
+  padding: 0 16px 4px 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (--viewportMedium) {
+    grid-auto-columns: calc((100% - 48px) / 3.2);
+    gap: 24px;
+    padding-right: 28px;
+  }
+
+  @media (min-width: 1280px) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 0;
+    overflow: visible;
+  }
+
+  & .listItem {
+    scroll-snap-align: start;
+  }
+}
+
+/* Undo the carousel sizing: grid tracks size the cards */
+.grid,
+.row {
   & .listItem {
     display: block;
     min-width: 0;
@@ -266,15 +410,5 @@
     margin: 0;
     padding-right: 0;
     transform: none;
-  }
-}
-
-.gridFooter {
-  display: flex;
-  justify-content: center;
-  padding: 32px 24px 0 24px;
-
-  @media (--viewportMedium) {
-    padding-top: 40px;
   }
 }

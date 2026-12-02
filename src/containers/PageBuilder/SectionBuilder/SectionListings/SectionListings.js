@@ -16,9 +16,14 @@ import SectionContainer from '../SectionContainer';
 
 import css from './SectionListings.module.css';
 
-// JDM: these listings sections (anchor IDs set in Console) show a grid of up to 20 listings
-// instead of the carousel, with the description as a sub-heading and the CTA below the grid.
-const GRID_SECTION_IDS = ['latest-listings'];
+// JDM: the landing page's "Latest JDM Cars" and "Latest JDM Parts" sections (anchor IDs set in
+// Console) show a grid instead of the carousel, with the "View all" link at the header's end
+// (client feedback V1 #34). Parts sit on a grey band in one row, which scrolls sideways on
+// narrower screens.
+const GRID_SECTIONS = {
+  'latest-cars': { listClassName: css.grid },
+  'latest-parts': { listClassName: css.row, isBand: true },
+};
 
 const KEY_ARROW_LEFT = 'ArrowLeft';
 const KEY_ARROW_RIGHT = 'ArrowRight';
@@ -155,7 +160,7 @@ const ListingCarouselComponent = props => {
     error,
     allSections,
     isInsideContainer,
-    layout = 'carousel',
+    gridClassName,
   } = props;
 
   const listingImageConfig = config.layout.listingImage;
@@ -196,7 +201,7 @@ const ListingCarouselComponent = props => {
 
   return (
     <ul
-      className={layout === 'grid' ? css.grid : getColumnCSS(numColumns, false)}
+      className={gridClassName || getColumnCSS(numColumns, false)}
       ref={sliderRef}
       role="list"
     >
@@ -332,9 +337,8 @@ const SectionListings = props => {
   const darkMode = appearance?.textColor === 'white';
   const noListingsFound = fetched && listingEntities.length === 0;
 
-  if (GRID_SECTION_IDS.includes(sectionId)) {
-    // Description is shown as an h3 sub-heading under the h2 title (SEO request from the client)
-    const subHeading = description?.content ? { ...description, fieldType: 'heading3' } : null;
+  const gridSection = GRID_SECTIONS[sectionId];
+  if (gridSection) {
     return (
       <SectionContainer
         id={sectionId}
@@ -343,43 +347,35 @@ const SectionListings = props => {
         appearance={appearance}
         options={fieldOptions}
       >
-        {hasDataInFields([title, subHeading], fieldOptions) ? (
-          <header className={defaultClasses.sectionDetails}>
-            <Field data={title} className={defaultClasses.title} options={fieldOptions} />
-            <Field
-              data={subHeading}
-              className={defaultClasses.description}
-              options={fieldOptions}
+        <div className={css.gridSection}>
+          <div className={classNames({ [css.band]: gridSection.isBand })}>
+            <header className={css.gridHeader}>
+              <div className={css.gridHeading}>
+                <Field data={title} className={css.gridTitle} options={fieldOptions} />
+                <Field data={description} className={css.gridDescription} options={fieldOptions} />
+              </div>
+              {listingEntities.length > 0 ? (
+                <Field data={callToAction} className={css.viewAllLink} options={fieldOptions} />
+              ) : null}
+            </header>
+            <ListingCarouselComponent
+              gridClassName={gridSection.listClassName}
+              numColumns={4}
+              listings={listingEntities}
+              sliderRef={sliderRef}
+              darkMode={darkMode}
+              onFetchFeaturedListings={onFetchFeaturedListings}
+              fetched={fetched}
+              inProgress={inProgress}
+              parentPage={parentPage}
+              sectionId={sectionId}
+              error={error}
+              config={config}
+              allSections={allSections}
+              isInsideContainer={isInsideContainer}
             />
-          </header>
-        ) : null}
-        <div className={css.gridContainer}>
-          <ListingCarouselComponent
-            layout="grid"
-            numColumns={4}
-            listings={listingEntities}
-            sliderRef={sliderRef}
-            darkMode={darkMode}
-            onFetchFeaturedListings={onFetchFeaturedListings}
-            fetched={fetched}
-            inProgress={inProgress}
-            parentPage={parentPage}
-            sectionId={sectionId}
-            error={error}
-            config={config}
-            allSections={allSections}
-            isInsideContainer={isInsideContainer}
-          />
+          </div>
         </div>
-        {hasDataInFields([callToAction], fieldOptions) && listingEntities.length > 0 ? (
-          <footer className={css.gridFooter}>
-            <Field
-              data={callToAction}
-              className={defaultClasses.ctaButton}
-              options={fieldOptions}
-            />
-          </footer>
-        ) : null}
       </SectionContainer>
     );
   }

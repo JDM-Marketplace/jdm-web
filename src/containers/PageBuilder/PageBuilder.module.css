@@ -127,48 +127,26 @@
   }
 }
 
-/* Latest listings: small h2 eyebrow over a large h3, grid of cards */
-:global(#latest-listings) {
-  & header {
-    width: 100%;
-    justify-content: start;
-    padding: 0 24px;
+/* Latest JDM Cars, then Latest JDM Parts right under it (styles in SectionListings.module.css),
+   both on white so they read as one block */
+:global(#latest-cars),
+:global(#latest-parts) {
+  background-color: var(--colorWhite);
+}
 
-    @media (--viewportMedium) {
-      padding: 0 32px;
-    }
+:global(#latest-cars) > [class*='SectionContainer_sectionContent'] {
+  padding-bottom: 24px;
 
-    & h2 {
-      justify-self: start;
-      margin: 0;
-      padding: 0;
-      text-align: start;
-      font-weight: var(--fontWeightSemiBold);
-      font-size: 15px;
-      line-height: 1.4;
-      letter-spacing: 0;
-      color: var(--colorGrey600);
-    }
-
-    & h2 + h3 {
-      justify-self: start;
-      margin: 4px 0 0 0;
-      padding: 0;
-      text-align: start;
-      font-weight: var(--fontWeightBlack);
-      font-size: 28px;
-      line-height: 1.2;
-      letter-spacing: -0.02em;
-      color: var(--colorGrey900);
-
-      @media (--viewportMedium) {
-        font-size: 36px;
-      }
-    }
+  @media (--viewportMedium) {
+    padding-bottom: 32px;
   }
+}
 
-  & footer a::after {
-    content: ' \2192';
+:global(#latest-parts) > [class*='SectionContainer_sectionContent'] {
+  padding-top: 24px;
+
+  @media (--viewportMedium) {
+    padding-top: 32px;
   }
 }
 

@@ -5,8 +5,10 @@ import { addMarketplaceEntities } from './marketplaceData.duck';
 import { createImageVariantConfig } from '../util/sdkLoader';
 import { JDM_CARD_PUBLIC_DATA_FIELDS } from '../util/jdmFields';
 
-// JDM: the landing page "Latest listings" grid shows 4 rows of 5
 const MAX_LISTING_COUNT = 20;
+// JDM: the landing page shows 3 rows of 5 cars and 1 row of 5 parts (client feedback V1 #34).
+// Sections are matched by their anchor ID in Console.
+const SECTION_LISTING_COUNT = { 'latest-cars': 15, 'latest-parts': 5 };
 
 // ================ HELPERS ==================== //
 
@@ -50,7 +52,7 @@ const fetchFeaturedListingsPayloadCreator = async (arg, thunkAPI) => {
         ? [currentSection.listingSearchQuery]
         : []),
       {
-        perPage: MAX_LISTING_COUNT,
+        perPage: SECTION_LISTING_COUNT[sectionId] || MAX_LISTING_COUNT,
         page: 1,
         minStock: 1,
         stockMode: 'match-undefined',
