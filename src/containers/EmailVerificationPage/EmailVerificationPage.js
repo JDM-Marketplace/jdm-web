@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
@@ -9,6 +9,8 @@ import { propTypes } from '../../util/types';
 import { parse } from '../../util/urlHelpers';
 import { ensureCurrentUser } from '../../util/data';
 import { verify } from '../../ducks/emailVerification.duck';
+import { sendAdsAwaitingVerification } from '../../ducks/adsAwaitingVerification';
+import { createSlug } from '../../util/urlHelpers';
 import { isScrollingDisabled } from '../../ducks/ui.duck';
 import {
   Page,
@@ -72,18 +74,41 @@ export const EmailVerificationPageComponent = props => {
     emailVerificationInProgress,
     verificationError,
     location,
+    onSendAdsAwaitingVerification,
   } = props;
 
   const initialValues = {
     verificationToken: parseVerificationToken(location ? location.search : null),
   };
   const user = ensureCurrentUser(currentUser);
+  const verifiedNow =
+    isVerified && user.attributes.emailVerified && user.attributes.pendingEmail == null;
+
+  // JDM: ads saved while the seller's email wasn't verified are sent for approval now
+  // (see ducks/adsAwaitingVerification.js). The seller then sees the "Ad submitted" page.
+  const [sentAds, setSentAds] = useState(null);
+  useEffect(() => {
+    if (!verifiedNow || sentAds || !onSendAdsAwaitingVerification) {
+      return;
+    }
+    onSendAdsAwaitingVerification()
+      .then(ads => setSentAds(ads || []))
+      .catch(() => setSentAds([]));
+  }, [verifiedNow]);
 
   // The first attempt to verify email is done when the page is loaded
   // If the verify API call is successfull and the user has verified email
   // We can redirect user forward from email verification page.
-  if (isVerified && user.attributes.emailVerified && user.attributes.pendingEmail == null) {
-    return <NamedRedirect name="LandingPage" />;
+  if (verifiedNow && sentAds) {
+    const [firstAd] = sentAds;
+    return firstAd ? (
+      <NamedRedirect
+        name="ListingSubmittedPage"
+        params={{ id: firstAd.id.uuid, slug: createSlug(firstAd.attributes.title || '') }}
+      />
+    ) : (
+      <NamedRedirect name="LandingPage" />
+    );
   }
 
   return (
@@ -108,7 +133,9 @@ export const EmailVerificationPageComponent = props => {
           useOverlay
         >
           <div className={css.content}>
-            {user.id ? (
+            {verifiedNow ? (
+              <FormattedMessage id="EmailVerificationPage.sendingAds" />
+            ) : user.id ? (
               <EmailVerificationForm
                 initialValues={initialValues}
                 onSubmit={submitVerification}
@@ -142,6 +169,7 @@ const mapDispatchToProps = dispatch => ({
   submitVerification: ({ verificationToken }) => {
     return dispatch(verify(verificationToken));
   },
+  onSendAdsAwaitingVerification: () => dispatch(sendAdsAwaitingVerification()),
 });
 
 // Note: it is important that the withRouter HOC is **outside** the

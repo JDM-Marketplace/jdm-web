@@ -469,6 +469,7 @@ class EditListingWizard extends Component {
   handlePublishListing(id) {
     const {
       onPublishListingDraft,
+      onHoldListingUntilEmailVerified,
       currentUser,
       stripeAccount,
       listing,
@@ -490,6 +491,17 @@ class EditListingWizard extends Component {
     // uploaded and verified, or if file uploads have been disabled at the platform level.
     // This is enforced by the submit on the last EditListingWizard tab; this is added protection.
     if (filesRequired && (fileUploadsDisabled || !allFilesUploadedAndVerified)) {
+      return;
+    }
+
+    // JDM: sellers verify their email before an ad goes for approval, so they get the approval
+    // email and buyers' messages. Until then the ad stays a saved draft, and the email
+    // verification page sends it on (see ducks/adsAwaitingVerification.js).
+    const emailVerified = !!currentUser?.attributes?.emailVerified;
+    if (currentUser?.id && !emailVerified && onHoldListingUntilEmailVerified) {
+      onHoldListingUntilEmailVerified(id).catch(() => {
+        // The error is shown on the form (holdListingError)
+      });
       return;
     }
 

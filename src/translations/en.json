@@ -1807,5 +1807,21 @@
   "ManageListingCard.expiresOn": "Expires {date}",
   "ManageListingCard.expiresInDays": "{days, plural, =0 {Expires today} one {Expires in # day} other {Expires in # days}}",
   "ManageListingCard.expiredListing": "Expired after 120 days. Open it to list it for another 120 days.",
-  "ManageListingCard.closeListingTooltip": "Sold it, or no longer selling? Closing takes the listing out of search and buyers can no longer message you about it. You can reactivate it any time."
+  "ManageListingCard.closeListingTooltip": "Sold it, or no longer selling? Closing takes the listing out of search and buyers can no longer message you about it. You can reactivate it any time.",
+  "EditListingAdPanel.guestInfo": "Fill in your ad and press Submit ad. We'll ask you to sign up or log in, and your ad and photos will be waiting.",
+  "EditListingAdPanel.keptAdRestored": "We kept the ad you started, so you can pick up where you left off.",
+  "EditListingAdPanel.startOver": "Start over",
+  "EditListingAdPanel.sendingKeptAd": "Thanks for signing in! We're sending your ad now.",
+  "EditListingAdPanel.photosNotKept": "This browser couldn't keep your photos while you sign up, so you may need to add them again afterwards.",
+  "EditListingAdPanel.uploadingKeptPhotos": "Uploading your photos ({done} of {total})…",
+  "ListingSubmittedPage.verifySchemaTitle": "Verify your email to send your ad",
+  "ListingSubmittedPage.verifyHeading": "Your ad is saved. Verify your email to send it.",
+  "ListingSubmittedPage.verifyDescription": "We've sent a link to {email}. Open it and we'll send your ad for approval straight away. Verifying also means you'll get an email when a buyer messages you.",
+  "ListingSubmittedPage.verifyResend": "Resend email",
+  "ListingSubmittedPage.verifySending": "Sending…",
+  "ListingSubmittedPage.verifyResent": "Email sent again. Check your inbox and spam folder.",
+  "ListingSubmittedPage.verifyResendFailed": "We couldn't send the email. Please try again in a few minutes.",
+  "ListingSubmittedPage.verifyWrongEmail": "Wrong email address?",
+  "ListingSubmittedPage.verifyFixEmail": "Change it",
+  "EmailVerificationPage.sendingAds": "Email verified. Sending your ad for approval…"
 }

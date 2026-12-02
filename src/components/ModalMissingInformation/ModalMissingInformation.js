@@ -6,7 +6,7 @@ import { useRouteConfiguration } from '../../context/routeConfigurationContext';
 import { FormattedMessage } from '../../util/reactIntl';
 import { ensureCurrentUser } from '../../util/data';
 import { isUserAuthorized } from '../../util/userHelpers';
-import { pathByRouteName } from '../../util/routes';
+import { matchPathname } from '../../util/routes';
 
 import { Modal } from '../../components';
 
@@ -20,6 +20,8 @@ const MISSING_INFORMATION_MODAL_WHITELIST = [
   'EmailVerificationPage',
   'PasswordResetPage',
   'StripePayoutPage',
+  // JDM: shows its own "verify your email to send your ad" message
+  'ListingSubmittedPage',
 ];
 
 const EMAIL_VERIFICATION = 'EMAIL_VERIFICATION';
@@ -53,12 +55,10 @@ class ModalMissingInformation extends Component {
     newLocation
   ) {
     const routes = this.props.routeConfiguration;
-    const whitelistedPaths = MISSING_INFORMATION_MODAL_WHITELIST.map(page =>
-      pathByRouteName(page, routes)
+    // Is the current page whitelisted? (Matched by route, so pages with path params count too)
+    const isPageWhitelisted = matchPathname(newLocation.pathname, routes).some(match =>
+      MISSING_INFORMATION_MODAL_WHITELIST.includes(match.route.name)
     );
-
-    // Is the current page whitelisted?
-    const isPageWhitelisted = whitelistedPaths.includes(newLocation.pathname);
 
     // Track if path changes inside Page level component
     const pathChanged = newLocation.pathname !== this.props.location.pathname;

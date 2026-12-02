@@ -41,7 +41,9 @@ import {
   requestPublishListingDraft,
   requestUpdateListing,
   requestImageUpload,
-  removeListingImage,
+  removeListingImageFromAd,
+  restoreLocalImages,
+  requestHoldListingUntilEmailVerified,
   savePayoutDetails,
   selectFileUploads,
   selectFileUploadsDisabled,
@@ -195,6 +197,9 @@ export const EditListingPageComponent = props => {
     onUploadFile,
     onClearUploadedFiles,
     onDownloadFile,
+    isAuthenticated,
+    onHoldListingUntilEmailVerified,
+    onRestoreLocalImages,
   } = props;
 
   const { id, type, returnURLType } = params;
@@ -217,7 +222,32 @@ export const EditListingPageComponent = props => {
   const hasStripeOnboardingDataIfNeeded = returnURLType ? !!currentUser?.id : true;
   const showWizard = hasStripeOnboardingDataIfNeeded && (isNewURI || currentListing.id);
 
-  if (!isUserAuthorized(currentUser)) {
+  // JDM: signed-out visitors can fill in a new ad and sign up when they submit it (client
+  // feedback V1 #11). Any other ad page (a draft, editing an ad) needs them to log in first.
+  const isGuest = !isAuthenticated;
+  const heldListing = page.heldListingId
+    ? ensureOwnListing(getOwnListing(page.heldListingId))
+    : null;
+
+  if (isGuest && !isNewURI) {
+    return (
+      <NamedRedirect
+        name="LoginPage"
+        state={{ from: `${location.pathname}${location.search}${location.hash}` }}
+      />
+    );
+  } else if (isNewListingFlow && heldListing?.id) {
+    // The ad is saved and waits for the seller to verify their email
+    return (
+      <NamedRedirect
+        name="ListingSubmittedPage"
+        params={{
+          id: heldListing.id.uuid,
+          slug: createSlug(heldListing.attributes.title || ''),
+        }}
+      />
+    );
+  } else if (!isGuest && !isUserAuthorized(currentUser)) {
     return (
       <NamedRedirect
         name="NoAccessPage"
@@ -281,6 +311,7 @@ export const EditListingPageComponent = props => {
       createStripeAccountError,
       addExceptionError,
       deleteExceptionError,
+      holdListingError: page.holdListingError,
     };
     // TODO: is this dead code? (shouldRedirectAfterPosting is checked before)
     const newListingPublished =
@@ -358,6 +389,10 @@ export const EditListingPageComponent = props => {
           onUploadFile={onUploadFile}
           onClearUploadedFiles={onClearUploadedFiles}
           onDownloadFile={onDownloadFile}
+          isGuest={isGuest}
+          adDraftStorageFailed={page.adDraftStorageFailed}
+          onRestoreLocalImages={onRestoreLocalImages}
+          onHoldListingUntilEmailVerified={onHoldListingUntilEmailVerified}
         />
       </Page>
     );
@@ -400,7 +435,7 @@ const mapStateToProps = state => {
     return listings.length === 1 ? listings[0] : null;
   };
 
-  const { authScopes } = state.auth;
+  const { authScopes, isAuthenticated } = state.auth;
 
   return {
     getAccountLinkInProgress,
@@ -416,6 +451,7 @@ const mapStateToProps = state => {
     page,
     scrollingDisabled: isScrollingDisabled(state),
     authScopes,
+    isAuthenticated,
     fileUploads: selectFileUploads(state),
     fileUploadsDisabled: selectFileUploadsDisabled(state),
     hasPendingFileUploads: selectHasPendingFileUploads(state),
@@ -439,7 +475,10 @@ const mapDispatchToProps = dispatch => ({
   onPayoutDetailsSubmit: (values, isUpdateCall) =>
     dispatch(savePayoutDetails(values, isUpdateCall)),
   onGetStripeConnectAccountLink: params => dispatch(getStripeConnectAccountLink(params)),
-  onRemoveListingImage: imageId => dispatch(removeListingImage(imageId)),
+  onRemoveListingImage: imageId => dispatch(removeListingImageFromAd(imageId)),
+  onRestoreLocalImages: images => dispatch(restoreLocalImages(images)),
+  onHoldListingUntilEmailVerified: listingId =>
+    dispatch(requestHoldListingUntilEmailVerified(listingId)),
   onUploadFile: (file, tempId) => dispatch(uploadFile(file, tempId)),
   onClearUploadedFiles: tempIds => dispatch(clearUploadedFiles(tempIds)),
   onDownloadFile: fileAttachmentId => dispatch(downloadFile(fileAttachmentId)),

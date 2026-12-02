@@ -227,6 +227,11 @@ const EditListingWizardTab = props => {
           images={images}
           onImageUpload={onImageUpload}
           onRemoveImage={onRemoveImage}
+          isGuest={props.isGuest}
+          adDraftStorageFailed={props.adDraftStorageFailed}
+          onRestoreLocalImages={props.onRestoreLocalImages}
+          routeConfiguration={routeConfiguration}
+          history={history}
         />
       ) : (
         <EditListingDetailsPanel

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 
 // Import util modules
@@ -7,6 +7,13 @@ import { LISTING_STATE_DRAFT } from '../../../../util/types';
 import { LISTING_PAGE_PARAM_TYPE_NEW } from '../../../../util/urlHelpers';
 import { pickCategoryFields } from '../../../../util/fieldHelpers';
 import { clearUnusedOtherFields } from '../../../../util/jdmFields';
+import { pathByRouteName } from '../../../../util/routes';
+import {
+  clearAdDraft,
+  loadAdDraft,
+  saveAdDraftValues,
+  setAdDraftSubmitRequested,
+} from '../../../../util/adDraftStore';
 import {
   displayDescription,
   displayPrice,
@@ -15,7 +22,7 @@ import {
 } from '../../../../util/configHelpers';
 
 // Import shared components
-import { H1, ListingLink, NamedLink } from '../../../../components';
+import { H1, InlineTextButton, ListingLink, NamedLink } from '../../../../components';
 
 // Import modules from this directory
 import {
@@ -76,6 +83,69 @@ const getInitialValues = params => {
   };
 };
 
+// How long typing pauses before a signed-out seller's ad is saved in the browser
+const AD_DRAFT_SAVE_DELAY_MS = 500;
+
+const isKeptLocally = image => !!image?.local && !image?.imageId;
+
+/**
+ * JDM (client feedback V1 #11): a new ad that a signed-out seller started is kept in the browser.
+ * This loads it once for the new ad form, puts its photos back into the page state and tells
+ * whether the seller already pressed Submit (so it's sent as soon as they're signed in).
+ *
+ * @param {Object} params
+ * @param {boolean} params.isNewAd
+ * @param {boolean} params.isGuest
+ * @param {Function} params.onRestoreLocalImages
+ * @returns {{ status: string, values: Object|null, submitRequested: boolean, startOver: Function }}
+ */
+const useKeptAdDraft = ({ isNewAd, isGuest, onRestoreLocalImages }) => {
+  const [draft, setDraft] = useState({
+    status: isNewAd ? 'loading' : 'none',
+    values: null,
+    imageIds: [],
+    submitRequested: false,
+  });
+
+  useEffect(() => {
+    if (!isNewAd) {
+      return;
+    }
+    let cancelled = false;
+    loadAdDraft()
+      .then(kept => {
+        if (cancelled) {
+          return;
+        }
+        if (!kept) {
+          setDraft(d => ({ ...d, status: 'none' }));
+          return;
+        }
+        if (onRestoreLocalImages && kept.images.length > 0) {
+          onRestoreLocalImages(kept.images);
+        }
+        const submitRequested = kept.submitRequested && !isGuest;
+        setDraft({
+          status: 'restored',
+          values: kept.values,
+          imageIds: kept.images.map(image => image.id),
+          submitRequested,
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setDraft(d => ({ ...d, status: 'none' }));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Loaded once when the form opens
+  }, []);
+
+  return draft;
+};
+
 /**
  * Single-page panel for creating and editing an ad. It replaces the template's separate
  * Details, Location, Pricing and Photos tabs with one form and one submit.
@@ -104,7 +174,21 @@ const EditListingAdPanel = props => {
     listingImageConfig,
     updatePageTitle: UpdatePageTitle,
     intl,
+    isGuest = false,
+    adDraftStorageFailed = false,
+    onRestoreLocalImages,
+    routeConfiguration,
+    history,
   } = props;
+
+  const isNewAd = pathParams?.type === LISTING_PAGE_PARAM_TYPE_NEW;
+  const keptDraft = useKeptAdDraft({ isNewAd, isGuest, onRestoreLocalImages });
+  const [startedOver, setStartedOver] = useState(false);
+  const keptValues = keptDraft.status === 'restored' && !startedOver;
+  const [photoUploads, setPhotoUploads] = useState(null);
+  const saveTimeoutRef = useRef(null);
+
+  useEffect(() => () => window.clearTimeout(saveTimeoutRef.current), []);
 
   const { publicData, state } = listing?.attributes || {};
   const listingTypes = config.listing.listingTypes;
@@ -133,7 +217,7 @@ const EditListingAdPanel = props => {
     }
   }, []);
 
-  const initialValues = getInitialValues({
+  const defaultInitialValues = getInitialValues({
     listing,
     images,
     locationSearch,
@@ -143,6 +227,11 @@ const EditListingAdPanel = props => {
     listingCategories,
     categoryKey,
   });
+  // The form opens right away and starts again with the kept values once they've loaded
+  const initialValues =
+    keptValues && keptDraft.values
+      ? { ...defaultInitialValues, ...keptDraft.values, images: defaultInitialValues.images }
+      : defaultInitialValues;
 
   const selectedListingType = initialValues.listingType;
   const listingTypeConfig = listingTypes.find(conf => conf.listingType === selectedListingType);
@@ -162,7 +251,7 @@ const EditListingAdPanel = props => {
     id: isPublished ? 'EditListingAdPanel.saveChanges' : 'EditListingAdPanel.submit',
   });
 
-  const handleSubmit = values => {
+  const submitAd = values => {
     const {
       title,
       description,
@@ -214,6 +303,75 @@ const EditListingAdPanel = props => {
     });
   };
 
+  // JDM: photos kept in the browser while the seller was signed out upload now, in order.
+  const uploadKeptPhotos = submittedImages => {
+    const kept = (submittedImages || []).filter(isKeptLocally);
+    if (kept.length === 0) {
+      return Promise.resolve(submittedImages);
+    }
+    setPhotoUploads({ done: 0, total: kept.length });
+    return (submittedImages || [])
+      .reduce(
+        (chain, image) =>
+          chain.then(uploaded => {
+            if (!isKeptLocally(image)) {
+              return [...uploaded, image];
+            }
+            return onImageUpload({ id: image.id, file: image.file }, listingImageConfig).then(
+              response => {
+                setPhotoUploads(p => (p ? { ...p, done: p.done + 1 } : p));
+                return [...uploaded, response.data];
+              }
+            );
+          }),
+        Promise.resolve([])
+      )
+      .finally(() => setPhotoUploads(null));
+  };
+
+  // JDM (client feedback V1 #11): a signed-out seller's Submit keeps the ad in the browser and
+  // opens Sign up (with Log in). They come back here signed in and the ad is sent for them.
+  const sendGuestToSignup = values => {
+    const signupPath = pathByRouteName('SignupPage', routeConfiguration);
+    const from = pathByRouteName('NewListingPage', routeConfiguration);
+    return saveAdDraftValues(values, { submitRequested: true })
+      .catch(() => {
+        // Not kept in this browser: the note under the photos already says so
+      })
+      .then(() => history.push(signupPath, { from }));
+  };
+
+  const handleSubmit = values => {
+    if (isGuest) {
+      window.clearTimeout(saveTimeoutRef.current);
+      return sendGuestToSignup(values);
+    }
+    if (keptDraft.submitRequested) {
+      // Sent once: a reload after a failed send shows the form instead of sending again
+      setAdDraftSubmitRequested(false).catch(() => {});
+    }
+    return uploadKeptPhotos(values.images)
+      .then(uploadedImages => submitAd({ ...values, images: uploadedImages }))
+      .catch(() => {
+        // A failed photo upload is shown on the form (uploadImageError); the photo stays
+      });
+  };
+
+  // Signed-out sellers' changes are kept in the browser as they type
+  const handleValuesChange = values => {
+    window.clearTimeout(saveTimeoutRef.current);
+    saveTimeoutRef.current = window.setTimeout(() => {
+      saveAdDraftValues(values).catch(() => {});
+    }, AD_DRAFT_SAVE_DELAY_MS);
+  };
+
+  const startOver = () => {
+    window.clearTimeout(saveTimeoutRef.current);
+    clearAdDraft().catch(() => {});
+    (images || []).filter(isKeptLocally).forEach(image => onRemoveImage(image.id));
+    setStartedOver(true);
+  };
+
   return (
     <main className={classNames(rootClassName || css.root)}>
       <UpdatePageTitle
@@ -247,8 +405,33 @@ const EditListingAdPanel = props => {
         )}
       </header>
 
+      {keptDraft.submitRequested ? (
+        <p className={css.notice} role="status">
+          <FormattedMessage id="EditListingAdPanel.sendingKeptAd" />
+        </p>
+      ) : keptValues ? (
+        <p className={css.notice} role="status">
+          <FormattedMessage id="EditListingAdPanel.keptAdRestored" />{' '}
+          <InlineTextButton type="button" className={css.noticeAction} onClick={startOver}>
+            <FormattedMessage id="EditListingAdPanel.startOver" />
+          </InlineTextButton>
+        </p>
+      ) : isGuest ? (
+        <p className={css.notice}>
+          <FormattedMessage id="EditListingAdPanel.guestInfo" />
+        </p>
+      ) : null}
+
+      {isGuest && adDraftStorageFailed ? (
+        <p className={css.warning} role="alert">
+          <FormattedMessage id="EditListingAdPanel.photosNotKept" />
+        </p>
+      ) : null}
+
       {canShowForm ? (
         <EditListingAdForm
+          // Starts again only when kept values arrive (or the seller starts over)
+          key={keptValues ? 'kept' : startedOver ? 'started-over' : 'fresh'}
           className={css.form}
           initialValues={initialValues}
           onSubmit={handleSubmit}
@@ -278,8 +461,22 @@ const EditListingAdPanel = props => {
           disabled={disabled}
           ready={ready}
           updated={panelUpdated}
-          updateInProgress={updateInProgress}
+          updateInProgress={updateInProgress || !!photoUploads}
           fetchErrors={errors}
+          autoSubmit={keptDraft.submitRequested && !startedOver}
+          autoSubmitImageCount={keptDraft.imageIds.length}
+          // Not before the kept ad has loaded, so empty defaults never overwrite it
+          onValuesChange={
+            isGuest && isNewAd && keptDraft.status !== 'loading' ? handleValuesChange : null
+          }
+          statusNote={
+            photoUploads
+              ? intl.formatMessage(
+                  { id: 'EditListingAdPanel.uploadingKeptPhotos' },
+                  { done: photoUploads.done, total: photoUploads.total }
+                )
+              : null
+          }
         />
       ) : (
         <ErrorMessage

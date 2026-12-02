@@ -219,7 +219,8 @@ const routeConfiguration = (layoutConfig, accessControlConfig) => {
     {
       path: '/l/new',
       name: 'NewListingPage',
-      auth: true,
+      // JDM: signed-out sellers can fill in an ad and sign up when they submit it (client feedback V1 #11)
+      auth: false,
       component: () => (
         <NamedRedirect
           name="EditListingPage"
@@ -230,7 +231,9 @@ const routeConfiguration = (layoutConfig, accessControlConfig) => {
     {
       path: '/l/:slug/:id/:type/:tab',
       name: 'EditListingPage',
-      auth: true,
+      // JDM: open for the new ad form; EditListingPage sends signed-out visitors of any other
+      // ad (draft, edit) to log in
+      auth: false,
       component: EditListingPage,
       loadData: pageDataLoadingAPI.EditListingPage.loadData,
       prioritizeLibraryLoading: {

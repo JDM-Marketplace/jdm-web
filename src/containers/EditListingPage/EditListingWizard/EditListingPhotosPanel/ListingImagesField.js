@@ -9,6 +9,7 @@ import loadable from '@loadable/component';
 // Import configs and util modules
 import { FormattedMessage, useIntl } from '../../../../util/reactIntl';
 import { nonEmptyArray, composeValidators } from '../../../../util/validators';
+import { compressImage } from '../../../../util/imageCompression';
 import { listingImageIdentifierStrings } from '../../EditListingPage.shared';
 
 // Import shared components
@@ -19,6 +20,7 @@ import ListingImage from './ListingImage';
 import css from './EditListingPhotosForm.module.css';
 
 const ACCEPT_IMAGES = 'image/*';
+const MAX_PARALLEL_PHOTO_PREP = 3;
 
 // Split out of the main bundle - only fetched once this field actually mounts.
 const Sortable = loadable.lib(() => import(/* webpackChunkName: "sortablejs" */ 'sortablejs'));
@@ -343,9 +345,48 @@ const ListingImagesField = props => {
     }
   };
 
+  // JDM: photos are resized to 2400px (high-quality JPEG) in the browser first: faster uploads,
+  // and a signed-out seller's photos fit in the browser's storage. Up to 3 are prepared at a
+  // time (a full-size phone photo takes ~80 MB of memory while it's resized), and they're added
+  // in the order they were chosen.
+  const prepSlotsRef = useRef({ active: 0, waiting: [] });
+  const addOrderRef = useRef(null);
+  const prepareLimited = file =>
+    new Promise((resolve, reject) => {
+      const slots = prepSlotsRef.current;
+      const start = () => {
+        slots.active += 1;
+        compressImage(file)
+          .then(resolve, reject)
+          .finally(() => {
+            slots.active -= 1;
+            const next = slots.waiting.shift();
+            if (next) {
+              next();
+            }
+          });
+      };
+      if (slots.active < MAX_PARALLEL_PHOTO_PREP) {
+        start();
+      } else {
+        slots.waiting.push(start);
+      }
+    });
+
   const uploadFile = file => {
     changePendingUploads(1);
-    return onImageUpload({ id: `${file.name}_${Date.now()}`, file }, listingImageConfig)
+    const id = `${file.name}_${Date.now()}`;
+    const prepared = prepareLimited(file);
+    let upload;
+    // Waits for the photos chosen before this one, so the order stays the same
+    const added = (addOrderRef.current || Promise.resolve())
+      .then(() => prepared)
+      .then(compressed => {
+        upload = onImageUpload({ id, file: compressed }, listingImageConfig);
+      });
+    addOrderRef.current = added.catch(() => {});
+    return added
+      .then(() => upload)
       .catch(() => {
         // Upload errors are shown from the page state (uploadImageError)
       })

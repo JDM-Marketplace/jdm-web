@@ -370,6 +370,8 @@ describe('EditListingPage', () => {
       currentUserHasListings: false,
       sendVerificationEmailInProgress: false,
     },
+    // Signed in (a signed-out visitor only gets the new ad form)
+    auth: { isAuthenticated: true },
   });
 
   const commonProps = {

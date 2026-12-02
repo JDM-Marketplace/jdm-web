@@ -75,3 +75,48 @@
 .form {
   width: 100%;
 }
+
+/* JDM: notes about an ad kept in the browser for signed-out sellers (client feedback V1 #11) */
+.notice,
+.warning {
+  margin: -8px 0 24px 0;
+  padding: 12px 16px;
+  border-radius: var(--borderRadiusMedium);
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+
+  @media (--viewportMedium) {
+    margin-top: -16px;
+  }
+}
+
+.notice {
+  border: 1px solid var(--colorGrey100);
+  background-color: var(--colorGrey50);
+  color: var(--colorGrey700);
+}
+
+.warning {
+  border: 1px solid var(--colorAttention);
+  background-color: var(--colorGrey50);
+  color: var(--colorGrey800);
+}
+
+.noticeAction {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: var(--fontWeightSemiBold);
+  line-height: inherit;
+  color: var(--marketplaceColor);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--marketplaceColorDark);
+    }
+  }
+}

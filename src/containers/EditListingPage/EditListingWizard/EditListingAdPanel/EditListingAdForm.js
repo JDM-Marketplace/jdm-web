@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Field, Form as FinalForm } from 'react-final-form';
+import { Field, Form as FinalForm, FormSpy } from 'react-final-form';
 import arrayMutators from 'final-form-arrays';
 import { getIn } from 'final-form';
 import classNames from 'classnames';
@@ -88,12 +88,13 @@ const ErrorMessages = props => {
     createListingDraftError,
     updateListingError,
     publishListingError,
+    holdListingError,
     showListingsError,
     uploadImageError,
   } = fetchErrors || {};
   const id = createListingDraftError
     ? 'EditListingAdForm.createListingDraftError'
-    : publishListingError
+    : publishListingError || holdListingError
     ? 'EditListingAdForm.publishListingFailed'
     : updateListingError
     ? 'EditListingAdForm.updateFailed'
@@ -530,6 +531,26 @@ const focusFirstError = (formElement, errors) => {
   }
 };
 
+// JDM (client feedback V1 #11): a seller who pressed Submit while signed out comes back signed
+// in, and the ad is sent for them. Waits until the kept photos are in the form, then submits once.
+const AutoSubmit = ({ form, ready, onInvalid }) => {
+  const submittedRef = useRef(false);
+  useEffect(() => {
+    if (!ready || submittedRef.current) {
+      return undefined;
+    }
+    const timeout = window.setTimeout(() => {
+      submittedRef.current = true;
+      form.submit();
+      if (form.getState().invalid) {
+        onInvalid();
+      }
+    }, 0);
+    return () => window.clearTimeout(timeout);
+  }, [ready]);
+  return null;
+};
+
 /**
  * Single-page "Customise your ad" form: ad type (category), vehicle and listing details,
  * price and photos in one go.
@@ -598,6 +619,10 @@ const EditListingAdForm = props => {
           showPrice = true,
           showDescription = true,
           showPhotos = true,
+          autoSubmit = false,
+          autoSubmitImageCount = 0,
+          onValuesChange,
+          statusNote,
         } = formRenderProps;
 
         const { listingType } = values;
@@ -682,6 +707,12 @@ const EditListingAdForm = props => {
             contentRef={formRef}
             noValidate
           >
+            {onValuesChange ? (
+              <FormSpy
+                subscription={{ values: true }}
+                onChange={({ values: changedValues }) => onValuesChange(changedValues)}
+              />
+            ) : null}
             <FieldSelectListingType
               name="listingType"
               listingTypes={selectableListingTypes}
@@ -782,12 +813,27 @@ const EditListingAdForm = props => {
               >
                 {saveActionMsg}
               </Button>
-              {uploadInProgress ? (
+              {statusNote ? (
+                <p className={css.uploadingNote} role="status">
+                  {statusNote}
+                </p>
+              ) : uploadInProgress ? (
                 <p className={css.uploadingNote}>
                   <FormattedMessage id="EditListingAdForm.waitForUploads" />
                 </p>
               ) : null}
             </div>
+            {autoSubmit ? (
+              <AutoSubmit
+                form={form}
+                ready={(values.images || []).length >= autoSubmitImageCount}
+                onInvalid={() =>
+                  window.requestAnimationFrame(() =>
+                    focusFirstError(formRef.current, form.getState().errors)
+                  )
+                }
+              />
+            ) : null}
           </Form>
         );
       }}
