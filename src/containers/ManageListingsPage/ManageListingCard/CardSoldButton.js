@@ -14,9 +14,9 @@ const isOutOfStock = listing => {
 };
 
 /**
- * "Mark as Sold" button at the top right of an active listing's card (client feedback V1 #36).
- * It closes the listing: out of search, and "Reactivate Listing" on the card brings it back.
- * It replaced the template's "…" menu with "Mark as sold" and "Close listing".
+ * "Close listing" button at the top right of an active listing's card (client feedback V1 #36),
+ * with a tooltip on hover and keyboard focus that says what closing does. "Reactivate Listing"
+ * on the closed card brings it back. It replaced the template's "…" menu.
  *
  * @param {Object} props
  * @param {Object} props.listing - The listing (own listing)
@@ -32,15 +32,22 @@ const CardSoldButton = props => {
     return null;
   }
 
+  const tooltipId = `closeListingTooltip_${listing.id.uuid}`;
   return (
-    <button
-      type="button"
-      className={css.root}
-      disabled={!!inProgressListingId}
-      onClick={() => onCloseListing(listing.id)}
-    >
-      <FormattedMessage id="ManageListingCard.closeListing" />
-    </button>
+    <div className={css.root}>
+      <button
+        type="button"
+        className={css.button}
+        disabled={!!inProgressListingId}
+        aria-describedby={tooltipId}
+        onClick={() => onCloseListing(listing.id)}
+      >
+        <FormattedMessage id="ManageListingCard.closeListing" />
+      </button>
+      <span id={tooltipId} role="tooltip" className={css.tooltip}>
+        <FormattedMessage id="ManageListingCard.closeListingTooltip" />
+      </span>
+    </div>
   );
 };
 

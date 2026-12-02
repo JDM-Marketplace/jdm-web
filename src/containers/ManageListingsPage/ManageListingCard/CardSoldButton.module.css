@@ -1,10 +1,17 @@
 @import '../../../styles/customMediaQueries.css';
 
-/* White pill over the photo's top right corner */
+/* Top right corner of the photo */
 .root {
   position: absolute;
   top: 8px;
   right: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* White pill over the photo */
+.button {
   min-height: 32px;
   margin: 0;
   padding: 6px 12px;
@@ -32,9 +39,40 @@
   }
 }
 
+/* What closing does, under the button on hover or keyboard focus */
+.tooltip {
+  width: max-content;
+  max-width: 220px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background-color: var(--colorGrey900);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+  color: var(--colorWhite);
+  font-weight: var(--fontWeightMedium);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: start;
+  text-wrap: pretty;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 150ms ease-out, visibility 150ms ease-out;
+}
+
+.button:focus-visible + .tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
 @media (hover: hover) {
-  .root:not(:disabled):hover {
+  .button:not(:disabled):hover {
     background-color: var(--marketplaceColor);
     color: var(--colorWhite);
+  }
+
+  .button:not(:disabled):hover + .tooltip {
+    visibility: visible;
+    opacity: 1;
   }
 }

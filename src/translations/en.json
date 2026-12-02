@@ -684,7 +684,7 @@
   "ManageAccountPage.heading": "Manage account",
   "ManageAccountPage.title": "Manage account",
   "ManageListingCard.actionFailed": "Oops, something went wrong. Please refresh the page and try again.",
-  "ManageListingCard.closeListing": "Mark as Sold",
+  "ManageListingCard.closeListing": "Close listing",
   "ManageListingCard.closeListingText": "Close listing",
   "ManageListingCard.closeListingTextOr": "{closeListingLink}",
   "ManageListingCard.closedListing": "This listing is closed and not visible on the marketplace.",
@@ -1806,5 +1806,6 @@
   "BlogPostPage.allArticles": "All articles",
   "ManageListingCard.expiresOn": "Expires {date}",
   "ManageListingCard.expiresInDays": "{days, plural, =0 {Expires today} one {Expires in # day} other {Expires in # days}}",
-  "ManageListingCard.expiredListing": "Expired after 120 days. Open it to list it for another 120 days."
+  "ManageListingCard.expiredListing": "Expired after 120 days. Open it to list it for another 120 days.",
+  "ManageListingCard.closeListingTooltip": "Sold it, or no longer selling? Closing takes the listing out of search and buyers can no longer message you about it. You can reactivate it any time."
 }

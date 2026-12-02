@@ -21,7 +21,10 @@ describe('CardSoldButton', () => {
     const { getByRole } = render(
       <CardSoldButton listing={listing('published')} onCloseListing={onCloseListing} />
     );
-    fireEvent.click(getByRole('button', { name: 'ManageListingCard.closeListing' }));
+    const button = getByRole('button', { name: 'ManageListingCard.closeListing' });
+    // The tooltip says what closing does
+    expect(button).toHaveAccessibleDescription('ManageListingCard.closeListingTooltip');
+    fireEvent.click(button);
     expect(onCloseListing).toHaveBeenCalledWith(expect.objectContaining({ uuid: 'listing-1' }));
   });
 

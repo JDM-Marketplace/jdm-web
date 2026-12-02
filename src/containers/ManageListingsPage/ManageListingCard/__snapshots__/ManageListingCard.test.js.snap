@@ -81,14 +81,28 @@ exports[`ManageListingCard matches snapshot (purchase) 1`] = `
         </div>
       </a>
     </div>
-    <button
+    <div
       class="root"
-      type="button"
     >
-      <span>
-        ManageListingCard.closeListing
+      <button
+        aria-describedby="closeListingTooltip_listing1"
+        class="button"
+        type="button"
+      >
+        <span>
+          ManageListingCard.closeListing
+        </span>
+      </button>
+      <span
+        class="tooltip"
+        id="closeListingTooltip_listing1"
+        role="tooltip"
+      >
+        <span>
+          ManageListingCard.closeListingTooltip
+        </span>
       </span>
-    </button>
+    </div>
   </div>
   <div
     class="info"
