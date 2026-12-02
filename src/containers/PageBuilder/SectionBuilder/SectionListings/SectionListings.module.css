@@ -231,31 +231,14 @@
   }
 }
 
-/* Parts: a light grey panel inside the page column */
+/* Parts: a light grey panel inside the page column, with the same space on both sides */
 .band {
-  padding: 20px 0 24px 16px;
+  padding: 20px 16px 24px 16px;
   border-radius: 12px;
   background-color: var(--colorGrey100);
 
   @media (--viewportMedium) {
-    padding: 28px 0 32px 28px;
-  }
-
-  @media (min-width: 1280px) {
     padding: 28px;
-  }
-
-  /* The header keeps its right edge while the row scrolls under it */
-  & .gridHeader {
-    padding-right: 16px;
-
-    @media (--viewportMedium) {
-      padding-right: 28px;
-    }
-
-    @media (min-width: 1280px) {
-      padding-right: 0;
-    }
   }
 }
 
@@ -366,7 +349,7 @@
   grid-auto-columns: calc((100% - 16px) / 1.8);
   gap: 16px;
   margin: 0;
-  padding: 0 16px 4px 0;
+  padding: 0 0 4px 0;
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -380,7 +363,6 @@
   @media (--viewportMedium) {
     grid-auto-columns: calc((100% - 48px) / 3.2);
     gap: 24px;
-    padding-right: 28px;
   }
 
   @media (min-width: 1280px) {
