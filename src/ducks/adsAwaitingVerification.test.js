@@ -40,7 +40,8 @@ describe('adsAwaitingVerification', () => {
       },
     };
     const dispatch = jest.fn();
-    await holdAdUntilEmailVerified(new UUID('b'))(dispatch, () => ({}), sdk);
+    const result = await holdAdUntilEmailVerified(new UUID('b'))(dispatch, () => ({}), sdk);
+    expect(result).toEqual({ held: true });
     expect(sdk.currentUser.updateProfile.mock.calls[0][0]).toEqual({
       privateData: { [ADS_AWAITING_VERIFICATION_KEY]: ['a', 'b'] },
     });
@@ -49,6 +50,46 @@ describe('adsAwaitingVerification', () => {
     sdk.currentUser.updateProfile.mockClear();
     await holdAdUntilEmailVerified(new UUID('b'))(dispatch, () => ({}), sdk);
     expect(sdk.currentUser.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('does not hold the ad when the email was verified meanwhile (e.g. in another tab)', async () => {
+    const sdk = {
+      currentUser: {
+        show: jest.fn(() => Promise.resolve(userResponse(userWith(null, true)))),
+        updateProfile: jest.fn(),
+      },
+    };
+    const result = await holdAdUntilEmailVerified(new UUID('b'))(jest.fn(), () => ({}), sdk);
+    expect(result).toEqual({ held: false });
+    expect(sdk.currentUser.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('keeps an ad on the list when sending it failed for a passing reason', async () => {
+    const sdk = {
+      ownListings: {
+        show: jest.fn(({ id }) =>
+          id.uuid === 'offline'
+            ? Promise.reject({ status: 503 })
+            : id.uuid === 'deleted'
+            ? Promise.reject({ status: 404 })
+            : Promise.resolve(listingResponse(id.uuid, 'draft'))
+        ),
+        publishDraft: jest.fn(({ id }) =>
+          Promise.resolve(listingResponse(id.uuid, 'pendingApproval'))
+        ),
+      },
+      currentUser: {
+        updateProfile: jest.fn(() => Promise.resolve(userResponse(userWith(['offline'], true)))),
+      },
+    };
+    const getState = () => ({
+      user: { currentUser: userWith(['offline', 'deleted', 'draft-1'], true) },
+    });
+    const sent = await sendAdsAwaitingVerification()(jest.fn(), getState, sdk);
+    expect(sent.map(l => l.id.uuid)).toEqual(['draft-1']);
+    expect(sdk.currentUser.updateProfile.mock.calls[0][0]).toEqual({
+      privateData: { [ADS_AWAITING_VERIFICATION_KEY]: ['offline'] },
+    });
   });
 
   it('sends waiting drafts once the email is verified, skips the rest, and clears the list', async () => {

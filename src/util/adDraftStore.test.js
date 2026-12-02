@@ -3,7 +3,9 @@ import {
   AD_DRAFT_MAX_AGE_MS,
   adDraftValuesFromStore,
   adDraftValuesToStore,
+  AD_DRAFT_SUBMIT_MAX_AGE_MS,
   isAdDraftExpired,
+  isAdDraftSubmitPending,
   loadAdDraft,
   orderAdDraftImages,
 } from './adDraftStore';
@@ -50,6 +52,23 @@ describe('adDraftStore', () => {
     expect(isAdDraftExpired(now - 1000, now)).toBe(false);
     expect(isAdDraftExpired(now - AD_DRAFT_MAX_AGE_MS - 1, now)).toBe(true);
     expect(isAdDraftExpired(undefined, now)).toBe(true);
+  });
+
+  it('carries out a signed-out Submit only within the hour', () => {
+    const now = Date.now();
+    expect(
+      isAdDraftSubmitPending({ submitRequested: true, submitRequestedAt: now - 60000 }, now)
+    ).toBe(true);
+    expect(
+      isAdDraftSubmitPending(
+        { submitRequested: true, submitRequestedAt: now - AD_DRAFT_SUBMIT_MAX_AGE_MS - 1 },
+        now
+      )
+    ).toBe(false);
+    expect(isAdDraftSubmitPending({ submitRequested: true }, now)).toBe(false);
+    expect(isAdDraftSubmitPending({ submitRequested: false, submitRequestedAt: now }, now)).toBe(
+      false
+    );
   });
 
   it('rejects when the browser has no storage (the form then works without a kept ad)', async () => {

@@ -621,6 +621,7 @@ const EditListingAdForm = props => {
           showPhotos = true,
           autoSubmit = false,
           autoSubmitImageCount = 0,
+          onAutoSubmitInvalid,
           onValuesChange,
           statusNote,
         } = formRenderProps;
@@ -709,8 +710,13 @@ const EditListingAdForm = props => {
           >
             {onValuesChange ? (
               <FormSpy
-                subscription={{ values: true }}
-                onChange={({ values: changedValues }) => onValuesChange(changedValues)}
+                subscription={{ values: true, dirty: true }}
+                onChange={({ values: changedValues, dirty }) => {
+                  // Not the untouched form: a blank ad isn't worth keeping
+                  if (dirty) {
+                    onValuesChange(changedValues);
+                  }
+                }}
               />
             ) : null}
             <FieldSelectListingType
@@ -827,11 +833,14 @@ const EditListingAdForm = props => {
               <AutoSubmit
                 form={form}
                 ready={(values.images || []).length >= autoSubmitImageCount}
-                onInvalid={() =>
+                onInvalid={() => {
+                  if (onAutoSubmitInvalid) {
+                    onAutoSubmitInvalid();
+                  }
                   window.requestAnimationFrame(() =>
                     focusFirstError(formRef.current, form.getState().errors)
-                  )
-                }
+                  );
+                }}
               />
             ) : null}
           </Form>

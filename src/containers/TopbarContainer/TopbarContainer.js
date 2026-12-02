@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
@@ -7,6 +7,10 @@ import loadable from '@loadable/component';
 import { sendVerificationEmail, hasCurrentUserErrors } from '../../ducks/user.duck';
 import { logout, authenticationInProgress } from '../../ducks/auth.duck';
 import { manageDisableScrolling } from '../../ducks/ui.duck';
+import {
+  adsAwaitingVerification,
+  sendAdsAwaitingVerification,
+} from '../../ducks/adsAwaitingVerification';
 import { PendingFavoriteSaver } from '../../components';
 
 const Topbar = loadable(() => import(/* webpackChunkName: "Topbar" */ './Topbar/Topbar'));
@@ -25,7 +29,19 @@ const Topbar = loadable(() => import(/* webpackChunkName: "Topbar" */ './Topbar/
  * @returns {JSX.Element}
  */
 export const TopbarContainerComponent = props => {
-  const { notificationCount = 0, hasGenericError, ...rest } = props;
+  const { notificationCount = 0, hasGenericError, onSendAdsAwaitingVerification, ...rest } = props;
+
+  // JDM: safety net for ads that waited for the seller's email verification. Normally the
+  // verification page sends them; this catches the tab being closed too early or a failed
+  // request. It costs nothing unless the (already loaded) user has an ad waiting.
+  const { currentUser } = props;
+  const hasAdsToSend =
+    !!currentUser?.attributes?.emailVerified && adsAwaitingVerification(currentUser).length > 0;
+  useEffect(() => {
+    if (hasAdsToSend && onSendAdsAwaitingVerification) {
+      onSendAdsAwaitingVerification().catch(() => {});
+    }
+  }, [hasAdsToSend]);
 
   return (
     <>
@@ -69,6 +85,7 @@ const mapDispatchToProps = dispatch => ({
   onManageDisableScrolling: (componentId, disableScrolling) =>
     dispatch(manageDisableScrolling(componentId, disableScrolling)),
   onResendVerificationEmail: () => dispatch(sendVerificationEmail()),
+  onSendAdsAwaitingVerification: () => dispatch(sendAdsAwaitingVerification()),
 });
 
 // Note: it is important that the withRouter HOC is **outside** the

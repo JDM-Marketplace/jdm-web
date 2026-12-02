@@ -417,8 +417,9 @@ export const requestImageUpload = (actionPayload, listingImageConfig) => (
  * @param {string} imageId
  */
 export const removeListingImageFromAd = imageId => (dispatch, getState) => {
+  const wasKeptInBrowser = !!getState().EditListingPage?.uploadedImages?.[imageId]?.local;
   dispatch(removeListingImage(imageId));
-  if (!getState().auth?.isAuthenticated) {
+  if (wasKeptInBrowser || !getState().auth?.isAuthenticated) {
     removeAdDraftImage(imageId).catch(() => {});
   }
 };
@@ -441,7 +442,12 @@ export const restoreLocalImages = images => dispatch => {
 export const requestHoldListingUntilEmailVerified = listingId => dispatch => {
   dispatch(holdListingPending());
   return dispatch(holdAdUntilEmailVerified(listingId))
-    .then(() => {
+    .then(({ held }) => {
+      if (!held) {
+        // The email was verified meanwhile (e.g. in another tab): send the ad as usual
+        dispatch(holdListingSuccess(null));
+        return dispatch(requestPublishListingDraft(listingId));
+      }
       dispatch(holdListingSuccess(listingId));
       return listingId;
     })

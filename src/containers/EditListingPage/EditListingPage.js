@@ -371,7 +371,9 @@ export const EditListingPageComponent = props => {
           onManageDisableScrolling={onManageDisableScrolling}
           stripeOnboardingReturnURL={params.returnURLType}
           updatedTab={page.updatedTab}
-          updateInProgress={page.updateInProgress || page.createListingDraftInProgress}
+          updateInProgress={
+            page.updateInProgress || page.createListingDraftInProgress || page.holdListingInProgress
+          }
           payoutDetailsSaveInProgress={page.payoutDetailsSaveInProgress}
           payoutDetailsSaved={page.payoutDetailsSaved}
           stripeAccountFetched={stripeAccountFetched}

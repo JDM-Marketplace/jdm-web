@@ -17,6 +17,7 @@ const imageConfig = { aspectWidth: 4, aspectHeight: 3, variantPrefix: 'listing-c
 
 describe('EditListingPage duck: signed-out seller (client feedback V1 #11)', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     saveAdDraftImage.mockImplementation(() => Promise.resolve());
     removeAdDraftImage.mockImplementation(() => Promise.resolve());
   });
@@ -43,8 +44,14 @@ describe('EditListingPage duck: signed-out seller (client feedback V1 #11)', () 
     removeListingImageFromAd('car.jpg_1')(dispatch, () => ({ auth: { isAuthenticated: false } }));
     expect(removeAdDraftImage).toHaveBeenCalledWith('car.jpg_1');
 
+    // Signed in: an uploaded photo isn't in the browser's copy, a kept one is
     removeListingImageFromAd('car.jpg_2')(dispatch, () => ({ auth: { isAuthenticated: true } }));
     expect(removeAdDraftImage).toHaveBeenCalledTimes(1);
+    removeListingImageFromAd('car.jpg_3')(dispatch, () => ({
+      auth: { isAuthenticated: true },
+      EditListingPage: { uploadedImages: { 'car.jpg_3': { local: true } } },
+    }));
+    expect(removeAdDraftImage).toHaveBeenCalledTimes(2);
   });
 
   it('shows a kept photo in the form and keeps it in place when its upload fails', () => {

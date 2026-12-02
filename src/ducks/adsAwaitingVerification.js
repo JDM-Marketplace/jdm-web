@@ -48,28 +48,41 @@ const saveAwaitingIds = (sdk, dispatch, ids) =>
     });
 
 /**
- * Keeps a draft ad until the seller has verified their email.
+ * Keeps a draft ad until the seller has verified their email. The decision is made on the
+ * user as the API has it now: if the email was verified meanwhile (e.g. in another tab), the ad
+ * isn't held and the caller sends it as usual.
  *
  * @param {Object} listingId listing UUID
- * @returns {Function} thunk resolving to the listing id
+ * @returns {Function} thunk resolving to { held: boolean }
  */
 export const holdAdUntilEmailVerified = listingId => (dispatch, getState, sdk) => {
   const id = listingId?.uuid || `${listingId}`;
   return sdk.currentUser
     .show()
     .then(response => {
-      const latest = adsAwaitingVerification(response.data.data);
-      return latest.includes(id) ? null : saveAwaitingIds(sdk, dispatch, [...latest, id]);
+      const user = response.data.data;
+      if (user.attributes.emailVerified) {
+        return { held: false };
+      }
+      const latest = adsAwaitingVerification(user);
+      const saved = latest.includes(id) ? null : saveAwaitingIds(sdk, dispatch, [...latest, id]);
+      return Promise.resolve(saved).then(() => ({ held: true }));
     })
-    .then(() => listingId)
     .catch(e => {
       throw storableError(e);
     });
 };
 
+// A failure worth another try later (no connection, rate limit, server error). Anything else
+// (the ad is gone, no right to post) is dropped: the ad stays a draft in "Your listings".
+const isTransientError = e => !e?.status || e.status === 429 || e.status >= 500;
+
+let sendInFlight = null;
+
 /**
- * Sends the seller's waiting draft ads for approval and clears the list. Only runs for a
- * verified email. An ad that was deleted or already sent in the meantime is skipped.
+ * Sends the seller's waiting draft ads for approval. Only runs for a verified email. An ad that
+ * was deleted or already sent in the meantime is skipped; one that failed for a passing reason
+ * stays on the list and is tried again on a later page load (see TopbarContainer).
  *
  * @returns {Function} thunk resolving to the ads that were sent (listing entities)
  */
@@ -78,6 +91,10 @@ export const sendAdsAwaitingVerification = () => (dispatch, getState, sdk) => {
   const ids = adsAwaitingVerification(currentUser);
   if (!currentUser?.attributes?.emailVerified || ids.length === 0) {
     return Promise.resolve([]);
+  }
+  // The verification page and the top bar may both ask: one run, same answer
+  if (sendInFlight) {
+    return sendInFlight;
   }
 
   const publishOne = uuid => {
@@ -92,19 +109,29 @@ export const sendAdsAwaitingVerification = () => (dispatch, getState, sdk) => {
       })
       .then(response => {
         if (!response) {
-          return null;
+          return { uuid };
         }
         dispatch(addMarketplaceEntities(response));
-        return response.data.data;
+        return { uuid, listing: response.data.data };
       })
-      .catch(() => null);
+      .catch(e => ({ uuid, retry: isTransientError(e) }));
   };
 
   // One at a time keeps this gentle on the API's rate limits
-  return ids
+  sendInFlight = ids
     .reduce(
-      (chain, id) => chain.then(sent => publishOne(id).then(listing => [...sent, listing])),
+      (chain, id) => chain.then(results => publishOne(id).then(result => [...results, result])),
       Promise.resolve([])
     )
-    .then(sent => saveAwaitingIds(sdk, dispatch, []).then(() => sent.filter(Boolean)));
+    .then(results => {
+      const stillWaiting = results.filter(r => r.retry).map(r => r.uuid);
+      const sent = results.map(r => r.listing).filter(Boolean);
+      return saveAwaitingIds(sdk, dispatch, stillWaiting)
+        .catch(() => {})
+        .then(() => sent);
+    })
+    .finally(() => {
+      sendInFlight = null;
+    });
+  return sendInFlight;
 };

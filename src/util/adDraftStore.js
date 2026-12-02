@@ -18,6 +18,22 @@ const IMAGE_STORE = 'images';
 const META_KEY = 'current';
 
 export const AD_DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+// A signed-out seller's Submit is only carried out on their return within this time. After
+// that the ad is still there, but they press Submit themselves (an ad must not send itself
+// days later, or for whoever logs in next on a shared computer).
+export const AD_DRAFT_SUBMIT_MAX_AGE_MS = 60 * 60 * 1000;
+
+/**
+ * Whether a Submit pressed while signed out should still be carried out.
+ *
+ * @param {Object} stored the stored draft
+ * @param {number} [now]
+ * @returns {boolean}
+ */
+export const isAdDraftSubmitPending = (stored, now = Date.now()) =>
+  !!stored?.submitRequested &&
+  typeof stored.submitRequestedAt === 'number' &&
+  now - stored.submitRequestedAt <= AD_DRAFT_SUBMIT_MAX_AGE_MS;
 
 // Form values that are never stored: photos are stored separately, addImage is the file input.
 const SKIPPED_VALUE_KEYS = ['images', 'addImage'];
@@ -174,7 +190,7 @@ export const loadAdDraft = () =>
     return {
       values: adDraftValuesFromStore(stored?.values || {}),
       images: ordered.map(({ id, file }) => ({ id, file })),
-      submitRequested: !!stored?.submitRequested,
+      submitRequested: isAdDraftSubmitPending(stored),
       savedAt: stored?.savedAt,
     };
   });
@@ -195,8 +211,19 @@ export const saveAdDraftValues = (values, options = {}) =>
         typeof options.submitRequested === 'boolean'
           ? options.submitRequested
           : !!existing?.submitRequested;
+      const submitRequestedAt = options.submitRequested
+        ? Date.now()
+        : submitRequested
+        ? existing?.submitRequestedAt
+        : null;
       meta.put(
-        { savedAt: Date.now(), values: storedValues, imageOrder, submitRequested },
+        {
+          savedAt: Date.now(),
+          values: storedValues,
+          imageOrder,
+          submitRequested,
+          submitRequestedAt,
+        },
         META_KEY
       );
     })
@@ -212,7 +239,10 @@ export const setAdDraftSubmitRequested = submitRequested =>
   withStores('readwrite', ({ meta }) =>
     requestToPromise(meta.get(META_KEY)).then(existing => {
       if (existing) {
-        meta.put({ ...existing, submitRequested }, META_KEY);
+        meta.put(
+          { ...existing, submitRequested, submitRequestedAt: submitRequested ? Date.now() : null },
+          META_KEY
+        );
       }
     })
   );

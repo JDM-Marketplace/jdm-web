@@ -186,9 +186,20 @@ const EditListingAdPanel = props => {
   const [startedOver, setStartedOver] = useState(false);
   const keptValues = keptDraft.status === 'restored' && !startedOver;
   const [photoUploads, setPhotoUploads] = useState(null);
+  const [autoSendFailed, setAutoSendFailed] = useState(false);
   const saveTimeoutRef = useRef(null);
+  const unsavedValuesRef = useRef(null);
 
-  useEffect(() => () => window.clearTimeout(saveTimeoutRef.current), []);
+  // Leaving the form saves what was typed in the last half second
+  useEffect(
+    () => () => {
+      window.clearTimeout(saveTimeoutRef.current);
+      if (unsavedValuesRef.current) {
+        saveAdDraftValues(unsavedValuesRef.current).catch(() => {});
+      }
+    },
+    []
+  );
 
   const { publicData, state } = listing?.attributes || {};
   const listingTypes = config.listing.listingTypes;
@@ -344,6 +355,7 @@ const EditListingAdPanel = props => {
   const handleSubmit = values => {
     if (isGuest) {
       window.clearTimeout(saveTimeoutRef.current);
+      unsavedValuesRef.current = null;
       return sendGuestToSignup(values);
     }
     if (keptDraft.submitRequested) {
@@ -354,19 +366,23 @@ const EditListingAdPanel = props => {
       .then(uploadedImages => submitAd({ ...values, images: uploadedImages }))
       .catch(() => {
         // A failed photo upload is shown on the form (uploadImageError); the photo stays
+        setAutoSendFailed(true);
       });
   };
 
   // Signed-out sellers' changes are kept in the browser as they type
   const handleValuesChange = values => {
     window.clearTimeout(saveTimeoutRef.current);
+    unsavedValuesRef.current = values;
     saveTimeoutRef.current = window.setTimeout(() => {
+      unsavedValuesRef.current = null;
       saveAdDraftValues(values).catch(() => {});
     }, AD_DRAFT_SAVE_DELAY_MS);
   };
 
   const startOver = () => {
     window.clearTimeout(saveTimeoutRef.current);
+    unsavedValuesRef.current = null;
     clearAdDraft().catch(() => {});
     (images || []).filter(isKeptLocally).forEach(image => onRemoveImage(image.id));
     setStartedOver(true);
@@ -405,7 +421,7 @@ const EditListingAdPanel = props => {
         )}
       </header>
 
-      {keptDraft.submitRequested ? (
+      {keptDraft.submitRequested && !startedOver && !autoSendFailed ? (
         <p className={css.notice} role="status">
           <FormattedMessage id="EditListingAdPanel.sendingKeptAd" />
         </p>
@@ -465,6 +481,7 @@ const EditListingAdPanel = props => {
           fetchErrors={errors}
           autoSubmit={keptDraft.submitRequested && !startedOver}
           autoSubmitImageCount={keptDraft.imageIds.length}
+          onAutoSubmitInvalid={() => setAutoSendFailed(true)}
           // Not before the kept ad has loaded, so empty defaults never overwrite it
           onValuesChange={
             isGuest && isNewAd && keptDraft.status !== 'loading' ? handleValuesChange : null
