@@ -60,6 +60,8 @@ import JdmListingContent, { JDM_MESSAGE_SELLER_BUTTON_ID } from './JdmListing/Jd
 import JdmListingSkeleton from './JdmListing/JdmListingSkeleton';
 import { getTransactionTypeData } from '../CheckoutPage/CheckoutPageTransactionHelpers';
 import InquiryForm from './InquiryForm/InquiryForm';
+import useJdmMessageSeller, { MESSAGE_NOTICE_HELD } from './JdmListing/useJdmMessageSeller';
+import JdmMessageNotice from './JdmListing/JdmMessageNotice';
 
 import css from './ListingPage.module.css';
 
@@ -149,6 +151,31 @@ export const ListingPageComponent = props => {
     hasInvalidListingData,
   } = derivedData;
 
+  const jdmInquiryData = getTransactionTypeData(
+    publicData?.listingType,
+    publicData?.unitType,
+    config
+  );
+  // Anyone can type a message; signed-out buyers log in after pressing Send (client feedback V1 #10)
+  const messageSeller = useJdmMessageSeller({
+    listing: currentListing,
+    // Not just the card's few fields (opened from the home page or search)
+    listingReady:
+      !!currentListing.id &&
+      !(showListingInProgress && showListingFetchedForId !== listingId?.uuid),
+    listingId: params.id,
+    isAuthenticated,
+    currentUser,
+    isOwnListing,
+    location,
+    history,
+    routes: routeConfiguration,
+    protectedData: jdmInquiryData,
+    onSendInquiry: (listing, message) => onSendInquiry(listing, message, jdmInquiryData),
+    modalOpen: inquiryModalOpen,
+    setModalOpen: setInquiryModalOpen,
+  });
+
   const topbar = <TopbarContainer />;
 
   if (showListingError && showListingError.status === 404) {
@@ -207,17 +234,6 @@ export const ListingPageComponent = props => {
   });
   // JDM "Message Seller" pop-up (Miro: "pop-up chat wheel"): the inquiry gets the same transaction
   // data as on the inquiry checkout page
-  const onSubmitJdmInquiry = handleSubmitInquiry({
-    ...commonParams,
-    getListing,
-    onSendInquiry: (listing, message) =>
-      onSendInquiry(
-        listing,
-        message,
-        getTransactionTypeData(publicData.listingType, publicData.unitType, config)
-      ),
-    setInquiryModalOpen,
-  });
 
   const handleOrderSubmit = values => {
     const isCurrentlyClosed = currentListing.attributes.state === LISTING_STATE_CLOSED;
@@ -323,27 +339,44 @@ export const ListingPageComponent = props => {
             author={ensuredAuthor}
             authorDisplayName={authorDisplayName}
             isOwnListing={isOwnListing}
-            onMessageSeller={onContactUser}
+            onMessageSeller={messageSeller.openMessageBox}
             onManageDisableScrolling={onManageDisableScrolling}
           />
           <Modal
             id="ListingPage.jdmInquiry"
             contentClassName={css.inquiryModalContent}
-            isOpen={isAuthenticated && inquiryModalOpen}
-            onClose={() => setInquiryModalOpen(false)}
+            isOpen={messageSeller.isOpen}
+            onClose={messageSeller.closeMessageBox}
             usePortal
             onManageDisableScrolling={onManageDisableScrolling}
             focusElementId={JDM_MESSAGE_SELLER_BUTTON_ID}
           >
-            <InquiryForm
-              className={css.inquiryForm}
-              submitButtonWrapperClassName={css.inquirySubmitButtonWrapper}
-              listingTitle={title}
-              authorDisplayName={authorDisplayName}
-              sendInquiryError={sendInquiryError}
-              onSubmit={onSubmitJdmInquiry}
-              inProgress={sendInquiryInProgress}
-            />
+            {messageSeller.notice === MESSAGE_NOTICE_HELD ? (
+              <JdmMessageNotice
+                notice={messageSeller.notice}
+                authorDisplayName={authorDisplayName}
+              />
+            ) : (
+              <InquiryForm
+                className={css.inquiryForm}
+                submitButtonWrapperClassName={css.inquirySubmitButtonWrapper}
+                listingTitle={title}
+                authorDisplayName={authorDisplayName}
+                sendInquiryError={sendInquiryError}
+                initialValues={messageSeller.initialValues}
+                onSubmit={messageSeller.submitMessage}
+                onMessageChange={messageSeller.onMessageChange}
+                inProgress={sendInquiryInProgress}
+                notice={
+                  messageSeller.notice ? (
+                    <JdmMessageNotice
+                      notice={messageSeller.notice}
+                      authorDisplayName={authorDisplayName}
+                    />
+                  ) : null
+                }
+              />
+            )}
           </Modal>
         </LayoutSingleColumn>
       </Page>

@@ -44,7 +44,7 @@ const SuccessIcon = () => (
 );
 
 // JDM: the ad is saved and waits for the seller to verify their email. The verification page
-// sends it for approval (see ducks/adsAwaitingVerification.js).
+// sends it for approval (see ducks/awaitingVerification.js).
 const VerifyEmailContent = props => {
   const { email } = props;
   const dispatch = useDispatch();

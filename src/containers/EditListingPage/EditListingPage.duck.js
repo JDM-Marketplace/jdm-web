@@ -26,7 +26,7 @@ import {
   fetchStripeAccount,
 } from '../../ducks/stripeConnectAccount.duck';
 import { fetchCurrentUser } from '../../ducks/user.duck';
-import { holdAdUntilEmailVerified } from '../../ducks/adsAwaitingVerification';
+import { holdAdUntilEmailVerified } from '../../ducks/awaitingVerification';
 import { executeFileUpload } from '../../util/fileHelpers';
 import { clearAdDraft, removeAdDraftImage, saveAdDraftImage } from '../../util/adDraftStore';
 
@@ -435,7 +435,7 @@ export const restoreLocalImages = images => dispatch => {
 
 /**
  * JDM: sellers verify their email before an ad is sent for approval. An unverified seller's
- * submitted ad stays a draft until then (see ducks/adsAwaitingVerification.js).
+ * submitted ad stays a draft until then (see ducks/awaitingVerification.js).
  *
  * @param {Object} listingId listing UUID
  */

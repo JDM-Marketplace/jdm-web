@@ -1,5 +1,5 @@
 import React from 'react';
-import { Form as FinalForm } from 'react-final-form';
+import { Form as FinalForm, FormSpy } from 'react-final-form';
 import classNames from 'classnames';
 
 import { FormattedMessage, useIntl } from '../../../util/reactIntl';
@@ -47,6 +47,8 @@ const InquiryForm = props => (
         listingTitle,
         authorDisplayName,
         sendInquiryError,
+        notice,
+        onMessageChange,
       } = fieldRenderProps;
 
       const intl = useIntl();
@@ -73,6 +75,12 @@ const InquiryForm = props => (
 
       return (
         <Form className={classes} onSubmit={handleSubmit} enforcePagePreloadFor="OrderDetailsPage">
+          {onMessageChange ? (
+            <FormSpy
+              subscription={{ values: true }}
+              onChange={({ values }) => onMessageChange(values.message)}
+            />
+          ) : null}
           <IconInquiry className={css.icon} />
           <Heading as="h2" rootClassName={css.heading}>
             <FormattedMessage id="InquiryForm.heading" values={{ listingTitle }} />
@@ -87,6 +95,7 @@ const InquiryForm = props => (
             validate={messageRequired}
           />
           <div className={submitButtonWrapperClassName}>
+            {notice}
             <ErrorMessage error={sendInquiryError} />
             <PrimaryButton type="submit" inProgress={submitInProgress} disabled={submitDisabled}>
               <FormattedMessage id="InquiryForm.submitButtonText" />

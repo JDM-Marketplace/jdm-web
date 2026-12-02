@@ -30,20 +30,20 @@ const props = overrides => ({
 describe('EmailVerificationPage', () => {
   it('sends the ads that waited for the email verification, then shows the submitted page', async () => {
     const ad = createOwnListing('ad-1', { title: '1992 Honda Beat', state: 'pendingApproval' });
-    const onSendAdsAwaitingVerification = jest.fn(() => Promise.resolve([ad]));
+    const onSendAwaitingVerification = jest.fn(() => Promise.resolve({ ads: [ad], messages: [] }));
 
     render(
       <EmailVerificationPageComponent
         {...props({
           currentUser: verifiedUser(),
           isVerified: true,
-          onSendAdsAwaitingVerification,
+          onSendAwaitingVerification,
         })}
       />
     );
 
     expect(screen.getByText('EmailVerificationPage.sendingAds')).toBeInTheDocument();
-    expect(onSendAdsAwaitingVerification).toHaveBeenCalledTimes(1);
+    expect(onSendAwaitingVerification).toHaveBeenCalledTimes(1);
     // Redirected away to the ad's "submitted" page
     await waitFor(() =>
       expect(screen.queryByText('EmailVerificationPage.sendingAds')).not.toBeInTheDocument()
@@ -51,16 +51,16 @@ describe('EmailVerificationPage', () => {
   });
 
   it('does not send anything before the email is verified', () => {
-    const onSendAdsAwaitingVerification = jest.fn(() => Promise.resolve([]));
+    const onSendAwaitingVerification = jest.fn(() => Promise.resolve({ ads: [], messages: [] }));
     const user = createCurrentUser('me');
     user.attributes.emailVerified = false;
 
     render(
       <EmailVerificationPageComponent
-        {...props({ currentUser: user, isVerified: false, onSendAdsAwaitingVerification })}
+        {...props({ currentUser: user, isVerified: false, onSendAwaitingVerification })}
       />
     );
 
-    expect(onSendAdsAwaitingVerification).not.toHaveBeenCalled();
+    expect(onSendAwaitingVerification).not.toHaveBeenCalled();
   });
 });

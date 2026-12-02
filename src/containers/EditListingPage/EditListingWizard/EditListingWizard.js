@@ -496,7 +496,7 @@ class EditListingWizard extends Component {
 
     // JDM: sellers verify their email before an ad goes for approval, so they get the approval
     // email and buyers' messages. Until then the ad stays a saved draft, and the email
-    // verification page sends it on (see ducks/adsAwaitingVerification.js).
+    // verification page sends it on (see ducks/awaitingVerification.js).
     const emailVerified = !!currentUser?.attributes?.emailVerified;
     if (currentUser?.id && !emailVerified && onHoldListingUntilEmailVerified) {
       onHoldListingUntilEmailVerified(id).catch(() => {

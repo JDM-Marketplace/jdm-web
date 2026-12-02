@@ -5,6 +5,7 @@ import { storableError } from '../../util/errors';
 import { addMarketplaceEntities } from '../../ducks/marketplaceData.duck';
 import { transactionLineItems } from '../../util/api';
 import * as log from '../../util/log';
+import { sendInquiryMessage } from '../../util/inquiryConversation';
 import { denormalisedResponseEntities } from '../../util/data';
 import {
   bookingTimeUnits,
@@ -265,16 +266,6 @@ export const fetchTimeSlots = (listingId, start, end, timeZone, options) => (
  * @param {string} processName transaction process of the listing
  * @returns {Promise<UUID|null>} transaction id
  */
-const findInquiryForListing = (sdk, listingId, processName) =>
-  Promise.resolve()
-    .then(() =>
-      sdk.transactions.query({ only: 'order', listingId, processNames: processName, perPage: 1 })
-    )
-    .then(response => response.data.data[0]?.id || null)
-    .catch(e => {
-      log.error(e, 'inquiry-existing-conversation-lookup-failed', { listingId: listingId?.uuid });
-      return null;
-    });
 const sendInquiryPayloadCreator = (
   { listing, message, protectedData = {} },
   { dispatch, rejectWithValue, extra: sdk }
@@ -306,25 +297,10 @@ const sendInquiryPayloadCreator = (
 
   const transitions = getProcess(processName)?.transitions;
 
-  // Inquiry process (JDM listings, "Message Seller" pop-up). One conversation per buyer and
-  // listing (client feedback V1 #24, no duplicate enquiries): if the buyer already has one about
-  // this listing, the message is added to it. Otherwise a new inquiry is started, with the message
-  // saved the same way as on the inquiry checkout page (protectedData.inquiryMessage).
+  // Inquiry process (JDM listings, "Message Seller" pop-up): one conversation per buyer and
+  // listing (client feedback V1 #24), see util/inquiryConversation.js
   if (isInquiryProcessAlias(processAlias)) {
-    const startInquiry = () =>
-      sdk.transactions
-        .initiate({
-          transition: transitions.INQUIRE_WITHOUT_PAYMENT,
-          processAlias,
-          params: { listingId, protectedData: { ...protectedData, inquiryMessage: message } },
-        })
-        .then(response => response.data.data.id);
-
-    const addToConversation = transactionId =>
-      sdk.messages.send({ transactionId, content: message }).then(() => transactionId);
-
-    return findInquiryForListing(sdk, listingId, processName)
-      .then(existingId => (existingId ? addToConversation(existingId) : startInquiry()))
+    return sendInquiryMessage(sdk, listing, message, protectedData)
       .then(transactionId => {
         dispatch(setCurrentUserHasOrders());
         return transactionId;

@@ -1823,5 +1823,15 @@
   "ListingSubmittedPage.verifyResendFailed": "We couldn't send the email. Please try again in a few minutes.",
   "ListingSubmittedPage.verifyWrongEmail": "Wrong email address?",
   "ListingSubmittedPage.verifyFixEmail": "Change it",
-  "EmailVerificationPage.sendingAds": "Email verified. Sending your ad for approval…"
+  "EmailVerificationPage.sendingAds": "Email verified. Sending what you saved…",
+  "JdmMessageNotice.heldHeading": "Verify your email to send your message",
+  "JdmMessageNotice.heldText": "Your message to {authorDisplayName} is saved. Open the link we sent to {email} and we'll send it straight away. Verifying also means you'll get an email when they reply.",
+  "JdmMessageNotice.resend": "Resend email",
+  "JdmMessageNotice.resent": "Email sent again. Check your inbox and spam folder.",
+  "JdmMessageNotice.resendFailed": "We couldn't send the email. Please try again in a few minutes.",
+  "JdmMessageNotice.wrongEmail": "Wrong email address?",
+  "JdmMessageNotice.changeEmail": "Change it",
+  "JdmMessageNotice.ownAd": "This is your ad, so there's no one to message. Your message wasn't sent.",
+  "JdmMessageNotice.unavailable": "This ad is no longer available, so your message wasn't sent. You can copy it below.",
+  "JdmMessageNotice.failed": "We couldn't save your message. Please check your connection and press Send again."
 }
