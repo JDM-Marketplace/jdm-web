@@ -432,10 +432,6 @@ const EditListingAdPanel = props => {
             <FormattedMessage id="EditListingAdPanel.startOver" />
           </InlineTextButton>
         </p>
-      ) : isGuest ? (
-        <p className={css.notice}>
-          <FormattedMessage id="EditListingAdPanel.guestInfo" />
-        </p>
       ) : null}
 
       {isGuest && adDraftStorageFailed ? (

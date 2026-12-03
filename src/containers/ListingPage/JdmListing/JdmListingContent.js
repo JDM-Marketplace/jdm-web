@@ -65,7 +65,7 @@ const PriceBox = props => {
     <div className={css.priceBox}>
       {formattedPrice ? (
         <p className={css.price}>
-          <span className={css.visuallyHidden}>
+          <span className={css.priceLabel}>
             <FormattedMessage id="ListingPage.jdm.priceLabel" />{' '}
           </span>
           {formattedPrice}

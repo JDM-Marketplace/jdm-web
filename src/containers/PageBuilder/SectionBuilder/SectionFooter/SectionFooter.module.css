@@ -285,9 +285,15 @@ footer.root.root {
     gap: 32px;
   }
 
+  /* Three even columns; columns without a heading start their links on the same line as
+     the links under the "JDM Cars By City" heading (20px heading x 1.3 + 12px margin) */
   @media (--viewportLarge) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.3fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 48px;
+
+    & > *:not(:has(h2, h3)) {
+      padding-top: calc(20px * 1.3 + 12px);
+    }
   }
 
   /* Space between the link lists of one column (e.g. Browse links and legal links) */

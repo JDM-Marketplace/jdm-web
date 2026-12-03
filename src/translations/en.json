@@ -1549,7 +1549,7 @@
   "EditListingAdForm.descriptionCount": "{count}/{max}",
   "EditListingAdForm.descriptionLabel": "Description",
   "EditListingAdForm.descriptionPlaceholder": "Anything the buyer should know? Is the price negotiable?",
-  "EditListingAdForm.dropzoneHint": "Drag and drop or click to choose. Up to {maxImages} photos, JPG or PNG, max. 20 MB each.",
+  "EditListingAdForm.dropzoneHint": "Drag and drop or click to choose. Up to {maxImages} photos, JPG or PNG, max. 5 MB each.",
   "EditListingAdForm.dropzoneTitle": "Add photos (landscape highly recommended)",
   "EditListingAdForm.maxLength": "Must be {maxLength} characters or less",
   "EditListingAdForm.modelPlaceholderNoMake": "Select a make first",
@@ -1721,7 +1721,7 @@
   "ListingPage.jdm.noPhotos": "No photos yet",
   "ListingPage.jdm.openPhoto": "Open photo {index} of {count}",
   "ListingPage.jdm.allPhotos": "All photos ({count})",
-  "ListingPage.jdm.priceLabel": "Price",
+  "ListingPage.jdm.priceLabel": "Asking price",
   "ListingPage.jdm.seller": "Seller",
   "ListingPage.jdm.messageSeller": "Message Seller",
   "ListingPage.jdm.specsTitle": "Specs",
@@ -1808,7 +1808,6 @@
   "ManageListingCard.expiresInDays": "{days, plural, =0 {Expires today} one {Expires in # day} other {Expires in # days}}",
   "ManageListingCard.expiredListing": "Expired after 120 days. Open it to list it for another 120 days.",
   "ManageListingCard.closeListingTooltip": "Sold it, or no longer selling? Closing takes the listing out of search and buyers can no longer message you about it. You can reactivate it any time.",
-  "EditListingAdPanel.guestInfo": "Fill in your ad and press Submit ad. We'll ask you to sign up or log in, and your ad and photos will be waiting.",
   "EditListingAdPanel.keptAdRestored": "We kept the ad you started, so you can pick up where you left off.",
   "EditListingAdPanel.startOver": "Start over",
   "EditListingAdPanel.sendingKeptAd": "Thanks for signing in! We're sending your ad now.",
@@ -1833,5 +1832,8 @@
   "JdmMessageNotice.changeEmail": "Change it",
   "JdmMessageNotice.ownAd": "This is your ad, so there's no one to message. Your message wasn't sent.",
   "JdmMessageNotice.unavailable": "This ad is no longer available, so your message wasn't sent. You can copy it below.",
-  "JdmMessageNotice.failed": "We couldn't save your message. Please check your connection and press Send again."
+  "JdmMessageNotice.failed": "We couldn't save your message. Please check your connection and press Send again.",
+  "EditListingAdForm.photoTooLarge": "{count, plural, one {A photo is} other {# photos are}} over 5 MB even after resizing, so {count, plural, one {it wasn't} other {they weren't}} added. Please choose a smaller photo (JPG or PNG).",
+  "Topbar.mobileSellCta": "Sell for FREE",
+  "TopbarMobileMenu.sellCta": "Sell Your Car, it's Free!"
 }

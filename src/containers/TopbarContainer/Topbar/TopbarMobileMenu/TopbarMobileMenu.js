@@ -110,7 +110,7 @@ const TopbarMobileMenu = props => {
 
   const createListingsLinkMaybe = showCreateListingsLink ? (
     <NamedLink className={css.createNewListingLink} name="NewListingPage">
-      <FormattedMessage id="TopbarMobileMenu.newListingLink" />
+      <FormattedMessage id="TopbarMobileMenu.sellCta" />
     </NamedLink>
   ) : null;
 

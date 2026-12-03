@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import classNames from 'classnames';
 
 import appSettings from '../../../config/settings';
@@ -17,6 +17,7 @@ import {
   LinkedLogo,
   Modal,
   ModalMissingInformation,
+  NamedLink,
 } from '../../../components';
 import { getSearchPageResourceLocatorStringParams } from '../../SearchPage/SearchPage.shared';
 
@@ -206,6 +207,16 @@ const TopbarComponent = props => {
   };
 
   const showCreateListingsLink = showCreateListingLinkForUser(config, currentUser);
+
+  // The phone top bar's "Sell for FREE" button depends on currentUser. Until mount, use the
+  // anonymous rule on both SSR and the first client render so the markup matches.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  const showMobileSellLink = mounted
+    ? showCreateListingsLink
+    : showCreateListingLinkForUser(config, null);
   const { customer: isCustomer, provider: isProvider } = getCurrentUserTypeRoles(
     config,
     currentUser
@@ -296,6 +307,11 @@ const TopbarComponent = props => {
         ariaLabel={intl.formatMessage({ id: 'Topbar.searchIcon' })}
       />
     </Button>
+  ) : showMobileSellLink ? (
+    // JDM: the red "Sell for FREE" button on the right of the phone top bar
+    <NamedLink name="NewListingPage" className={css.mobileSellLink}>
+      <FormattedMessage id="Topbar.mobileSellCta" />
+    </NamedLink>
   ) : (
     <div className={css.searchMenu} />
   );

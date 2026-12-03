@@ -61,4 +61,11 @@
   /* margin-top: auto; pushes pagination to the end of the page. */
   margin-top: auto;
   background-color: transparent;
+  /* JDM: as much room below Back / Next as above (the cards' 72px / 48px bottom padding plus
+     the 14px / 16px gap), before the footer (client feedback) */
+  padding-bottom: 86px;
+
+  @media (--viewportMedium) {
+    padding-bottom: 64px;
+  }
 }

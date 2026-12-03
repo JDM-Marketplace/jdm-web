@@ -21,6 +21,9 @@ import css from './EditListingPhotosForm.module.css';
 
 const ACCEPT_IMAGES = 'image/*';
 const MAX_PARALLEL_PHOTO_PREP = 3;
+// JDM: photos are capped at 5 MB (client feedback). The cap applies to the photo after it's been
+// resized in the browser, so a 10 MB phone photo (about 1.5 MB once resized) still goes in.
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 // Split out of the main bundle - only fetched once this field actually mounts.
 const Sortable = loadable.lib(() => import(/* webpackChunkName: "sortablejs" */ 'sortablejs'));
@@ -292,6 +295,8 @@ const ListingImagesField = props => {
   });
 
   const [pendingUploads, setPendingUploads] = useState(0);
+  // Photos still over 5 MB after resizing (e.g. a file the browser can't shrink)
+  const [tooLargeCount, setTooLargeCount] = useState(0);
   const pendingUploadsRef = useRef(0);
   // Determines which image (by new index) and direction should get focus after an arrow move.
   const [focusRequest, setFocusRequest] = useState(null);
@@ -375,6 +380,7 @@ const ListingImagesField = props => {
 
   const uploadFile = file => {
     changePendingUploads(1);
+    setTooLargeCount(0);
     const id = `${file.name}_${Date.now()}`;
     const prepared = prepareLimited(file);
     let upload;
@@ -382,6 +388,10 @@ const ListingImagesField = props => {
     const added = (addOrderRef.current || Promise.resolve())
       .then(() => prepared)
       .then(compressed => {
+        if (compressed.size > MAX_PHOTO_BYTES) {
+          setTooLargeCount(count => count + 1);
+          return;
+        }
         upload = onImageUpload({ id, file: compressed }, listingImageConfig);
       });
     addOrderRef.current = added.catch(() => {});
@@ -549,6 +559,14 @@ const ListingImagesField = props => {
       </div>
 
       {imagesError ? <div className={css.arrayError}>{imagesError}</div> : null}
+      {tooLargeCount > 0 ? (
+        <div className={css.arrayError} role="alert">
+          <FormattedMessage
+            id="EditListingAdForm.photoTooLarge"
+            values={{ count: tooLargeCount }}
+          />
+        </div>
+      ) : null}
     </Wrapper>
   );
 };
