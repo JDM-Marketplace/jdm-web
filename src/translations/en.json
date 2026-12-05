@@ -1835,5 +1835,6 @@
   "JdmMessageNotice.failed": "We couldn't save your message. Please check your connection and press Send again.",
   "EditListingAdForm.photoTooLarge": "{count, plural, one {A photo is} other {# photos are}} over 5 MB even after resizing, so {count, plural, one {it wasn't} other {they weren't}} added. Please choose a smaller photo (JPG or PNG).",
   "Topbar.mobileSellCta": "Sell for FREE",
-  "TopbarMobileMenu.sellCta": "Sell Your Car, it's Free!"
+  "TopbarMobileMenu.sellCta": "Sell Your Car, it's Free!",
+  "AuthenticationPage.savedEntryNotice": "Your entry is saved. Please sign up or log in to send it through."
 }

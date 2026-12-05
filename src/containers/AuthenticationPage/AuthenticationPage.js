@@ -23,6 +23,7 @@ import { getListingsById } from '../../ducks/marketplaceData.duck';
 import {
   Page,
   Heading,
+  IconCheckmark,
   IconSpinner,
   NamedRedirect,
   LinkTabNavHorizontal,
@@ -259,7 +260,11 @@ export const AuthenticationPageComponent = props => {
   const signupRouteName = !!preselectedUserType ? 'SignupForUserTypePage' : 'SignupPage';
   const userTypeMaybe = preselectedUserType ? { userType: preselectedUserType } : {};
   const fromMaybe = from ? { from } : {};
-  const fromState = { state: { ...fromMaybe, ...userTypeMaybe } };
+  // JDM (client feedback): a signed-out seller's ad or buyer's message is kept while they sign
+  // up or log in. Kept in the tabs' links so the note stays when switching tabs.
+  const hasSavedEntry = location.state?.savedEntry === true;
+  const savedEntryMaybe = hasSavedEntry ? { savedEntry: true } : {};
+  const fromState = { state: { ...fromMaybe, ...userTypeMaybe, ...savedEntryMaybe } };
   const show404 = userType && !preselectedUserType;
 
   const user = ensureCurrentUser(currentUser);
@@ -356,6 +361,12 @@ export const AuthenticationPageComponent = props => {
         >
           {showAuthenticationForm ? (
             <div className={css.content}>
+              {hasSavedEntry ? (
+                <p className={css.savedEntryNotice} role="status">
+                  <IconCheckmark size="small" rootClassName={css.savedEntryIcon} />
+                  <FormattedMessage id="AuthenticationPage.savedEntryNotice" />
+                </p>
+              ) : null}
               <LinkTabNavHorizontal
                 className={css.tabs}
                 tabs={getAuthenticationTabs({

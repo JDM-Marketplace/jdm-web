@@ -113,3 +113,28 @@ describe('AuthenticationPage with SSO', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('AuthenticationPage: a signed-out ad or message waiting (client feedback)', () => {
+  beforeEach(() => {
+    window.scrollTo = jest.fn();
+    process.env = Object.assign(process.env, { REACT_APP_FACEBOOK_APP_ID: '' });
+    process.env = Object.assign(process.env, { REACT_APP_GOOGLE_CLIENT_ID: '' });
+  });
+
+  const savedLocation = { state: { from: '/l/new/', savedEntry: true } };
+
+  it('says the entry is saved above the Log in form', () => {
+    render(<AuthenticationPage {...props} location={savedLocation} />);
+    expect(screen.getByRole('status')).toHaveTextContent('AuthenticationPage.savedEntryNotice');
+  });
+
+  it('says the entry is saved above the Sign up form', () => {
+    render(<AuthenticationPage {...props} tab="signup" location={savedLocation} />);
+    expect(screen.getByRole('status')).toHaveTextContent('AuthenticationPage.savedEntryNotice');
+  });
+
+  it('shows no note when nothing is waiting', () => {
+    render(<AuthenticationPage {...props} />);
+    expect(screen.queryByText('AuthenticationPage.savedEntryNotice')).not.toBeInTheDocument();
+  });
+});

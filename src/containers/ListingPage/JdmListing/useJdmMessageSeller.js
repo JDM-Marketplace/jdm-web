@@ -108,7 +108,10 @@ const useJdmMessageSeller = params => {
 
   const goToLogin = () => {
     const from = `${location.pathname}${location.search}${location.hash}`;
-    history.push(createResourceLocatorString('LoginPage', routes, {}, {}), { from });
+    history.push(createResourceLocatorString('LoginPage', routes, {}, {}), {
+      from,
+      savedEntry: true,
+    });
   };
 
   // "Message Seller"

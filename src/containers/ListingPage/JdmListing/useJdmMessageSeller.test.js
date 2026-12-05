@@ -79,7 +79,10 @@ describe('useJdmMessageSeller (client feedback V1 #10)', () => {
 
     expect(onSendInquiry).not.toHaveBeenCalled();
     expect(getKeptMessage('ad-1')).toEqual({ message: 'Still for sale?', sendPending: true });
-    expect(history.push).toHaveBeenCalledWith('/login/', { from: '/l/silvia/ad-1' });
+    expect(history.push).toHaveBeenCalledWith('/login/', {
+      from: '/l/silvia/ad-1',
+      savedEntry: true,
+    });
   });
 
   it('sends the kept message once the buyer is back signed in with a verified email', async () => {

@@ -349,7 +349,7 @@ const EditListingAdPanel = props => {
       .catch(() => {
         // Not kept in this browser: the note under the photos already says so
       })
-      .then(() => history.push(signupPath, { from }));
+      .then(() => history.push(signupPath, { from, savedEntry: true }));
   };
 
   const handleSubmit = values => {
