@@ -1836,5 +1836,7 @@
   "EditListingAdForm.photoTooLarge": "{count, plural, one {A photo is} other {# photos are}} over 5 MB even after resizing, so {count, plural, one {it wasn't} other {they weren't}} added. Please choose a smaller photo (JPG or PNG).",
   "Topbar.mobileSellCta": "Sell for FREE",
   "TopbarMobileMenu.sellCta": "Sell Your Car, it's Free!",
-  "AuthenticationPage.savedEntryNotice": "Your entry is saved. Please sign up or log in to send it through."
+  "AuthenticationPage.savedEntryNotice": "Your entry is saved. Please sign up or log in to send it through.",
+  "EditListingAdForm.photoGuideAlt": "How to photograph your car. Shoot in landscape with the whole car in frame and natural, even light. Use the front three-quarter view as your cover photo: listings with a cover photo on this angle tend to get better engagement. Add photos of the front, both sides, the rear and a rear three-quarter view, the interior (seats, steering wheel and overall condition) and the engine bay. Upload up to 15 photos. Tips: shoot outdoors in daylight, clean the car first, and show any wear or blemishes clearly.",
+  "EditListingAdForm.photoGuideOpen": "Open the photo guide full size"
 }

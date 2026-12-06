@@ -115,6 +115,19 @@ describe('EditListingAdForm', () => {
     expect(screen.queryByLabelText('Transmission')).not.toBeInTheDocument();
   });
 
+  it('shows the photo guide above Submit for car ads only', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    const guide = screen.getByAltText('EditListingAdForm.photoGuideAlt');
+    const submit = screen.getByRole('button', { name: 'Submit' });
+    // The guide comes before the Submit button
+    expect(guide.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    await user.click(screen.getByLabelText(/JDM Parts/));
+    expect(screen.queryByAltText('EditListingAdForm.photoGuideAlt')).not.toBeInTheDocument();
+  });
+
   it('enables Model after a Make is chosen and lists only its models', async () => {
     const user = userEvent.setup();
     renderForm();

@@ -11,6 +11,7 @@ import { EXTENDED_DATA_SCHEMA_TYPES, SCHEMA_TYPE_LONG } from '../../../../util/t
 import { isFieldForCategory, isFieldForListingType } from '../../../../util/fieldHelpers';
 import { isUploadImageOverLimitError } from '../../../../util/errors';
 import { formatMoney } from '../../../../util/currency';
+import { CARS_CATEGORY_ID } from '../../../../util/jdmSearchUrls';
 import { types as sdkTypes } from '../../../../util/sdkLoader';
 import * as validators from '../../../../util/validators';
 import {
@@ -39,6 +40,7 @@ import {
 import { FieldSelectListingType } from '../EditListingDetailsPanel/EditListingDetailsForm';
 import ListingImagesField from '../EditListingPhotosPanel/ListingImagesField';
 import { listingImageIdString, listingImageApiId } from '../../EditListingPage.shared';
+import PhotoGuide from './PhotoGuide';
 import css from './EditListingAdForm.module.css';
 
 const { Money } = sdkTypes;
@@ -805,6 +807,10 @@ const EditListingAdForm = props => {
                   />
                 ) : null}
               </>
+            ) : null}
+
+            {showDetails && showPhotos && selectedTopCategory?.id === CARS_CATEGORY_ID ? (
+              <PhotoGuide />
             ) : null}
 
             <ErrorMessages fetchErrors={fetchErrors} />
