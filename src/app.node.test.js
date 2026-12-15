@@ -64,13 +64,18 @@ describe('Application - node environment', () => {
   });
 
   it('opens the new ad form to signed-out sellers (client feedback V1 #11)', () => {
-    const context = {};
-    render('/l/new/', context);
-    expect(context.url).toEqual('/l/draft/00000000-0000-0000-0000-000000000000/new/details/');
-
     const formContext = {};
-    render('/l/draft/00000000-0000-0000-0000-000000000000/new/details/', formContext);
+    render('/l/create-an-ad/', formContext);
     expect(formContext.url).toBeUndefined();
+  });
+
+  it('sends old new-ad URLs to /l/create-an-ad/', () => {
+    const oldUrls = ['/l/new/', '/l/draft/00000000-0000-0000-0000-000000000000/new/details/'];
+    oldUrls.forEach(url => {
+      const context = {};
+      render(url, context);
+      expect(context.url).toEqual('/l/create-an-ad/');
+    });
   });
 
   it('redirects to correct URLs', () => {

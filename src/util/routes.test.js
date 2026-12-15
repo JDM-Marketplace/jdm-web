@@ -140,11 +140,11 @@ describe('util/routes.js', () => {
     });
     it('handles NewListingPage', () => {
       const location = {
-        pathname: '/l/new',
+        pathname: '/l/create-an-ad',
         search: '',
         hash: '',
       };
-      expect(canonicalRoutePath(routes, location)).toEqual('/l/new/');
+      expect(canonicalRoutePath(routes, location)).toEqual('/l/create-an-ad/');
     });
     it('handles ListingPageCanonical', () => {
       const location = {

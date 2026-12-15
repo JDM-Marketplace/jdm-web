@@ -46,7 +46,11 @@ const dataLoader = require('./dataLoader');
 const { generateCSPNonce, csp } = require('./csp');
 const sdkUtils = require('./api-util/sdk');
 const { getSDKProxy } = require('./api-util/sdkCacheProxy');
-const { redirectLegacyUrls, redirectToTrailingSlash } = require('./services/seo');
+const {
+  redirectLegacyUrls,
+  redirectToTrailingSlash,
+  respondGoneForRemovedUrls,
+} = require('./services/seo');
 const { startListingJobs } = require('./services/listings');
 
 const buildPath = path.resolve(__dirname, '..', 'build');
@@ -229,6 +233,8 @@ app.use(passport.initialize());
 // Server-side routes that do not render the application
 app.use('/api', apiRouter);
 
+// Old site URLs removed for good answer 410 Gone (/ad/alphard/)
+app.use(respondGoneForRemovedUrls(errorPage404));
 // Old site URLs redirect to their new pages (/category/nissan/ => /jdm-cars/nissan/)
 app.use(redirectLegacyUrls);
 // Page URLs redirect to their trailing slash version (/p/sell => /p/sell/)

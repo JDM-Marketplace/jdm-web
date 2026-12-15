@@ -23,8 +23,11 @@ describe('PageBuilder Link', () => {
       </>,
       { initialState: authState(true) }
     );
-    expect(getByRole('link', { name: 'signing into' })).toHaveAttribute('href', '/l/new/');
-    expect(getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/l/new/');
+    expect(getByRole('link', { name: 'signing into' })).toHaveAttribute('href', '/l/create-an-ad/');
+    expect(getByRole('link', { name: 'Create an account' })).toHaveAttribute(
+      'href',
+      '/l/create-an-ad/'
+    );
   });
 
   it('keeps other in-app links as they are', () => {

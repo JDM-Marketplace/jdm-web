@@ -40,6 +40,7 @@ const fallbackRobotsTxt = `
 User-agent: *
 Disallow: /profile-settings
 Disallow: /l/new
+Disallow: /l/create-an-ad
 Disallow: /l/*/checkout
 Disallow: /l/*/draft
 Disallow: /l/*/pending-approval

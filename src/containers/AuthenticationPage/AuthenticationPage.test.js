@@ -121,7 +121,7 @@ describe('AuthenticationPage: a signed-out ad or message waiting (client feedbac
     process.env = Object.assign(process.env, { REACT_APP_GOOGLE_CLIENT_ID: '' });
   });
 
-  const savedLocation = { state: { from: '/l/new/', savedEntry: true } };
+  const savedLocation = { state: { from: '/l/create-an-ad/', savedEntry: true } };
 
   it('says the entry is saved above the Log in form', () => {
     render(<AuthenticationPage {...props} location={savedLocation} />);

@@ -84,8 +84,15 @@ const jdmSeoSearchRoutes = (SearchPage, routeProps) =>
 // https://en.wikipedia.org/wiki/Universally_unique_identifier#Nil_UUID
 const draftId = '00000000-0000-0000-0000-000000000000';
 const draftSlug = 'draft';
+// JDM: the new ad form lives at /l/create-an-ad/ (client request) instead of
+// /l/draft/00000000-0000-0000-0000-000000000000/new/details/. The page still gets these params.
+const newAdParams = { slug: draftSlug, id: draftId, type: 'new', tab: 'details' };
 
 const RedirectToLandingPage = () => <NamedRedirect name="LandingPage" />;
+// Old new-ad URLs (/l/new/, /l/draft/<nil uuid>/new/details/) go to /l/create-an-ad/
+const RedirectToNewListingPage = props => (
+  <NamedRedirect name="NewListingPage" search={props.location?.search} />
+);
 
 // NOTE: Most server-side endpoints are prefixed with /api. Requests to those
 // endpoints are indended to be handled in the server instead of the browser and
@@ -217,16 +224,27 @@ const routeConfiguration = (layoutConfig, accessControlConfig) => {
       },
     },
     {
-      path: '/l/new',
+      path: '/l/create-an-ad',
       name: 'NewListingPage',
       // JDM: signed-out sellers can fill in an ad and sign up when they submit it (client feedback V1 #11)
       auth: false,
-      component: () => (
-        <NamedRedirect
-          name="EditListingPage"
-          params={{ slug: draftSlug, id: draftId, type: 'new', tab: 'details' }}
-        />
-      ),
+      component: EditListingPage,
+      extraProps: { params: newAdParams },
+      loadData: (params, search, config) =>
+        pageDataLoadingAPI.EditListingPage.loadData(newAdParams, search, config),
+      prioritizeLibraryLoading: {
+        stripe: true,
+      },
+    },
+    {
+      path: '/l/new',
+      name: 'NewListingPageLegacy',
+      component: RedirectToNewListingPage,
+    },
+    {
+      path: '/l/:slug/:id/new/:tab',
+      name: 'NewListingPageLegacyDraft',
+      component: RedirectToNewListingPage,
     },
     {
       path: '/l/:slug/:id/:type/:tab',
