@@ -103,7 +103,6 @@ const PaginationLinksMaybe = props => {
  * @returns {JSX.Element} manage listings page component
  */
 export const ManageListingsPageComponent = props => {
-  const [listingMenuOpen, setListingMenuOpen] = useState(null);
   const [discardDraftModalOpen, setDiscardDraftModalOpen] = useState(null);
   const [discardDraftModalId, setDiscardDraftModalId] = useState(null);
   const history = useHistory();
@@ -139,10 +138,6 @@ export const ManageListingsPageComponent = props => {
       history.push(noAccessPagePath);
     }
   }, [openingListingError]);
-
-  const onToggleMenu = listing => {
-    setListingMenuOpen(listing);
-  };
 
   const handleOpenListing = listingId => {
     const hasPostingRights = hasPermissionToPostListings(currentUser);
@@ -229,9 +224,7 @@ export const ManageListingsPageComponent = props => {
               <li key={l.id.uuid} className={css.listingCard}>
                 <ManageListingCard
                   listing={l}
-                  isMenuOpen={!!listingMenuOpen && listingMenuOpen.id.uuid === l.id.uuid}
                   actionsInProgressListingId={openingListing || closingListing || discardingDraft}
-                  onToggleMenu={onToggleMenu}
                   onCloseListing={onCloseListing}
                   onOpenListing={handleOpenListing}
                   onDiscardDraft={openDiscardDraftModal}

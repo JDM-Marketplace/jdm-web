@@ -10,6 +10,7 @@ import {
   propTypes,
 } from '../../../util/types';
 import { ensureOwnListing } from '../../../util/data';
+import { listingExpiresAt } from '../../../util/jdmFields';
 import {
   LISTING_PAGE_DRAFT_VARIANT,
   LISTING_PAGE_PENDING_APPROVAL_VARIANT,
@@ -21,7 +22,7 @@ import { isBookingProcessAlias, isPurchaseProcessAlias } from '../../../transact
 
 import { NamedLink, IconSpinner } from '../../../components';
 
-import CardMenu from './CardMenu';
+import CardSoldButton from './CardSoldButton';
 import CardThumbnail from './CardThumbnail';
 import Overlay from './Overlay';
 import PriceInfo from './PriceInfo';
@@ -152,6 +153,36 @@ const LinkToStockOrAvailabilityTab = props => {
   );
 };
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const SOON_DAYS = 7;
+const expiryDateFormat = new Intl.DateTimeFormat('en-AU', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'Australia/Sydney',
+});
+
+/**
+ * "Expires 12 Mar 2027" under the title of a live listing (120-day expiry); red in the last week.
+ */
+const ExpiryNote = ({ expiresAt, intl }) => {
+  if (!expiresAt) {
+    return null;
+  }
+  const daysLeft = Math.max(0, Math.ceil((expiresAt.getTime() - Date.now()) / DAY_MS));
+  const isSoon = daysLeft <= SOON_DAYS;
+  return (
+    <p className={classNames(css.expiry, { [css.expirySoon]: isSoon })}>
+      {isSoon
+        ? intl.formatMessage({ id: 'ManageListingCard.expiresInDays' }, { days: daysLeft })
+        : intl.formatMessage(
+            { id: 'ManageListingCard.expiresOn' },
+            { date: expiryDateFormat.format(expiresAt) }
+          )}
+    </p>
+  );
+};
+
 /**
  * Manage listing card
  *
@@ -161,7 +192,6 @@ const LinkToStockOrAvailabilityTab = props => {
  * @param {boolean} props.hasClosingError - Whether the closing error is present
  * @param {boolean} props.hasDiscardingError - Whether the discarding error is present
  * @param {boolean} props.hasOpeningError - Whether the opening error is present
- * @param {boolean} props.isMenuOpen - Whether the menu is open
  * @param {Object} [props.actionsInProgressListingId] - The actions in progress for the specific listing
  * @param {propTypes.uuid} [props.actionsInProgressListingId.uuid] - The uuid of the listing
  * @param {propTypes.ownListing} props.listing - The listing
@@ -169,7 +199,6 @@ const LinkToStockOrAvailabilityTab = props => {
  * @param {function} props.onCloseListing - The function to close the listing
  * @param {function} props.onOpenListing - The function to open the listing
  * @param {function} props.onDiscardDraft - The function to discard the draft
- * @param {function} props.onToggleMenu - The function to toggle the menu
  * @returns {JSX.Element} Manage listing card component
  */
 export const ManageListingCard = props => {
@@ -181,14 +210,12 @@ export const ManageListingCard = props => {
     hasClosingError,
     hasDiscardingError,
     hasOpeningError,
-    isMenuOpen,
     actionsInProgressListingId,
     listing,
     renderSizes,
     onCloseListing,
     onOpenListing,
     onDiscardDraft,
-    onToggleMenu,
   } = props;
   const classes = classNames(rootClassName || css.root, className);
   const currentListing = ensureOwnListing(listing);
@@ -216,18 +243,15 @@ export const ManageListingCard = props => {
         <CardThumbnail
           listing={currentListing}
           renderSizes={renderSizes}
-          isBlended={isMenuOpen}
           inProgressListingId={actionsInProgressListingId}
           onCloseListing={onCloseListing}
           onOpenListing={onOpenListing}
           onDiscardDraft={onDiscardDraft}
         />
 
-        <CardMenu
-          isMenuOpen={isMenuOpen}
+        <CardSoldButton
           listing={currentListing}
           inProgressListingId={actionsInProgressListingId}
-          onToggleMenu={onToggleMenu}
           onCloseListing={onCloseListing}
         />
 
@@ -252,6 +276,7 @@ export const ManageListingCard = props => {
           <div className={css.titleWrapper}>
             <LinkedListingTitle state={state} id={id} slug={slug} title={title} />
           </div>
+          <ExpiryNote expiresAt={listingExpiresAt(currentListing)} intl={intl} />
         </div>
 
         <div className={css.manageLinks}>

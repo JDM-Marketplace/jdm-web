@@ -2,8 +2,42 @@ import { matchPath } from 'react-router-dom';
 import { compile } from 'path-to-regexp';
 // NOTE: This file imports urlHelpers.js, which may lead to circular dependency
 import { stringify } from './urlHelpers';
+import { jdmSeoCanonicalPath } from './jdmSearchUrls';
 
 const findRouteByName = (nameToFind, routes) => routes.find(route => route.name === nameToFind);
+
+/**
+ * Client's URL rule: page URLs end with a slash (/p/sell/). Keep in sync with
+ * server/services/seo/trailingSlash.js, which 301s URLs without it.
+ *
+ * @param {string} path URL path without query string or hash
+ * @returns {string}
+ */
+export const withTrailingSlash = path => (path.endsWith('/') ? path : `${path}/`);
+
+// Login, signup and the other auth pages: a Log in link there has no page to come back to
+const TOPBAR_PARAMS = ['mobilemenu', 'mobilesearch'];
+const AUTH_PATH = /^\/(login|signup|confirm|recover-password|reset-password|verify-email)(\/|$)/;
+
+/**
+ * Router state for a "Log in" / "Sign up" link, so the visitor comes back to the page they are on
+ * once they are in (AuthenticationPage redirects to location.state.from). Client feedback V1 #13.
+ * Nothing on the home page, which is where the login page goes by default, or on auth pages.
+ *
+ * @param {Object} location current router location
+ * @returns {{ state?: { from: string } }} props for NamedLink's `to`
+ */
+export const authReturnLinkState = location => {
+  const { pathname = '/', search = '', hash = '' } = location || {};
+  if (pathname === '/' || AUTH_PATH.test(pathname)) {
+    return {};
+  }
+  // The phone menu and search open with these params: come back to the page, not the open menu
+  const params = new URLSearchParams(search);
+  TOPBAR_PARAMS.forEach(param => params.delete(param));
+  const query = params.toString();
+  return { state: { from: `${pathname}${query ? `?${query}` : ''}${hash}` } };
+};
 
 /**
  * E.g. ```const toListingPath = toPathByRouteName('ListingPage', routes);```
@@ -14,7 +48,9 @@ const toPathByRouteName = (nameToFind, routes) => {
   if (!route) {
     throw new Error(`Path "${nameToFind}" was not found.`);
   }
-  return compile(route.path);
+  const toPath = compile(route.path);
+  // Every page URL ends with a slash (/p/sell/); server/services/seo 301s the rest
+  return params => withTrailingSlash(toPath(params));
 };
 
 /**
@@ -118,11 +154,24 @@ export const canonicalRoutePath = (routes, location, pathOnly = false) => {
     if (parts.length !== 4) {
       throw new Error('Expected ListingPage route to have 4 parts');
     }
-    const canonicalListingPathname = `/${parts[1]}/${parts[3]}`;
+    // Client's rule: the listing canonical is the URL with the slug (/l/nissan-silvia/<id>/)
+    const canonicalListingPathname = `/${parts[1]}/${parts[2]}/${parts[3]}/`;
     return pathOnly ? canonicalListingPathname : `${canonicalListingPathname}${search}${hash}`;
   }
 
-  return pathOnly ? pathname : `${pathname}${search}${hash}`;
+  // Client's canonicalisation rule: filtered URLs of the landing page and the SEO search pages
+  // (/jdm-cars/honda/civic/?filter) are canonicalised to the page without the filters
+  const isLandingPage = matches.length === 1 && matches[0].route.name === 'LandingPage';
+  if (isLandingPage) {
+    return '/';
+  }
+  const isJdmSeoSearchPage = matches.length === 1 && matches[0].route.isJdmSeoSearchPage;
+  if (isJdmSeoSearchPage) {
+    return jdmSeoCanonicalPath(pathname, search);
+  }
+
+  const slashedPathname = withTrailingSlash(pathname);
+  return pathOnly ? slashedPathname : `${slashedPathname}${search}${hash}`;
 };
 
 // Regex that replaces {userId}, {listingId} or {userEmail} in the href string

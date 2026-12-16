@@ -9,6 +9,7 @@ import PreviewResolverPage from '../containers/PreviewResolverPage/PreviewResolv
 // Otherwise, components will import form container eventually and
 // at that point css bundling / imports will happen in wrong order.
 import { NamedRedirect } from '../components';
+import { CARS_CATEGORY_ID, PARTS_CATEGORY_ID, STATE_SEGMENTS } from '../util/jdmSearchUrls';
 
 const pageDataLoadingAPI = getPageDataLoadingAPI();
 
@@ -20,10 +21,14 @@ const EditListingPage = loadable(() => import(/* webpackChunkName: "EditListingP
 const EmailVerificationPage = loadable(() => import(/* webpackChunkName: "EmailVerificationPage" */ '../containers/EmailVerificationPage/EmailVerificationPage'));
 const InboxPage = loadable(() => import(/* webpackChunkName: "InboxPage" */ '../containers/InboxPage/InboxPage'));
 const MakeOfferPage = loadable(() => import(/* webpackChunkName: "MakeOfferPage" */ '../containers/MakeOfferPage/MakeOfferPage'));
+const ListingSubmittedPage = loadable(() => import(/* webpackChunkName: "ListingSubmittedPage" */ '../containers/ListingSubmittedPage/ListingSubmittedPage'));
 const LandingPage = loadable(() => import(/* webpackChunkName: "LandingPage" */ '../containers/LandingPage/LandingPage'));
 const ListingPageCoverPhoto = loadable(() => import(/* webpackChunkName: "ListingPageCoverPhoto" */ /* webpackPrefetch: true */ '../containers/ListingPage/ListingPageCoverPhoto'));
 const ListingPageCarousel = loadable(() => import(/* webpackChunkName: "ListingPageCarousel" */ /* webpackPrefetch: true */ '../containers/ListingPage/ListingPageCarousel'));
 const ManageListingsPage = loadable(() => import(/* webpackChunkName: "ManageListingsPage" */ '../containers/ManageListingsPage/ManageListingsPage'));
+const FavoritesPage = loadable(() => import(/* webpackChunkName: "FavoritesPage" */ '../containers/FavoritesPage/FavoritesPage'));
+const BlogPage = loadable(() => import(/* webpackChunkName: "BlogPage" */ '../containers/BlogPage/BlogPage'));
+const BlogPostPage = loadable(() => import(/* webpackChunkName: "BlogPostPage" */ '../containers/BlogPostPage/BlogPostPage'));
 const ManageAccountPage = loadable(() => import(/* webpackChunkName: "ManageAccountPage" */ '../containers/ManageAccountPage/ManageAccountPage'));
 const PasswordChangePage = loadable(() => import(/* webpackChunkName: "PasswordChangePage" */ '../containers/PasswordChangePage/PasswordChangePage'));
 const PasswordRecoveryPage = loadable(() => import(/* webpackChunkName: "PasswordRecoveryPage" */ '../containers/PasswordRecoveryPage/PasswordRecoveryPage'));
@@ -34,6 +39,7 @@ const ProfilePage = loadable(() => import(/* webpackChunkName: "ProfilePage" */ 
 const ProfileSettingsPage = loadable(() => import(/* webpackChunkName: "ProfileSettingsPage" */ '../containers/ProfileSettingsPage/ProfileSettingsPage'));
 const RequestQuotePage = loadable(() => import(/* webpackChunkName: "RequestQuotePage" */ '../containers/RequestQuotePage/RequestQuotePage'));
 const SearchPageWithMap = loadable(() => import(/* webpackChunkName: "SearchPageWithMap" */ /* webpackPrefetch: true */  '../containers/SearchPage/SearchPageWithMap'));
+const JdmSeoSearchPage = loadable(() => import(/* webpackChunkName: "JdmSeoSearchPage" */ '../containers/SearchPage/JdmSeoSearchPage'));
 const SearchPageWithGrid = loadable(() => import(/* webpackChunkName: "SearchPageWithGrid" */ /* webpackPrefetch: true */  '../containers/SearchPage/SearchPageWithGrid'));
 const StripePayoutPage = loadable(() => import(/* webpackChunkName: "StripePayoutPage" */ '../containers/StripePayoutPage/StripePayoutPage'));
 const TermsOfServicePage = loadable(() => import(/* webpackChunkName: "TermsOfServicePage" */ '../containers/TermsOfServicePage/TermsOfServicePage'));
@@ -51,11 +57,42 @@ export const ACCOUNT_SETTINGS_PAGES = [
   'ManageAccountPage'
 ];
 
+// SEO search pages from the client's URL sheet. One route per path depth, as optional path
+// segments don't work with both react-router (matching) and path-to-regexp v8 (compiling):
+//   /jdm-cars/:make/:model/:state/page-N, /jdm-parts/:partMake/:state/page-N and /{state}/page-N
+// JdmSeoSearchPage validates the segments and shows 404 for unknown ones.
+const JDM_SEO_ROOTS = [
+  { root: CARS_CATEGORY_ID, depth: 4 },
+  { root: PARTS_CATEGORY_ID, depth: 3 },
+  ...STATE_SEGMENTS.map(root => ({ root, depth: 1 })),
+];
+const JDM_SEO_PARAMS = ['s1', 's2', 's3', 's4'];
+
+const jdmSeoSearchRoutes = (SearchPage, routeProps) =>
+  JDM_SEO_ROOTS.flatMap(({ root, depth }) =>
+    Array.from({ length: depth + 1 }, (_, index) => ({
+      path: `/${root}${JDM_SEO_PARAMS.slice(0, index).map(p => `/:${p}`).join('')}`,
+      name: `JdmSeoSearchPage-${root}-${index}`,
+      isJdmSeoSearchPage: true,
+      component: JdmSeoSearchPage,
+      extraProps: { seoRoot: root, SearchPageComponent: SearchPage },
+      loadData: pageDataLoadingAPI.SearchPage.loadDataForJdmSeoPage(root),
+      ...routeProps,
+    }))
+  );
+
 // https://en.wikipedia.org/wiki/Universally_unique_identifier#Nil_UUID
 const draftId = '00000000-0000-0000-0000-000000000000';
 const draftSlug = 'draft';
+// JDM: the new ad form lives at /l/create-an-ad/ (client request) instead of
+// /l/draft/00000000-0000-0000-0000-000000000000/new/details/. The page still gets these params.
+const newAdParams = { slug: draftSlug, id: draftId, type: 'new', tab: 'details' };
 
 const RedirectToLandingPage = () => <NamedRedirect name="LandingPage" />;
+// Old new-ad URLs (/l/new/, /l/draft/<nil uuid>/new/details/) go to /l/create-an-ad/
+const RedirectToNewListingPage = props => (
+  <NamedRedirect name="NewListingPage" search={props.location?.search} />
+);
 
 // NOTE: Most server-side endpoints are prefixed with /api. Requests to those
 // endpoints are indended to be handled in the server instead of the browser and
@@ -110,6 +147,12 @@ const routeConfiguration = (layoutConfig, accessControlConfig) => {
         map: isSearchPageWithMap,
       },
     },
+    ...jdmSeoSearchRoutes(SearchPage, {
+      ...authForPrivateMarketplace,
+      prioritizeLibraryLoading: {
+        map: isSearchPageWithMap,
+      },
+    }),
     {
       path: '/l',
       name: 'ListingBasePage',
@@ -150,6 +193,25 @@ const routeConfiguration = (layoutConfig, accessControlConfig) => {
         stripe: true,
       },
     },
+    // Push payments (redirect): an example how to handle redirect return with push payment methods. Unused by default.
+    {
+      path: '/l/:slug/:id/checkout/return',
+      name: 'CheckoutRedirectReturnPage',
+      auth: true,
+      component: CheckoutPage,
+      extraProps: { mode: 'return-after-redirect' },
+      prioritizeLibraryLoading: {
+        stripe: true,
+      },
+    },
+    // Shown after a new ad is submitted for review. Defined before ListingPageVariant,
+    // whose ":variant" segment would otherwise match "submitted".
+    {
+      path: '/l/:slug/:id/submitted',
+      name: 'ListingSubmittedPage',
+      auth: true,
+      component: ListingSubmittedPage,
+    },
     {
       path: '/l/:slug/:id/:variant',
       name: 'ListingPageVariant',
@@ -162,20 +224,34 @@ const routeConfiguration = (layoutConfig, accessControlConfig) => {
       },
     },
     {
-      path: '/l/new',
+      path: '/l/create-an-ad',
       name: 'NewListingPage',
-      auth: true,
-      component: () => (
-        <NamedRedirect
-          name="EditListingPage"
-          params={{ slug: draftSlug, id: draftId, type: 'new', tab: 'details' }}
-        />
-      ),
+      // JDM: signed-out sellers can fill in an ad and sign up when they submit it (client feedback V1 #11)
+      auth: false,
+      component: EditListingPage,
+      extraProps: { params: newAdParams },
+      loadData: (params, search, config) =>
+        pageDataLoadingAPI.EditListingPage.loadData(newAdParams, search, config),
+      prioritizeLibraryLoading: {
+        stripe: true,
+      },
+    },
+    {
+      path: '/l/new',
+      name: 'NewListingPageLegacy',
+      component: RedirectToNewListingPage,
+    },
+    {
+      path: '/l/:slug/:id/new/:tab',
+      name: 'NewListingPageLegacyDraft',
+      component: RedirectToNewListingPage,
     },
     {
       path: '/l/:slug/:id/:type/:tab',
       name: 'EditListingPage',
-      auth: true,
+      // JDM: open for the new ad form; EditListingPage sends signed-out visitors of any other
+      // ad (draft, edit) to log in
+      auth: false,
       component: EditListingPage,
       loadData: pageDataLoadingAPI.EditListingPage.loadData,
       prioritizeLibraryLoading: {
@@ -325,6 +401,15 @@ const routeConfiguration = (layoutConfig, accessControlConfig) => {
       loadData: pageDataLoadingAPI.ManageListingsPage.loadData,
     },
     {
+      // Client feedback: favourites (the heart on listings)
+      path: '/favourites',
+      name: 'FavoritesPage',
+      auth: true,
+      authPage: 'LoginPage',
+      component: FavoritesPage,
+      loadData: pageDataLoadingAPI.FavoritesPage.loadData,
+    },
+    {
       path: '/account',
       name: 'AccountSettingsPage',
       auth: true,
@@ -467,6 +552,28 @@ const routeConfiguration = (layoutConfig, accessControlConfig) => {
       path: '/preview',
       name: 'PreviewResolverPage',
       component: PreviewResolverPage ,
+    },
+
+    // Blog (client feedback): posts written in WordPress, at the same URLs as on the old site
+    {
+      path: '/blog',
+      name: 'BlogPage',
+      component: BlogPage,
+      loadData: pageDataLoadingAPI.BlogPage.loadData,
+    },
+    {
+      path: '/blog/page/:page',
+      name: 'BlogPageNumbered',
+      component: BlogPage,
+      loadData: pageDataLoadingAPI.BlogPage.loadData,
+    },
+    // Keep this last: a single path segment that no other route matched is a blog post
+    // (/are-jdm-cars-legal-in-australia/), or a 404 when WordPress has no such post
+    {
+      path: '/:slug',
+      name: 'BlogPostPage',
+      component: BlogPostPage,
+      loadData: pageDataLoadingAPI.BlogPostPage.loadData,
     },
   ];
 };

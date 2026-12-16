@@ -26,7 +26,9 @@ import {
   fetchStripeAccount,
 } from '../../ducks/stripeConnectAccount.duck';
 import { fetchCurrentUser } from '../../ducks/user.duck';
+import { holdAdUntilEmailVerified } from '../../ducks/awaitingVerification';
 import { executeFileUpload } from '../../util/fileHelpers';
+import { clearAdDraft, removeAdDraftImage, saveAdDraftImage } from '../../util/adDraftStore';
 
 const { UUID } = sdkTypes;
 
@@ -259,7 +261,14 @@ export const createListingDraftThunk = createAsyncThunk(
 );
 // Backward compatible wrappers for the thunks
 export const requestCreateListingDraft = (data, config) => (dispatch, getState, sdk) => {
-  return dispatch(createListingDraftThunk({ data, config })).unwrap();
+  return dispatch(createListingDraftThunk({ data, config }))
+    .unwrap()
+    .then(response => {
+      // JDM: the ad is on the account now, so a copy kept in the browser while the seller was
+      // signed out (client feedback V1 #11) is no longer needed.
+      clearAdDraft().catch(() => {});
+      return response;
+    });
 };
 
 ////////////////////
@@ -390,7 +399,62 @@ export const requestImageUpload = (actionPayload, listingImageConfig) => (
   getState,
   sdk
 ) => {
+  // JDM: signed-out sellers can fill in the ad (client feedback V1 #11), but Sharetribe only
+  // takes uploads from signed-in users. Their photos stay in the browser until then.
+  if (!getState().auth?.isAuthenticated) {
+    dispatch(addLocalImage(actionPayload));
+    saveAdDraftImage(actionPayload.id, actionPayload.file).catch(() => {
+      dispatch(setAdDraftStorageFailed());
+    });
+    return Promise.resolve({ data: { ...actionPayload, local: true } });
+  }
   return dispatch(uploadImageThunk({ actionPayload, listingImageConfig })).unwrap();
+};
+
+/**
+ * Removes a photo from the form, and from the browser's copy of a signed-out seller's ad.
+ *
+ * @param {string} imageId
+ */
+export const removeListingImageFromAd = imageId => (dispatch, getState) => {
+  const wasKeptInBrowser = !!getState().EditListingPage?.uploadedImages?.[imageId]?.local;
+  dispatch(removeListingImage(imageId));
+  if (wasKeptInBrowser || !getState().auth?.isAuthenticated) {
+    removeAdDraftImage(imageId).catch(() => {});
+  }
+};
+
+/**
+ * Puts photos kept in the browser (a signed-out seller's ad) back into the form.
+ *
+ * @param {Array<{ id: string, file: File }>} images
+ */
+export const restoreLocalImages = images => dispatch => {
+  images.forEach(image => dispatch(addLocalImage(image)));
+};
+
+/**
+ * JDM: sellers verify their email before an ad is sent for approval. An unverified seller's
+ * submitted ad stays a draft until then (see ducks/awaitingVerification.js).
+ *
+ * @param {Object} listingId listing UUID
+ */
+export const requestHoldListingUntilEmailVerified = listingId => dispatch => {
+  dispatch(holdListingPending());
+  return dispatch(holdAdUntilEmailVerified(listingId))
+    .then(({ held }) => {
+      if (!held) {
+        // The email was verified meanwhile (e.g. in another tab): send the ad as usual
+        dispatch(holdListingSuccess(null));
+        return dispatch(requestPublishListingDraft(listingId));
+      }
+      dispatch(holdListingSuccess(listingId));
+      return listingId;
+    })
+    .catch(e => {
+      dispatch(holdListingError(e));
+      throw e;
+    });
 };
 
 ///////////////////////////////
@@ -750,6 +814,12 @@ const initialState = {
   setStockInProgress: false,
   createListingDraftInProgress: false,
   submittedListingId: null,
+  // JDM: the new ad that waits for the seller's email verification
+  heldListingId: null,
+  holdListingInProgress: false,
+  holdListingError: null,
+  // JDM: a signed-out seller's photos couldn't be kept in the browser
+  adDraftStorageFailed: false,
   redirectToListing: false,
   uploadedImages: {},
   uploadedImagesOrder: [],
@@ -811,6 +881,47 @@ const editListingPageSlice = createSlice({
     },
     clearPublishError: state => {
       state.publishListingError = null;
+    },
+    // JDM: forget the previously submitted ad when a new ad form is opened. Otherwise the
+    // page still sees the published listing and redirects to its "submitted" page, and
+    // photos uploaded for the previous ad would show up in the new form.
+    resetNewListingState: state => {
+      state.listingId = null;
+      state.submittedListingId = null;
+      state.heldListingId = null;
+      state.holdListingInProgress = false;
+      state.holdListingError = null;
+      state.adDraftStorageFailed = false;
+      state.listingDraft = null;
+      state.redirectToListing = false;
+      state.createListingDraftError = null;
+      state.uploadImageError = null;
+      state.uploadedImages = {};
+      state.uploadedImagesOrder = [];
+      state.removedImageIds = [];
+    },
+    // A photo kept in the browser (signed-out seller): shown in the form, uploaded later.
+    addLocalImage: (state, action) => {
+      const { id, file } = action.payload;
+      state.uploadedImages[id] = { id, file, local: true };
+      if (!state.uploadedImagesOrder.includes(id)) {
+        state.uploadedImagesOrder.push(id);
+      }
+    },
+    setAdDraftStorageFailed: state => {
+      state.adDraftStorageFailed = true;
+    },
+    holdListingPending: state => {
+      state.holdListingInProgress = true;
+      state.holdListingError = null;
+    },
+    holdListingSuccess: (state, action) => {
+      state.holdListingInProgress = false;
+      state.heldListingId = action.payload;
+    },
+    holdListingError: (state, action) => {
+      state.holdListingInProgress = false;
+      state.holdListingError = action.payload;
     },
     removeListingImage: (state, action) => {
       const id = action.payload;
@@ -957,12 +1068,18 @@ const editListingPageSlice = createSlice({
         const params = action.meta.arg.actionPayload;
         const id = params.id;
         // payload.params: { id: 'tempId', file }
+        // JDM: a photo kept in the browser (signed-out seller) stays marked as local while it
+        // uploads after sign-in, so a failed upload leaves it in the form to try again.
+        const localMaybe = state.uploadedImages[id]?.local ? { local: true, uploading: true } : {};
         const uploadedImages = {
           ...state.uploadedImages,
-          [id]: { ...params },
+          [id]: { ...params, ...localMaybe },
         };
         state.uploadedImages = uploadedImages;
-        state.uploadedImagesOrder = state.uploadedImagesOrder.concat([id]);
+        // A photo kept in the browser (signed-out seller) keeps its place when it's uploaded
+        if (!state.uploadedImagesOrder.includes(id)) {
+          state.uploadedImagesOrder = state.uploadedImagesOrder.concat([id]);
+        }
         state.uploadImageError = null;
       })
       .addCase(uploadImageThunk.fulfilled, (state, action) => {
@@ -972,8 +1089,12 @@ const editListingPageSlice = createSlice({
       })
       .addCase(uploadImageThunk.rejected, (state, action) => {
         const { id, error } = action.payload;
-        state.uploadedImagesOrder = state.uploadedImagesOrder.filter(i => i !== id);
-        state.uploadedImages = omit(state.uploadedImages, id);
+        if (state.uploadedImages[id]?.local) {
+          state.uploadedImages[id].uploading = false;
+        } else {
+          state.uploadedImagesOrder = state.uploadedImagesOrder.filter(i => i !== id);
+          state.uploadedImages = omit(state.uploadedImages, id);
+        }
         state.uploadImageError = error;
       })
       // setStock cases
@@ -1184,7 +1305,13 @@ export const {
   markTabUpdated,
   clearUpdatedTab,
   clearPublishError,
+  resetNewListingState,
   removeListingImage,
+  addLocalImage,
+  setAdDraftStorageFailed,
+  holdListingPending,
+  holdListingSuccess,
+  holdListingError,
   setUploadProgress,
   setVerificationStatus,
   clearUploadedFiles,
@@ -1239,7 +1366,13 @@ export const loadData = (params, search, config) => (dispatch, getState, sdk) =>
     }
   }
 
+  // JDM: signed-out visitors only get the new ad form; the page sends them to log in otherwise
+  if (type !== 'new' && !getState().auth?.isAuthenticated) {
+    return Promise.resolve();
+  }
+
   if (type === 'new') {
+    dispatch(resetNewListingState());
     // No need to listing data when creating a new listing
     return Promise.all([dispatch(fetchCurrentUser(fetchCurrentUserOptions))])
       .then(response => {

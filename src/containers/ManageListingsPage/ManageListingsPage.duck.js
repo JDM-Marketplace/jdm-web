@@ -4,6 +4,7 @@ import { storableError } from '../../util/errors';
 import { createImageVariantConfig } from '../../util/sdkLoader';
 import { parse } from '../../util/urlHelpers';
 import { getReferralParams } from '../../util/webStorageHelpers';
+import { SOLD_AT_KEY, SOLD_KEY } from '../../util/jdmFields';
 
 import { fetchCurrentUser } from '../../ducks/user.duck';
 
@@ -86,7 +87,16 @@ export const closeListing = listingId => (dispatch, getState, sdk) => {
 const openListingPayloadCreator = (listingId, { extra: sdk, rejectWithValue }) => {
   return sdk.ownListings
     .open({ id: listingId }, { expand: true })
-    .then(response => response)
+    .then(response => {
+      // Reopening a sold listing puts it back on sale
+      const wasSold = response.data.data.attributes.publicData?.[SOLD_KEY] === true;
+      return wasSold
+        ? sdk.ownListings.update(
+            { id: listingId, publicData: { [SOLD_KEY]: null, [SOLD_AT_KEY]: null } },
+            { expand: true }
+          )
+        : response;
+    })
     .catch(e => {
       return rejectWithValue(storableError(e));
     });

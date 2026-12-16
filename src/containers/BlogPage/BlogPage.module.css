@@ -1,0 +1,376 @@
+@import '../../styles/customMediaQueries.css';
+
+/* ================ Page ================ */
+
+.root {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1188px;
+  margin: 0 auto;
+  padding: 0 24px 72px 24px;
+
+  @media (--viewportMedium) {
+    padding: 0 24px 96px 24px;
+  }
+}
+
+.header {
+  padding: 20px 0 8px 0;
+
+  @media (--viewportMedium) {
+    padding: 24px 0 12px 0;
+  }
+}
+
+.pageTitle {
+  font-weight: var(--fontWeightBlack);
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+
+  @media (--viewportMedium) {
+    font-size: 44px;
+  }
+}
+
+.intro {
+  max-width: 60ch;
+  margin: 4px 0 0 0;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--colorGrey700);
+  text-wrap: pretty;
+}
+
+.status {
+  margin: 32px 0 0 0;
+  color: var(--colorGrey700);
+}
+
+.error {
+  margin: 32px 0 0 0;
+  color: var(--colorFail);
+}
+
+/* ================ Cards ================ */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--colorGrey100);
+  border-radius: 12px;
+  background-color: var(--colorWhite);
+  transition: box-shadow 200ms ease-out, transform 200ms ease-out;
+
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: 0 12px 32px rgb(0 0 0 / 10%);
+    }
+
+    &:hover .image {
+      transform: scale(1.03);
+    }
+
+    &:hover .cardMore {
+      color: var(--marketplaceColorDark);
+    }
+  }
+
+  &:focus-within {
+    box-shadow: 0 0 0 3px var(--marketplaceColor);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.cardMedia {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: var(--colorGrey100);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.imagePlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--colorGrey900), #3a0a0a);
+
+  & span {
+    font-weight: var(--fontWeightBlack);
+    font-size: 32px;
+    letter-spacing: 0.08em;
+    color: rgb(255 255 255 / 85%);
+  }
+}
+
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px 20px 20px;
+}
+
+.cardLabel {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: var(--marketplaceColor);
+  color: var(--colorWhite);
+  font-size: 12px;
+  font-weight: var(--fontWeightBold);
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.cardTitle {
+  margin: 0;
+  padding: 0;
+  font-weight: var(--fontWeightBold);
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--colorGrey900);
+  text-wrap: balance;
+}
+
+/* The title link covers the whole card */
+.cardLink {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.cardExcerpt {
+  display: -webkit-box;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--colorGrey700);
+}
+
+.cardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.cardDate {
+  color: var(--colorGrey700);
+}
+
+.cardMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--fontWeightSemiBold);
+  color: var(--marketplaceColor);
+  transition: color 150ms ease-out;
+}
+
+.cardArrow {
+  transition: transform 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .card:hover .cardArrow {
+    transform: translateX(3px);
+  }
+}
+
+/* Latest post: image and text side by side */
+.featured {
+  margin-top: 24px;
+
+  @media (--viewportMedium) {
+    margin-top: 32px;
+  }
+}
+
+.featuredCard {
+  @media (--viewportMedium) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    min-height: 340px;
+  }
+
+  & .cardMedia {
+    @media (--viewportMedium) {
+      aspect-ratio: auto;
+      height: 100%;
+    }
+  }
+
+  & .cardBody {
+    gap: 14px;
+
+    @media (--viewportMedium) {
+      justify-content: center;
+      padding: 32px 36px;
+    }
+  }
+
+  & .cardTitle {
+    font-size: 24px;
+
+    @media (--viewportMedium) {
+      font-size: 30px;
+      line-height: 1.2;
+    }
+  }
+
+  & .cardExcerpt {
+    -webkit-line-clamp: 4;
+    font-size: 16px;
+  }
+
+  & .cardFooter {
+    margin-top: 6px;
+  }
+}
+
+/* ================ Grid ================ */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin: 24px 0 0 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 550px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (--viewportLarge) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+}
+
+.gridItem {
+  min-width: 0;
+}
+
+/* ================ Pagination ================ */
+
+.pagination {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 40px;
+}
+
+.pageStep {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--colorGrey100);
+  border-radius: 999px;
+  color: var(--colorGrey900);
+  font-weight: var(--fontWeightSemiBold);
+  font-size: 15px;
+  text-decoration: none;
+
+  &:last-child {
+    justify-self: end;
+  }
+
+  &:hover {
+    border-color: var(--colorGrey300);
+    text-decoration: none;
+  }
+}
+
+.pageStepPlaceholder {
+  display: block;
+}
+
+.pageNumbers {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pageNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--colorGrey900);
+  font-weight: var(--fontWeightSemiBold);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+
+  &:hover {
+    background-color: var(--colorGrey50);
+    text-decoration: none;
+  }
+}
+
+.pageCurrent {
+  background-color: var(--marketplaceColor);
+  color: var(--colorWhite);
+
+  &:hover {
+    background-color: var(--marketplaceColor);
+  }
+}

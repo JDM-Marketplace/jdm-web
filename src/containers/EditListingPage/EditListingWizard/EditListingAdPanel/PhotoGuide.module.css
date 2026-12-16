@@ -1,0 +1,30 @@
+@import '../../../../styles/customMediaQueries.css';
+
+.root {
+  margin: 8px 0 0 0;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--borderRadiusMedium);
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+.caption {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.43;
+
+  & a {
+    color: var(--marketplaceColor);
+    font-weight: var(--fontWeightSemiBold);
+  }
+
+  /* The whole guide is readable without opening it on wider screens */
+  @media (--viewportMedium) {
+    display: none;
+  }
+}

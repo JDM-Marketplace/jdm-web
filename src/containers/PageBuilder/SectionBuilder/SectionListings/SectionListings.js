@@ -16,6 +16,15 @@ import SectionContainer from '../SectionContainer';
 
 import css from './SectionListings.module.css';
 
+// JDM: the landing page's "Latest JDM Cars" and "Latest JDM Parts" sections (anchor IDs set in
+// Console) show a grid instead of the carousel, with the "View all" link at the header's end
+// (client feedback V1 #34). Parts sit on a grey band in one row, which scrolls sideways on
+// narrower screens.
+const GRID_SECTIONS = {
+  'latest-cars': { listClassName: css.grid },
+  'latest-parts': { listClassName: css.row, isBand: true },
+};
+
 const KEY_ARROW_LEFT = 'ArrowLeft';
 const KEY_ARROW_RIGHT = 'ArrowRight';
 const MAX_MOBILE_SCREEN_WIDTH = 768;
@@ -151,6 +160,7 @@ const ListingCarouselComponent = props => {
     error,
     allSections,
     isInsideContainer,
+    gridClassName,
   } = props;
 
   const listingImageConfig = config.layout.listingImage;
@@ -190,7 +200,11 @@ const ListingCarouselComponent = props => {
   }
 
   return (
-    <ul className={getColumnCSS(numColumns, false)} ref={sliderRef} role="list">
+    <ul
+      className={gridClassName || getColumnCSS(numColumns, false)}
+      ref={sliderRef}
+      role="list"
+    >
       {listings.map(listing => (
         <li key={listing.id.uuid} className={css.listItem}>
           <ListingCard
@@ -322,6 +336,49 @@ const SectionListings = props => {
   const hasHeaderFields = hasDataInFields([title, description, callToAction], fieldOptions);
   const darkMode = appearance?.textColor === 'white';
   const noListingsFound = fetched && listingEntities.length === 0;
+
+  const gridSection = GRID_SECTIONS[sectionId];
+  if (gridSection) {
+    return (
+      <SectionContainer
+        id={sectionId}
+        className={className}
+        rootClassName={rootClassName}
+        appearance={appearance}
+        options={fieldOptions}
+      >
+        <div className={css.gridSection}>
+          <div className={classNames({ [css.band]: gridSection.isBand })}>
+            <header className={css.gridHeader}>
+              <div className={css.gridHeading}>
+                <Field data={title} className={css.gridTitle} options={fieldOptions} />
+                <Field data={description} className={css.gridDescription} options={fieldOptions} />
+              </div>
+              {listingEntities.length > 0 ? (
+                <Field data={callToAction} className={css.viewAllLink} options={fieldOptions} />
+              ) : null}
+            </header>
+            <ListingCarouselComponent
+              gridClassName={gridSection.listClassName}
+              numColumns={4}
+              listings={listingEntities}
+              sliderRef={sliderRef}
+              darkMode={darkMode}
+              onFetchFeaturedListings={onFetchFeaturedListings}
+              fetched={fetched}
+              inProgress={inProgress}
+              parentPage={parentPage}
+              sectionId={sectionId}
+              error={error}
+              config={config}
+              allSections={allSections}
+              isInsideContainer={isInsideContainer}
+            />
+          </div>
+        </div>
+      </SectionContainer>
+    );
+  }
 
   const carouselHeight = calculateCarouselHeight(
     numColumns,

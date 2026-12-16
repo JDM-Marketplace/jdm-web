@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import classNames from 'classnames';
+import { useLocation } from 'react-router-dom';
 
 import { FormattedMessage } from '../../../../util/reactIntl';
+import { authReturnLinkState } from '../../../../util/routes';
 import { ACCOUNT_SETTINGS_PAGES } from '../../../../routing/routeConfiguration';
 import { showCreateListingLinkForUser } from '../../../../util/userHelpers';
 import {
@@ -20,9 +22,16 @@ import CustomLinksMenu from './CustomLinksMenu/CustomLinksMenu';
 
 import css from './TopbarDesktop.module.css';
 
+// Log in / Sign up bring the visitor back to this page afterwards (client feedback V1 #13)
 const SignupLink = () => {
+  const location = useLocation();
   return (
-    <NamedLink id="signup-link" name="SignupPage" className={css.topbarLink}>
+    <NamedLink
+      id="signup-link"
+      name="SignupPage"
+      className={css.topbarLink}
+      to={authReturnLinkState(location)}
+    >
       <span className={css.topbarLinkLabel}>
         <FormattedMessage id="TopbarDesktop.signup" />
       </span>
@@ -31,8 +40,14 @@ const SignupLink = () => {
 };
 
 const LoginLink = () => {
+  const location = useLocation();
   return (
-    <NamedLink id="login-link" name="LoginPage" className={css.topbarLink}>
+    <NamedLink
+      id="login-link"
+      name="LoginPage"
+      className={css.topbarLink}
+      to={authReturnLinkState(location)}
+    >
       <span className={css.topbarLinkLabel}>
         <FormattedMessage id="TopbarDesktop.login" />
       </span>
@@ -40,18 +55,97 @@ const LoginLink = () => {
   );
 };
 
-const InboxLink = ({ notificationCount, inboxTab }) => {
+// JDM: "Sign up / Log in" as one group, like the design
+const AuthLinks = () => (
+  <div className={css.authLinks}>
+    <SignupLink />
+    <span className={css.authSeparator} aria-hidden="true">
+      /
+    </span>
+    <LoginLink />
+  </div>
+);
+
+// JDM: the red "Sell Your Car, it's Free!" button at the end of the top bar
+const SellLink = () => (
+  <NamedLink name="NewListingPage" className={css.sellLink}>
+    <FormattedMessage id="TopbarDesktop.sellCta" />
+  </NamedLink>
+);
+
+const InboxIcon = () => (
+  <svg
+    className={css.inboxIcon}
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17h0A2.5 2.5 0 0 1 4 14.5z" />
+    <path d="M8 9h8M8 12.5h5" />
+  </svg>
+);
+
+const InboxLink = ({ notificationCount, inboxTab, intl }) => {
   const notificationDot = notificationCount > 0 ? <div className={css.notificationDot} /> : null;
+  const label = intl.formatMessage({ id: 'TopbarDesktop.inbox' });
   return (
     <NamedLink
       id="inbox-link"
       className={css.topbarLink}
       name="InboxPage"
       params={{ tab: inboxTab }}
+      title={label}
     >
       <span className={css.topbarLinkLabel}>
-        <FormattedMessage id="TopbarDesktop.inbox" />
+        <InboxIcon />
+        <span className={css.visuallyHidden}>
+          {label}
+          {notificationCount > 0 ? (
+            <FormattedMessage
+              id="TopbarDesktop.unreadMessages"
+              values={{ count: notificationCount }}
+            />
+          ) : null}
+        </span>
         {notificationDot}
+      </span>
+    </NamedLink>
+  );
+};
+
+const FavoritesIcon = () => (
+  <svg
+    className={css.inboxIcon}
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+  </svg>
+);
+
+// Miro: "see all favourited listings", next to the inbox when logged in
+const FavoritesLink = ({ intl }) => {
+  const label = intl.formatMessage({ id: 'TopbarDesktop.favorites' });
+  return (
+    <NamedLink className={css.topbarLink} name="FavoritesPage" title={label}>
+      <span className={css.topbarLinkLabel}>
+        <FavoritesIcon />
+        <span className={css.visuallyHidden}>{label}</span>
       </span>
     </NamedLink>
   );
@@ -86,6 +180,15 @@ const ProfileMenu = ({ currentPage, currentUser, onLogout, showManageListingsLin
             </NamedLink>
           </MenuItem>
         ) : null}
+        <MenuItem key="FavoritesPage">
+          <NamedLink
+            className={classNames(css.menuLink, currentPageClass('FavoritesPage'))}
+            name="FavoritesPage"
+          >
+            <span className={css.menuItemBorder} />
+            <FormattedMessage id="TopbarDesktop.favorites" />
+          </NamedLink>
+        </MenuItem>
         <MenuItem key="ProfileSettingsPage">
           <NamedLink
             className={classNames(css.menuLink, currentPageClass('ProfileSettingsPage'))}
@@ -174,8 +277,9 @@ const TopbarDesktop = props => {
   const classes = classNames(rootClassName || css.root, className);
 
   const inboxLinkMaybe = authenticatedOnClientSide ? (
-    <InboxLink notificationCount={notificationCount} inboxTab={inboxTab} />
+    <InboxLink notificationCount={notificationCount} inboxTab={inboxTab} intl={intl} />
   ) : null;
+  const favoritesLinkMaybe = authenticatedOnClientSide ? <FavoritesLink intl={intl} /> : null;
 
   const profileMenuMaybe = authenticatedOnClientSide ? (
     <ProfileMenu
@@ -187,8 +291,8 @@ const TopbarDesktop = props => {
     />
   ) : null;
 
-  const signupLinkMaybe = isAuthenticatedOrJustHydrated ? null : <SignupLink />;
-  const loginLinkMaybe = isAuthenticatedOrJustHydrated ? null : <LoginLink />;
+  const authLinksMaybe = isAuthenticatedOrJustHydrated ? null : <AuthLinks />;
+  const sellLinkMaybe = showCreateListingsLinkHydrationSafe ? <SellLink /> : null;
 
   const searchFormMaybe = showSearchForm ? (
     <TopbarSearchForm
@@ -225,13 +329,14 @@ const TopbarDesktop = props => {
         customLinks={customLinks}
         intl={intl}
         hasClientSideContentReady={authenticatedOnClientSide || !isAuthenticatedOrJustHydrated}
-        showCreateListingsLink={showCreateListingsLinkHydrationSafe}
+        showCreateListingsLink={false}
       />
 
+      {favoritesLinkMaybe}
       {inboxLinkMaybe}
       {profileMenuMaybe}
-      {signupLinkMaybe}
-      {loginLinkMaybe}
+      {authLinksMaybe}
+      {sellLinkMaybe}
     </nav>
   );
 };

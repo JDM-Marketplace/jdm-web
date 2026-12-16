@@ -9,6 +9,7 @@ import { useIntl } from '../../util/reactIntl';
 import { requireListingImage } from '../../util/configHelpers';
 import { lazyLoadWithDimensions } from '../../util/uiHelpers';
 import { createSlug } from '../../util/urlHelpers';
+import { getJdmCardDetails } from '../../util/jdmFields';
 
 import {
   AspectRatioWrapper,
@@ -17,6 +18,7 @@ import {
   ListingCardThumbnail,
 } from '../../components';
 
+import FavoriteButton from '../FavoriteButton/FavoriteButton';
 import { getListingCardTranslations } from './ListingCard.helpers';
 
 import css from './ListingCard.module.css';
@@ -93,6 +95,7 @@ const ListingCardImage = props => {
  * @param {string?} props.renderSizes for img/srcset
  * @param {Function?} props.setActiveListing
  * @param {boolean?} props.showAuthorInfo
+ * @param {boolean?} props.showFavorite heart over the photo of JDM cards (default true)
  * @returns {JSX.Element} listing card to be used in search result panel etc.
  */
 export const ListingCard = props => {
@@ -109,6 +112,7 @@ export const ListingCard = props => {
     setActiveListing,
     showAuthorInfo = true,
     lazyLoadImage = true,
+    showFavorite = true,
   } = props;
 
   const translations = getListingCardTranslations(listing, config, intl);
@@ -122,10 +126,19 @@ export const ListingCard = props => {
     authorName,
   } = translations;
 
-  const classes = classNames(rootClassName || css.root, className);
-
   const id = listing?.id?.uuid;
   const { title = '', publicData } = listing?.attributes || {};
+
+  // JDM listings (with a make) show "[Year] [Make] [Model]", the title, price and
+  // "[State] · [Odometer or Condition]", like the design, without the seller's name (client
+  // feedback V1 #32).
+  const jdmDetails = getJdmCardDetails(publicData, config.listing?.listingFields, km =>
+    intl.formatMessage({ id: 'ListingCard.odometer' }, { km: intl.formatNumber(km) })
+  );
+
+  const classes = classNames(rootClassName || css.root, className, {
+    [css.jdmCard]: !!jdmDetails,
+  });
   const slug = createSlug(title);
 
   const { listingType, cardStyle } = publicData || {};
@@ -148,7 +161,7 @@ export const ListingCard = props => {
       }
     : null;
 
-  return (
+  const link = (
     <NamedLink
       className={classes}
       name="ListingPage"
@@ -177,26 +190,68 @@ export const ListingCard = props => {
           setActivePropsMaybe={setActivePropsMaybe}
         />
       )}
-      <div className={css.info}>
-        {showPrice ? (
-          <div className={css.price} title={priceTooltip}>
-            {priceMessage}
-          </div>
-        ) : null}
-        <div className={css.mainInfo}>
-          {showListingImage && (
-            <div className={classNames(css.title, { [css.lightText]: darkMode })}>
-              {titleFormatted}
+      {jdmDetails ? (
+        <div className={css.jdmInfo}>
+          <div className={css.jdmHeading}>{jdmDetails.heading}</div>
+          <div className={css.jdmTitle}>{titleFormatted}</div>
+          {showPrice ? (
+            <div className={css.jdmPrice} title={priceTooltip}>
+              {priceMessage}
             </div>
-          )}
-          {showAuthorInfo ? (
-            <div className={classNames(css.authorInfo, { [css.lightText]: darkMode })}>
-              {authorName}
+          ) : null}
+          {jdmDetails.meta.length > 0 ? (
+            <div className={css.jdmMeta}>
+              {jdmDetails.meta.map((item, i) => (
+                <React.Fragment key={item}>
+                  {i > 0 ? (
+                    <span className={css.jdmMetaSeparator} aria-hidden="true">
+                      ·
+                    </span>
+                  ) : null}
+                  <span>{item}</span>
+                </React.Fragment>
+              ))}
             </div>
           ) : null}
         </div>
-      </div>
+      ) : (
+        <div className={css.info}>
+          {showPrice ? (
+            <div className={css.price} title={priceTooltip}>
+              {priceMessage}
+            </div>
+          ) : null}
+          <div className={css.mainInfo}>
+            {showListingImage && (
+              <div className={classNames(css.title, { [css.lightText]: darkMode })}>
+                {titleFormatted}
+              </div>
+            )}
+            {showAuthorInfo ? (
+              <div className={classNames(css.authorInfo, { [css.lightText]: darkMode })}>
+                {authorName}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      )}
     </NamedLink>
+  );
+
+  // JDM cards: heart over the photo (client feedback). A sibling of the link, not inside it.
+  if (!jdmDetails || !showFavorite || !id) {
+    return link;
+  }
+  return (
+    <div className={css.favoriteWrapper}>
+      {link}
+      <FavoriteButton
+        className={css.favorite}
+        listingId={id}
+        listingTitle={titlePlain}
+        variant="icon"
+      />
+    </div>
   );
 };
 

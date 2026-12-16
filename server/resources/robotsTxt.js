@@ -40,6 +40,7 @@ const fallbackRobotsTxt = `
 User-agent: *
 Disallow: /profile-settings
 Disallow: /l/new
+Disallow: /l/create-an-ad
 Disallow: /l/*/checkout
 Disallow: /l/*/draft
 Disallow: /l/*/pending-approval
@@ -49,11 +50,13 @@ Disallow: /inbox
 Disallow: /order
 Disallow: /sale
 Disallow: /listings
+Disallow: /favourites
 Disallow: /account
 Disallow: /reset-password
 Disallow: /verify-email
 Disallow: /preview
 Disallow: /styleguide
+Disallow: /*?
 Crawl-Delay: 5
 `;
 

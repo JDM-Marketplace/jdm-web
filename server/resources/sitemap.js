@@ -4,6 +4,7 @@ const log = require('../log.js');
 const { createTTLCache } = require('../api-util/cache.js');
 const { getRootURL } = require('../api-util/rootURL.js');
 const sdkUtils = require('../api-util/sdk.js');
+const blog = require('../services/blog');
 
 const isSitemapDisabled = process.env.SITEMAP_DISABLED === 'true';
 const dev = process.env.REACT_APP_ENV === 'development';
@@ -44,13 +45,14 @@ const dev = process.env.REACT_APP_ENV === 'development';
 //
 // Note 3: You can add relevant searches here
 //         E.g. searchHats: { url: '/s?pub_category=hats' },
+// Client's URL rule: page URLs end with a slash (server/services/seo/trailingSlash.js)
 const defaultPublicPaths = {
   landingPage: { url: '/' },
-  termsOfService: { url: '/terms-of-service' },
-  privacyPolicy: { url: '/privacy-policy' },
-  signup: { url: '/signup' },
-  login: { url: '/login' },
-  search: { url: '/s' },
+  termsOfService: { url: '/terms-of-service/' },
+  privacyPolicy: { url: '/privacy-policy/' },
+  signup: { url: '/signup/' },
+  login: { url: '/login/' },
+  search: { url: '/s/' },
 };
 
 // Time-to-live (ttl) is set to one day aka 86400 seconds
@@ -93,7 +95,12 @@ const sitemapIndex = (req, res, rootUrl, isPrivateMarketplace) => {
     // Sitemap-index will contain the following sitemaps:
     const sitemaps = isPrivateMarketplace
       ? ['/sitemap-default.xml', '/sitemap-recent-pages.xml']
-      : ['/sitemap-default.xml', '/sitemap-recent-listings.xml', '/sitemap-recent-pages.xml'];
+      : [
+          '/sitemap-default.xml',
+          '/sitemap-recent-listings.xml',
+          '/sitemap-recent-pages.xml',
+          '/sitemap-blog.xml',
+        ];
 
     // Add sitemaps to the index
     sitemaps.forEach(sitemapPath => {
@@ -191,7 +198,7 @@ const sitemapListings = (req, res, rootUrl, sdk) => {
     .then(response => {
       const listings = response.data.data || [];
       // Use canonical URL: https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
-      const ids = listings.map(l => `l/${l.id?.uuid}`);
+      const ids = listings.map(l => `l/${l.id?.uuid}/`);
 
       // If there's no listings, let's just return empty sitemap
       const hasListingIds = ids.length > 0;
@@ -261,7 +268,7 @@ const sitemapPages = (req, res, rootUrl, sdk) => {
         const assetFileName = asset.attributes?.assetPath?.slice(pathPrefix.length);
         const assetName = assetFileName.split('.')[0];
         const permanentPaths = ['landing-page', 'terms-of-service', 'privacy-policy'];
-        return permanentPaths.includes(assetName) ? picked : [...picked, `p/${assetName}`];
+        return permanentPaths.includes(assetName) ? picked : [...picked, `p/${assetName}/`];
       }, []);
 
       // After filtering permanent paths, there may be nothing left to include
@@ -313,11 +320,43 @@ const handleSitemaps = (req, res, next, sdk, isPrivateMarketplace) => {
     sitemapListings(req, res, rootUrl, sdk);
   } else if (sitemapResource === 'recent-pages') {
     sitemapPages(req, res, rootUrl, sdk);
+  } else if (sitemapResource === 'blog' && !isPrivateMarketplace) {
+    sitemapBlog(req, res, rootUrl);
   } else {
     // If none of the resource-routes mapped, we pass this forward.
     next();
   }
 };
+/**
+ * Blog sitemap: /blog/ and every post (client feedback: blog from WordPress at /{post-slug}/).
+ * The post list is cached by the WordPress service.
+ *
+ * @param {Object} req request
+ * @param {Object} res response
+ * @param {String} rootUrl location from where these sitemap paths can be found
+ */
+const sitemapBlog = (req, res, rootUrl) => {
+  res.writeHead(200, { 'Content-Type': 'application/xml' });
+  blog
+    .getBlogSitemapEntries()
+    .then(entries => {
+      const smStream = new SitemapStream({ hostname: rootUrl });
+      Readable.from([
+        { url: '/blog/' },
+        ...entries.map(e => ({ url: e.path, ...(e.updatedAt ? { lastmod: e.updatedAt } : {}) })),
+      ]).pipe(smStream);
+      smStream.pipe(res).on('error', e => {
+        throw e;
+      });
+    })
+    .catch(e => {
+      log.error(e, 'sitemap-blog-failed');
+      res.end(
+        `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"></urlset>`
+      );
+    });
+};
+
 /**
  * Route: "sitemap-:resource". resouce can point to index, default, recent-listings, or recent-pages.
  *

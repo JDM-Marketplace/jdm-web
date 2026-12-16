@@ -115,6 +115,7 @@ class PageComponent extends Component {
       twitterImages,
       updated,
       noIndex,
+      canonicalPath: canonicalPathOverride,
       config,
       routeConfiguration,
     } = this.props;
@@ -127,7 +128,10 @@ class PageComponent extends Component {
 
     const marketplaceRootURL = config.marketplaceRootURL;
     const shouldReturnPathOnly = referrer && referrer !== 'unsafe-url';
-    const canonicalPath = canonicalRoutePath(routeConfiguration, location, shouldReturnPathOnly);
+    // A page can set its own canonical (listing page: /l/<slug>/<id>/ also for /l/<id>/)
+    const canonicalPath =
+      canonicalPathOverride ||
+      canonicalRoutePath(routeConfiguration, location, shouldReturnPathOnly);
     const canonicalUrl = `${marketplaceRootURL}${canonicalPath}`;
 
     const marketplaceName = config.marketplaceName;

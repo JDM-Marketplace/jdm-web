@@ -4,10 +4,12 @@
  */
 import React from 'react';
 import classNames from 'classnames';
+import { useLocation } from 'react-router-dom';
 
 import { ACCOUNT_SETTINGS_PAGES } from '../../../../routing/routeConfiguration';
 import { FormattedMessage } from '../../../../util/reactIntl';
 import { ensureCurrentUser } from '../../../../util/data';
+import { authReturnLinkState } from '../../../../util/routes';
 
 import {
   AvatarLarge,
@@ -16,6 +18,9 @@ import {
   NamedLink,
   NotificationBadge,
 } from '../../../../components';
+
+import BuyMenuMobile from '../BuyMenu/BuyMenuMobile';
+import { buyLinkHref, isBuyLink } from '../BuyMenu/buyMenuGroups';
 
 import css from './TopbarMobileMenu.module.css';
 
@@ -31,6 +36,13 @@ const CustomLinkComponent = ({ linkConfig, currentPage }) => {
       ? css.currentPage
       : null;
   };
+
+  // JDM: "Buy" (/s/) expands to the Buy menu
+  if (isBuyLink(linkConfig)) {
+    return (
+      <BuyMenuMobile text={text} href={buyLinkHref(linkConfig)} className={css.navigationLink} />
+    );
+  }
 
   // Note: if the config contains 'route' keyword,
   // then in-app linking config has been resolved already.
@@ -82,6 +94,7 @@ const TopbarMobileMenu = props => {
     onLogout,
     showCreateListingsLink,
   } = props;
+  const location = useLocation();
 
   const user = ensureCurrentUser(currentUser);
 
@@ -97,19 +110,19 @@ const TopbarMobileMenu = props => {
 
   const createListingsLinkMaybe = showCreateListingsLink ? (
     <NamedLink className={css.createNewListingLink} name="NewListingPage">
-      <FormattedMessage id="TopbarMobileMenu.newListingLink" />
+      <FormattedMessage id="TopbarMobileMenu.sellCta" />
     </NamedLink>
   ) : null;
 
   if (!isAuthenticated) {
     const signup = (
-      <NamedLink name="SignupPage" className={css.signupLink}>
+      <NamedLink name="SignupPage" className={css.signupLink} to={authReturnLinkState(location)}>
         <FormattedMessage id="TopbarMobileMenu.signupLink" />
       </NamedLink>
     );
 
     const login = (
-      <NamedLink name="LoginPage" className={css.loginLink}>
+      <NamedLink name="LoginPage" className={css.loginLink} to={authReturnLinkState(location)}>
         <FormattedMessage id="TopbarMobileMenu.loginLink" />
       </NamedLink>
     );
@@ -178,6 +191,11 @@ const TopbarMobileMenu = props => {
             <NamedLink name="InboxPage" params={{ tab: inboxTab }}>
               <FormattedMessage id="TopbarMobileMenu.inboxLink" />
               {notificationCountBadge}
+            </NamedLink>
+          </li>
+          <li className={classNames(css.navigationLink, currentPageClass('FavoritesPage'))}>
+            <NamedLink name="FavoritesPage">
+              <FormattedMessage id="TopbarMobileMenu.favoritesLink" />
             </NamedLink>
           </li>
           {manageListingsLinkMaybe}

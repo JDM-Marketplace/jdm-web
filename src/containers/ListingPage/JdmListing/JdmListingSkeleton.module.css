@@ -1,0 +1,170 @@
+@import '../../../styles/customMediaQueries.css';
+
+/* Loading placeholder of the JDM listing page: sizes follow JdmListing.module.css and the
+   gallery's mosaic (JdmListingGallery.module.css) */
+
+.bone {
+  display: block;
+  border-radius: var(--borderRadiusMedium);
+  background-color: var(--colorGrey100);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bone {
+    background-image: linear-gradient(
+      90deg,
+      var(--colorGrey100) 0%,
+      var(--colorGrey50) 50%,
+      var(--colorGrey100) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 0 16px 0;
+
+  @media (--viewportMedium) {
+    padding: 24px 0 20px 0;
+  }
+}
+
+.crumbs {
+  width: 220px;
+  max-width: 60%;
+  height: 14px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* The title gives way to the Save / Share pills on narrow screens */
+.title {
+  flex: 0 1 320px;
+  min-width: 0;
+  height: 31px;
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.pill {
+  width: 72px;
+  height: 34px;
+  border-radius: 999px;
+}
+
+.date {
+  width: 120px;
+  height: 14px;
+}
+
+/* The gallery: one photo on phones (4:3), the 8:3 mosaic on wider screens */
+.gallery {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+
+  @media (--viewportMedium) {
+    aspect-ratio: 8 / 3;
+  }
+}
+
+.priceBox {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px solid var(--colorGrey100);
+  border-radius: var(--borderRadiusMedium);
+  background-color: var(--colorWhite);
+
+  @media (--viewportMedium) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px;
+  }
+}
+
+.price {
+  width: 170px;
+  height: 32px;
+}
+
+.seller {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  @media (--viewportMedium) {
+    align-items: flex-end;
+  }
+}
+
+.sellerName {
+  width: 120px;
+  height: 18px;
+}
+
+.button {
+  width: 100%;
+  height: 40px;
+
+  @media (--viewportMedium) {
+    width: 160px;
+  }
+}
+
+.section {
+  margin-top: 40px;
+
+  @media (--viewportMedium) {
+    margin-top: 48px;
+  }
+}
+
+.heading {
+  width: 90px;
+  height: 26px;
+  margin-bottom: 16px;
+
+  @media (--viewportMedium) {
+    margin-bottom: 20px;
+  }
+}
+
+.specs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+
+  @media (--viewportMedium) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.spec {
+  width: 75%;
+  height: 18px;
+}

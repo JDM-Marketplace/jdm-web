@@ -5,6 +5,7 @@ import { storableError } from '../../util/errors';
 import { addMarketplaceEntities } from '../../ducks/marketplaceData.duck';
 import { transactionLineItems } from '../../util/api';
 import * as log from '../../util/log';
+import { sendInquiryMessage } from '../../util/inquiryConversation';
 import { denormalisedResponseEntities } from '../../util/data';
 import {
   bookingTimeUnits,
@@ -25,6 +26,7 @@ import {
 import {
   getProcess,
   isBookingProcessAlias,
+  isInquiryProcessAlias,
   isNegotiationProcessAlias,
   OFFER,
 } from '../../transactions/transaction';
@@ -254,8 +256,18 @@ export const fetchTimeSlots = (listingId, start, end, timeZone, options) => (
 //////////////////
 // Send Inquiry //
 //////////////////
+
+/**
+ * The current user's latest conversation (as the buyer) about the listing, if any.
+ * A failed lookup counts as none: the message is still sent, in a new conversation.
+ *
+ * @param {Object} sdk
+ * @param {UUID} listingId
+ * @param {string} processName transaction process of the listing
+ * @returns {Promise<UUID|null>} transaction id
+ */
 const sendInquiryPayloadCreator = (
-  { listing, message },
+  { listing, message, protectedData = {} },
   { dispatch, rejectWithValue, extra: sdk }
 ) => {
   const processAlias = listing?.attributes?.publicData?.transactionProcessAlias;
@@ -285,6 +297,17 @@ const sendInquiryPayloadCreator = (
 
   const transitions = getProcess(processName)?.transitions;
 
+  // Inquiry process (JDM listings, "Message Seller" pop-up): one conversation per buyer and
+  // listing (client feedback V1 #24), see util/inquiryConversation.js
+  if (isInquiryProcessAlias(processAlias)) {
+    return sendInquiryMessage(sdk, listing, message, protectedData)
+      .then(transactionId => {
+        dispatch(setCurrentUserHasOrders());
+        return transactionId;
+      })
+      .catch(e => rejectWithValue(storableError(e)));
+  }
+
   const bodyParams = {
     transition: transitions.INQUIRE,
     processAlias,
@@ -308,11 +331,16 @@ const sendInquiryPayloadCreator = (
 
 export const sendInquiryThunk = createAsyncThunk(
   'ListingPage/sendInquiry',
-  sendInquiryPayloadCreator
+  sendInquiryPayloadCreator,
+  {
+    // A second Send (double click) while the first is on its way is dropped, so it can't start a
+    // second conversation. The state changes before the button re-renders as disabled.
+    condition: (arg, { getState }) => !getState().ListingPage?.sendInquiryInProgress,
+  }
 );
 // Backward compatible wrapper for the thunk
-export const sendInquiry = (listing, message) => (dispatch, getState, sdk) => {
-  return dispatch(sendInquiryThunk({ listing, message })).unwrap();
+export const sendInquiry = (listing, message, protectedData) => (dispatch, getState, sdk) => {
+  return dispatch(sendInquiryThunk({ listing, message, protectedData })).unwrap();
 };
 
 // Helper function for loadData call.
@@ -416,6 +444,10 @@ export const fetchTransactionLineItems = ({ orderData, listingId, isOwnListing }
 const initialState = {
   id: null,
   showListingError: null,
+  // JDM: uuid of the listing showListing last loaded in full. Until it matches the page's listing,
+  // the page has at most the listing card's few fields (e.g. coming from the home page).
+  showListingFetchedForId: null,
+  showListingInProgress: false,
   reviews: [],
   fetchReviewsError: null,
   monthlyTimeSlots: {
@@ -448,7 +480,14 @@ const listingPageSlice = createSlice({
   initialState,
   reducers: {
     setInitialValues: (state, action) => {
-      return { ...initialState, ...action.payload };
+      // loadData starts with this on every visit (also when only the query string changes, e.g.
+      // the phone menu opening): keep which listing is already loaded in full, so that listing
+      // doesn't go back to the loading placeholder
+      return {
+        ...initialState,
+        showListingFetchedForId: state.showListingFetchedForId,
+        ...action.payload,
+      };
     },
   },
   extraReducers: builder => {
@@ -456,13 +495,17 @@ const listingPageSlice = createSlice({
       .addCase(showListingThunk.pending, (state, action) => {
         state.id = action.meta.arg.listingId;
         state.showListingError = null;
+        state.showListingInProgress = true;
       })
       .addCase(showListingThunk.fulfilled, (state, action) => {
         // Data is handled by addMarketplaceEntities in the thunk
         state.id = action.payload.data.data.id;
+        state.showListingFetchedForId = action.payload.data.data.id?.uuid || null;
+        state.showListingInProgress = false;
       })
       .addCase(showListingThunk.rejected, (state, action) => {
         state.showListingError = action.payload;
+        state.showListingInProgress = false;
       })
       .addCase(fetchReviewsThunk.pending, state => {
         state.fetchReviewsError = null;

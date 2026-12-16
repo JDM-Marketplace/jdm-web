@@ -4,6 +4,9 @@ import {
   findRouteByRouteName,
   canonicalRoutePath,
   replaceParamsInHref,
+  matchPathname,
+  pathByRouteName,
+  authReturnLinkState,
 } from './routes';
 
 const layoutConfig = {
@@ -17,14 +20,16 @@ describe('util/routes.js', () => {
   describe('createResourceLocatorString', () => {
     it('should return meaningful strings if parameters are not needed', () => {
       // default links without params in path or search query
-      expect(createResourceLocatorString('SearchPage', routes, undefined, undefined)).toEqual('/s');
-      expect(createResourceLocatorString('SearchPage', routes, {}, {})).toEqual('/s');
+      expect(createResourceLocatorString('SearchPage', routes, undefined, undefined)).toEqual(
+        '/s/'
+      );
+      expect(createResourceLocatorString('SearchPage', routes, {}, {})).toEqual('/s/');
     });
 
     it('should return meaningful strings with path parameters', () => {
       expect(
         createResourceLocatorString('ListingPage', routes, { id: '1234', slug: 'nice-listing' }, {})
-      ).toEqual('/l/nice-listing/1234');
+      ).toEqual('/l/nice-listing/1234/');
       expect(() => createResourceLocatorString('ListingPage', routes, {}, {})).toThrow(
         TypeError('Missing parameters: slug, id')
       );
@@ -38,11 +43,11 @@ describe('util/routes.js', () => {
 
     it('should return meaningful strings with search parameters', () => {
       expect(createResourceLocatorString('SearchPage', routes, {}, { page: 2 })).toEqual(
-        '/s?page=2'
+        '/s/?page=2'
       );
       expect(
         createResourceLocatorString('SearchPage', routes, {}, { address: 'Helsinki', page: 2 })
-      ).toEqual('/s?address=Helsinki&page=2');
+      ).toEqual('/s/?address=Helsinki&page=2');
     });
 
     it('should return meaningful strings with path and search parameters', () => {
@@ -53,7 +58,7 @@ describe('util/routes.js', () => {
           { id: '1234', slug: 'nice-listing' },
           { extrainfo: true }
         )
-      ).toEqual('/l/nice-listing/1234?extrainfo=true');
+      ).toEqual('/l/nice-listing/1234/?extrainfo=true');
     });
   });
 
@@ -74,11 +79,26 @@ describe('util/routes.js', () => {
   describe('canonicalRoutePath', () => {
     it('handles non-listing route', () => {
       const location = {
-        pathname: '/',
+        pathname: '/s',
         search: '?some=value',
         hash: '#and-some-hash',
       };
-      expect(canonicalRoutePath(routes, location)).toEqual('/?some=value#and-some-hash');
+      expect(canonicalRoutePath(routes, location)).toEqual('/s/?some=value#and-some-hash');
+    });
+    it('drops the query string of LandingPage', () => {
+      const location = { pathname: '/', search: '?some=value', hash: '#and-some-hash' };
+      expect(canonicalRoutePath(routes, location)).toEqual('/');
+    });
+    it('keeps the trailing slash of JDM SEO search page paths', () => {
+      const location = { pathname: '/jdm-cars/nissan/', search: '', hash: '' };
+      const [{ route, params }] = matchPathname(location.pathname, routes);
+      expect(pathByRouteName(route.name, routes, params)).toEqual('/jdm-cars/nissan/');
+    });
+    it('canonicalises filtered JDM SEO search pages to the page without filters', () => {
+      const filtered = { pathname: '/jdm-cars/honda/civic/', search: '?pub_x=1', hash: '' };
+      expect(canonicalRoutePath(routes, filtered)).toEqual('/jdm-cars/honda/civic/');
+      const paged = { pathname: '/vic/page-2/', search: '', hash: '' };
+      expect(canonicalRoutePath(routes, paged)).toEqual('/vic/page-2/');
     });
     it('handles ListingPage', () => {
       const location = {
@@ -87,17 +107,17 @@ describe('util/routes.js', () => {
         hash: '',
       };
       expect(canonicalRoutePath(routes, location)).toEqual(
-        '/l/00000000-0000-0000-0000-000000000000'
+        '/l/some-slug-here/00000000-0000-0000-0000-000000000000/'
       );
     });
     it('handles ListingPage book', () => {
       const location = {
-        pathname: '/l/some-slug-here/00000000-0000-0000-0000-000000000000?book=true',
-        search: '',
+        pathname: '/l/some-slug-here/00000000-0000-0000-0000-000000000000/',
+        search: '?book=true',
         hash: '',
       };
       expect(canonicalRoutePath(routes, location)).toEqual(
-        '/l/00000000-0000-0000-0000-000000000000?book=true'
+        '/l/some-slug-here/00000000-0000-0000-0000-000000000000/?book=true'
       );
     });
     it('handles ListingBasePage', () => {
@@ -106,7 +126,7 @@ describe('util/routes.js', () => {
         search: '',
         hash: '',
       };
-      expect(canonicalRoutePath(routes, location)).toEqual('/l');
+      expect(canonicalRoutePath(routes, location)).toEqual('/l/');
     });
     it('handles CheckoutPage', () => {
       const location = {
@@ -115,16 +135,16 @@ describe('util/routes.js', () => {
         hash: '',
       };
       expect(canonicalRoutePath(routes, location)).toEqual(
-        '/l/some-slug-here/00000000-0000-0000-0000-000000000000/checkout'
+        '/l/some-slug-here/00000000-0000-0000-0000-000000000000/checkout/'
       );
     });
     it('handles NewListingPage', () => {
       const location = {
-        pathname: '/l/new',
+        pathname: '/l/create-an-ad',
         search: '',
         hash: '',
       };
-      expect(canonicalRoutePath(routes, location)).toEqual('/l/new');
+      expect(canonicalRoutePath(routes, location)).toEqual('/l/create-an-ad/');
     });
     it('handles ListingPageCanonical', () => {
       const location = {
@@ -133,7 +153,15 @@ describe('util/routes.js', () => {
         hash: '',
       };
       expect(canonicalRoutePath(routes, location)).toEqual(
-        '/l/00000000-0000-0000-0000-000000000000'
+        '/l/00000000-0000-0000-0000-000000000000/'
+      );
+    });
+    it('adds the trailing slash to page paths', () => {
+      expect(canonicalRoutePath(routes, { pathname: '/p/sell', search: '', hash: '' })).toEqual(
+        '/p/sell/'
+      );
+      expect(canonicalRoutePath(routes, { pathname: '/p/sell/', search: '', hash: '' })).toEqual(
+        '/p/sell/'
       );
     });
   });
@@ -175,5 +203,32 @@ describe('util/routes.js', () => {
         'https://buy.example.com/path?client_reference_id=00000000-aaaa-bbbb-cccc-ffffffffffff&prefilled_email=user%40example.com&prefilled_userId=00000000-aaaa-bbbb-cccc-ffffffffffff'
       );
     });
+  });
+});
+
+describe('authReturnLinkState', () => {
+  it('returns to the current page, with its query and hash', () => {
+    expect(
+      authReturnLinkState({ pathname: '/l/s15/abc/', search: '?x=1', hash: '#specs' })
+    ).toEqual({ state: { from: '/l/s15/abc/?x=1#specs' } });
+    expect(authReturnLinkState({ pathname: '/jdm-cars/nissan/', search: '', hash: '' })).toEqual({
+      state: { from: '/jdm-cars/nissan/' },
+    });
+  });
+
+  it('leaves out the open phone menu or search', () => {
+    expect(
+      authReturnLinkState({ pathname: '/jdm-cars/', search: '?mobilemenu=open', hash: '' })
+    ).toEqual({ state: { from: '/jdm-cars/' } });
+    expect(
+      authReturnLinkState({ pathname: '/s/', search: '?page=2&mobilesearch=open', hash: '' })
+    ).toEqual({ state: { from: '/s/?page=2' } });
+  });
+
+  it('adds nothing on the home page or the auth pages', () => {
+    ['/', '/login/', '/signup/', '/signup/buyer/', '/confirm/', '/reset-password/'].forEach(
+      pathname => expect(authReturnLinkState({ pathname })).toEqual({})
+    );
+    expect(authReturnLinkState(undefined)).toEqual({});
   });
 });

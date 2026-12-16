@@ -47,4 +47,19 @@ describe('ListingCard', () => {
     const tree = render(<ListingCard listing={listing} intl={fakeIntl} />, { config });
     expect(tree.asFragment().firstChild).toMatchSnapshot();
   });
+
+  it('shows the JDM details without the seller name on JDM cards', () => {
+    const listing = createListing(
+      'listing1',
+      { publicData: { make: 'nissan', year: 2001, state: 'vic', odometer: 120000 } },
+      { author: createUser('user1') }
+    );
+    const { getByText, queryByText } = render(
+      <ListingCard listing={listing} intl={fakeIntl} showFavorite={false} />
+    );
+    expect(getByText('2001 nissan')).toBeInTheDocument();
+    expect(getByText('VIC')).toBeInTheDocument();
+    // Client feedback V1 #32: no username on the card
+    expect(queryByText('ListingCard.author')).not.toBeInTheDocument();
+  });
 });

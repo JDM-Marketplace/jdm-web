@@ -46,6 +46,8 @@ export { Heading, H1, H2, H3, H4, H5, H6  } from './Heading/Heading';
 // Other independent components
 export { default as AspectRatioWrapper } from './AspectRatioWrapper/AspectRatioWrapper';
 export { default as ExternalLink } from './ExternalLink/ExternalLink';
+export { default as FavoriteButton } from './FavoriteButton/FavoriteButton';
+export { default as PendingFavoriteSaver } from './FavoriteButton/PendingFavoriteSaver';
 export { default as ExpandingTextarea } from './ExpandingTextarea/ExpandingTextarea';
 export { default as FileName } from './FileName/FileName';
 
@@ -136,8 +138,8 @@ export { default as OrderPanel } from './OrderPanel/OrderPanel';
 export { default as ListingCard } from './ListingCard/ListingCard';
 export { default as Map } from './Map/Map';
 export { default as Page } from './Page/Page';
+export { default as PaymentMethodPicker } from './PaymentMethodPicker/PaymentMethodPicker';
 export { default as Reviews } from './Reviews/Reviews';
-export { default as SavedCardDetails } from './SavedCardDetails/SavedCardDetails';
 export const SectionText = loadable(() => import(/* webpackChunkName: "SectionText" */ './CustomExtendedDataSection/SectionText'));
 export { default as StripeConnectAccountStatusBox } from './StripeConnectAccountStatusBox/StripeConnectAccountStatusBox';
 export { default as StripePaymentAddress } from './StripePaymentAddress/StripePaymentAddress';

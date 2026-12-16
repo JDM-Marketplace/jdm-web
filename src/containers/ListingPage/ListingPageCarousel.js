@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import classNames from 'classnames';
 
@@ -7,6 +6,8 @@ import classNames from 'classnames';
 import { FormattedMessage } from '../../util/reactIntl';
 import { LISTING_STATE_CLOSED, propTypes } from '../../util/types';
 import { OFFER, REQUEST } from '../../transactions/transaction';
+import { jdmSeoPageForListing } from '../../util/jdmSearchUrls';
+import { createResourceLocatorString, pathByRouteName } from '../../util/routes';
 
 // Global ducks (for Redux actions and thunks)
 import { getMarketplaceEntities } from '../../ducks/marketplaceData.duck';
@@ -22,6 +23,7 @@ import {
   NamedLink,
   OrderPanel,
   LayoutSingleColumn,
+  Modal,
   SectionText,
 } from '../../components';
 
@@ -38,7 +40,6 @@ import {
 } from './ListingPage.duck';
 
 import {
-  LoadingPage,
   ErrorPage,
   handleContactUser,
   handleSubmitInquiry,
@@ -55,6 +56,12 @@ import SectionMapMaybe from './SectionMapMaybe';
 import SectionGallery from './SectionGallery';
 import CustomListingFields from './CustomListingFields';
 import ListingPageAccessWrapper from './ListingPageAccessWrapper';
+import JdmListingContent, { JDM_MESSAGE_SELLER_BUTTON_ID } from './JdmListing/JdmListingContent';
+import JdmListingSkeleton from './JdmListing/JdmListingSkeleton';
+import { getTransactionTypeData } from '../CheckoutPage/CheckoutPageTransactionHelpers';
+import InquiryForm from './InquiryForm/InquiryForm';
+import useJdmMessageSeller, { MESSAGE_NOTICE_HELD } from './JdmListing/useJdmMessageSeller';
+import JdmMessageNotice from './JdmListing/JdmMessageNotice';
 
 import css from './ListingPage.module.css';
 
@@ -81,6 +88,8 @@ export const ListingPageComponent = props => {
     location,
     scrollingDisabled,
     showListingError,
+    showListingInProgress,
+    showListingFetchedForId,
     reviews = [],
     fetchReviewsError,
     sendInquiryInProgress,
@@ -142,6 +151,31 @@ export const ListingPageComponent = props => {
     hasInvalidListingData,
   } = derivedData;
 
+  const jdmInquiryData = getTransactionTypeData(
+    publicData?.listingType,
+    publicData?.unitType,
+    config
+  );
+  // Anyone can type a message; signed-out buyers log in after pressing Send (client feedback V1 #10)
+  const messageSeller = useJdmMessageSeller({
+    listing: currentListing,
+    // Not just the card's few fields (opened from the home page or search)
+    listingReady:
+      !!currentListing.id &&
+      !(showListingInProgress && showListingFetchedForId !== listingId?.uuid),
+    listingId: params.id,
+    isAuthenticated,
+    currentUser,
+    isOwnListing,
+    location,
+    history,
+    routes: routeConfiguration,
+    protectedData: jdmInquiryData,
+    onSendInquiry: (listing, message) => onSendInquiry(listing, message, jdmInquiryData),
+    modalOpen: inquiryModalOpen,
+    setModalOpen: setInquiryModalOpen,
+  });
+
   const topbar = <TopbarContainer />;
 
   if (showListingError && showListingError.status === 404) {
@@ -150,9 +184,26 @@ export const ListingPageComponent = props => {
   } else if (showListingError) {
     // Other error in fetching listing
     return <ErrorPage topbar={topbar} scrollingDisabled={scrollingDisabled} intl={intl} />;
-  } else if (!currentListing.id) {
-    // Still loading the listing
-    return <LoadingPage topbar={topbar} scrollingDisabled={scrollingDisabled} intl={intl} />;
+  } else if (
+    !currentListing.id ||
+    (showListingInProgress && showListingFetchedForId !== listingId.uuid)
+  ) {
+    // Still loading the listing, or only its card's few fields so far (opened from the home page
+    // or search): a placeholder of the JDM page instead of a page that switches layouts
+    return (
+      <Page
+        title={intl.formatMessage({ id: 'ListingPage.loadingListingTitle' })}
+        scrollingDisabled={scrollingDisabled}
+      >
+        <LayoutSingleColumn
+          className={css.jdmPageRoot}
+          topbar={topbar}
+          footer={<FooterContainer />}
+        >
+          <JdmListingSkeleton />
+        </LayoutSingleColumn>
+      </Page>
+    );
   }
 
   if (hasInvalidListingData) {
@@ -181,6 +232,8 @@ export const ListingPageComponent = props => {
     onSendInquiry,
     setInquiryModalOpen,
   });
+  // JDM "Message Seller" pop-up (Miro: "pop-up chat wheel"): the inquiry gets the same transaction
+  // data as on the inquiry checkout page
 
   const handleOrderSubmit = values => {
     const isCurrentlyClosed = currentListing.attributes.state === LISTING_STATE_CLOSED;
@@ -212,6 +265,124 @@ export const ListingPageComponent = props => {
     }
   };
 
+  // JDM cars and parts (inquiry listings) get the Miro listing page; other listings keep the
+  // template's carousel layout.
+  const jdmSeoPage = jdmSeoPageForListing(publicData, listingConfig.listingFields);
+  const showJdmLayout = !!jdmSeoPage && processType === 'inquiry';
+
+  const notifications = actionBarClassName => (
+    <Notifications
+      mounted={mounted}
+      listing={currentListing}
+      isOwnListing={isOwnListing}
+      noPayoutDetailsSetWithOwnListing={noPayoutDetailsSetWithOwnListing}
+      currentUser={currentUser}
+      className={actionBarClassName}
+      editParams={{
+        id: listingId.uuid,
+        slug: listingSlug,
+        type: listingPathParamType,
+        tab: listingTab,
+      }}
+    />
+  );
+
+  const productSchema = {
+    '@context': 'http://schema.org',
+    '@type': 'Product',
+    description: description,
+    name: schemaTitle,
+    image: schemaImages,
+    offers: {
+      '@type': 'Offer',
+      url: productURL,
+      ...priceForSchemaMaybe(price),
+      ...availabilityMaybe,
+    },
+  };
+
+  if (showJdmLayout) {
+    const listingPath = createResourceLocatorString(
+      isVariant ? 'ListingPageVariant' : 'ListingPage',
+      routeConfiguration,
+      params,
+      {}
+    );
+    // Canonical: the URL with the slug, also for /l/<id>/ and variants
+    const canonicalListingPath = pathByRouteName('ListingPage', routeConfiguration, {
+      id: listingId.uuid,
+      slug: listingSlug,
+    });
+    return (
+      <Page
+        title={schemaTitle}
+        scrollingDisabled={scrollingDisabled}
+        author={authorDisplayName}
+        description={description}
+        facebookImages={facebookImages}
+        twitterImages={twitterImages}
+        {...noIndexMaybe}
+        schema={productSchema}
+        canonicalPath={canonicalListingPath}
+      >
+        <LayoutSingleColumn
+          className={css.jdmPageRoot}
+          topbar={topbar}
+          footer={<FooterContainer />}
+        >
+          <JdmListingContent
+            listing={currentListing}
+            seoPage={jdmSeoPage}
+            listingPath={listingPath}
+            config={config}
+            actionBar={notifications(css.jdmActionBar)}
+            author={ensuredAuthor}
+            authorDisplayName={authorDisplayName}
+            isOwnListing={isOwnListing}
+            onMessageSeller={messageSeller.openMessageBox}
+            onManageDisableScrolling={onManageDisableScrolling}
+          />
+          <Modal
+            id="ListingPage.jdmInquiry"
+            contentClassName={css.inquiryModalContent}
+            isOpen={messageSeller.isOpen}
+            onClose={messageSeller.closeMessageBox}
+            usePortal
+            onManageDisableScrolling={onManageDisableScrolling}
+            focusElementId={JDM_MESSAGE_SELLER_BUTTON_ID}
+          >
+            {messageSeller.notice === MESSAGE_NOTICE_HELD ? (
+              <JdmMessageNotice
+                notice={messageSeller.notice}
+                authorDisplayName={authorDisplayName}
+              />
+            ) : (
+              <InquiryForm
+                className={css.inquiryForm}
+                submitButtonWrapperClassName={css.inquirySubmitButtonWrapper}
+                listingTitle={title}
+                authorDisplayName={authorDisplayName}
+                sendInquiryError={sendInquiryError}
+                initialValues={messageSeller.initialValues}
+                onSubmit={messageSeller.submitMessage}
+                onMessageChange={messageSeller.onMessageChange}
+                inProgress={sendInquiryInProgress}
+                notice={
+                  messageSeller.notice ? (
+                    <JdmMessageNotice
+                      notice={messageSeller.notice}
+                      authorDisplayName={authorDisplayName}
+                    />
+                  ) : null
+                }
+              />
+            )}
+          </Modal>
+        </LayoutSingleColumn>
+      </Page>
+    );
+  }
+
   return (
     <Page
       title={schemaTitle}
@@ -221,37 +392,12 @@ export const ListingPageComponent = props => {
       facebookImages={facebookImages}
       twitterImages={twitterImages}
       {...noIndexMaybe}
-      schema={{
-        '@context': 'http://schema.org',
-        '@type': 'Product',
-        description: description,
-        name: schemaTitle,
-        image: schemaImages,
-        offers: {
-          '@type': 'Offer',
-          url: productURL,
-          ...priceForSchemaMaybe(price),
-          ...availabilityMaybe,
-        },
-      }}
+      schema={productSchema}
     >
       <LayoutSingleColumn className={css.pageRoot} topbar={topbar} footer={<FooterContainer />}>
         <div className={css.contentWrapperForProductLayout}>
           <div className={css.mainColumnForProductLayout}>
-            <Notifications
-              mounted={mounted}
-              listing={currentListing}
-              isOwnListing={isOwnListing}
-              noPayoutDetailsSetWithOwnListing={noPayoutDetailsSetWithOwnListing}
-              currentUser={currentUser}
-              className={css.actionBarForProductLayout}
-              editParams={{
-                id: listingId.uuid,
-                slug: listingSlug,
-                type: listingPathParamType,
-                tab: listingTab,
-              }}
-            />
+            {notifications(css.actionBarForProductLayout)}
             {showListingImage && (
               <SectionGallery
                 listing={currentListing}
@@ -397,6 +543,8 @@ const ListingPage = props => {
     fetchLineItemsInProgress,
     fetchLineItemsError,
     inquiryModalOpenForListingId,
+    showListingInProgress,
+    showListingFetchedForId,
   } = useSelector(state => state.ListingPage);
   const currentUser = useSelector(state => state.user?.currentUser);
   const scrollingDisabled = useSelector(state => isScrollingDisabled(state));
@@ -434,9 +582,10 @@ const ListingPage = props => {
     params => dispatch(fetchTransactionLineItems(params)),
     [dispatch]
   );
-  const onSendInquiry = useCallback((listing, message) => dispatch(sendInquiry(listing, message)), [
-    dispatch,
-  ]);
+  const onSendInquiry = useCallback(
+    (listing, message, protectedData) => dispatch(sendInquiry(listing, message, protectedData)),
+    [dispatch]
+  );
   const onInitializeCardPaymentData = useCallback(() => dispatch(initializeCardPaymentData()), [
     dispatch,
   ]);
@@ -457,6 +606,8 @@ const ListingPage = props => {
       scrollingDisabled={scrollingDisabled}
       inquiryModalOpenForListingId={inquiryModalOpenForListingId}
       showListingError={showListingError}
+      showListingInProgress={showListingInProgress}
+      showListingFetchedForId={showListingFetchedForId}
       reviews={reviews}
       fetchReviewsError={fetchReviewsError}
       monthlyTimeSlots={monthlyTimeSlots}

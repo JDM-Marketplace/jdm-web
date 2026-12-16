@@ -1,12 +1,12 @@
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Switch, Route, withRouter } from 'react-router-dom';
+import { Redirect, Switch, Route, withRouter } from 'react-router-dom';
 
 import { useRouteConfiguration } from '../context/routeConfigurationContext';
 import { propTypes } from '../util/types';
 import * as log from '../util/log';
-import { canonicalRoutePath } from '../util/routes';
+import { canonicalRoutePath, withTrailingSlash } from '../util/routes';
 import { useConfiguration } from '../context/configurationContext';
 
 import { locationChanged } from '../ducks/routing.duck';
@@ -251,14 +251,24 @@ const Routes = (props, context) => {
         key={route.name}
         path={route.path}
         exact={isExact}
-        render={matchProps => (
-          <RouteComponentContainer
-            {...renderProps}
-            match={matchProps.match}
-            location={matchProps.location}
-            staticContext={matchProps.staticContext}
-          />
-        )}
+        render={matchProps => {
+          const { location } = matchProps;
+          // Client's URL rule: page URLs end with a slash. The server 301s direct visits; this
+          // covers in-app links that have none (e.g. /p/contact set in Console)
+          if (!location.pathname.endsWith('/')) {
+            return (
+              <Redirect to={{ ...location, pathname: withTrailingSlash(location.pathname) }} />
+            );
+          }
+          return (
+            <RouteComponentContainer
+              {...renderProps}
+              match={matchProps.match}
+              location={location}
+              staticContext={matchProps.staticContext}
+            />
+          );
+        }}
       />
     );
   };

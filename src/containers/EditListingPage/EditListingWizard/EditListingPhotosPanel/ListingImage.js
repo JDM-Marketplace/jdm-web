@@ -34,6 +34,8 @@ const RemoveImageButton = props => {
   );
   return (
     <button
+      // Not a submit button: inside the ad form, removing a photo must not send the ad
+      type="button"
       className={classes}
       onClick={onClick}
       ref={buttonRef}
@@ -340,12 +342,15 @@ const ListingImage = props => {
   ) : null;
 
   if (image.file && !image.attributes) {
+    // JDM: a photo kept in the browser (signed-out seller) is complete until it uploads
+    const isKeptLocally = image.local && !image.uploading;
     // While image is uploading we show overlay on top of thumbnail
-    const uploadingOverlay = !image.imageId ? (
-      <div className={css.thumbnailLoading}>
-        <IconSpinner />
-      </div>
-    ) : null;
+    const uploadingOverlay =
+      !image.imageId && !isKeptLocally ? (
+        <div className={css.thumbnailLoading}>
+          <IconSpinner />
+        </div>
+      ) : null;
 
     return (
       <ImageFromFile
@@ -355,7 +360,7 @@ const ListingImage = props => {
         aspectWidth={aspectWidth}
         aspectHeight={aspectHeight}
       >
-        {image.imageId ? imageControls : null}
+        {image.imageId || isKeptLocally ? imageControls : null}
         {coverBadge}
         {uploadingOverlay}
       </ImageFromFile>

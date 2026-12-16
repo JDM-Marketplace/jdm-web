@@ -12,15 +12,19 @@ import {
 } from '../../util/dates';
 import { constructQueryParamName, isOriginInUse } from '../../util/search';
 import { hasPermissionToViewData, isUserAuthorized } from '../../util/userHelpers';
-import { parse } from '../../util/urlHelpers';
+import { parse, stringify } from '../../util/urlHelpers';
+import {
+  jdmSeoSearchParams,
+  jdmSeoSegmentsFromParams,
+  parseJdmSeoPath,
+} from '../../util/jdmSearchUrls';
 import { getReferralParams } from '../../util/webStorageHelpers';
+import { JDM_CARD_PUBLIC_DATA_FIELDS } from '../../util/jdmFields';
 
 import { addMarketplaceEntities } from '../../ducks/marketplaceData.duck';
 
-// Pagination page size might need to be dynamic on responsive page layouts
-// Current design has max 3 columns 12 is divisible by 2 and 3
-// So, there's enough cards to fill all columns on full pagination pages
-const RESULT_PAGE_SIZE = 24;
+// JDM: 16 listings per page, 8 rows of the two-column grid (client feedback)
+const RESULT_PAGE_SIZE = 16;
 
 // ================ Helper Functions ================ //
 
@@ -449,6 +453,8 @@ export const loadData = (params, search, config) => (dispatch, getState, sdk) =>
         'publicData.shippingEnabled',
         'publicData.priceVariationsEnabled',
         'publicData.priceVariants',
+        // JDM listing card: year, make, model, state, odometer / condition
+        ...JDM_CARD_PUBLIC_DATA_FIELDS,
       ],
       'fields.user': ['profile.displayName', 'profile.abbreviatedName'],
       'fields.image': [
@@ -465,4 +471,21 @@ export const loadData = (params, search, config) => (dispatch, getState, sdk) =>
   });
 
   return dispatch(searchListingsCall);
+};
+
+/**
+ * loadData for the SEO search pages (/jdm-cars/nissan/, /jdm-parts/, /vic/...): the same search
+ * as /s with the path filters added. Unknown paths load nothing, as the page shows 404.
+ *
+ * @param {string} root first path segment: "jdm-cars", "jdm-parts" or a state id
+ * @returns {Function} loadData(params, search, config)
+ */
+export const loadDataForJdmSeoPage = root => (params, search, config) => dispatch => {
+  const listingFields = config.listing?.listingFields;
+  const parsed = parseJdmSeoPath(root, jdmSeoSegmentsFromParams(params), listingFields);
+  if (!parsed) {
+    return Promise.resolve();
+  }
+  const searchParams = jdmSeoSearchParams(parsed, search);
+  return dispatch(loadData({}, `?${stringify(searchParams)}`, config));
 };

@@ -1,6 +1,6 @@
 {
   "name": "app",
-  "version": "12.6.0",
+  "version": "12.7.0",
   "private": true,
   "license": "Apache-2.0",
   "dependencies": {
@@ -53,7 +53,9 @@
     "rehype-sanitize": "^4.0.0",
     "remark-parse": "^9.0.0",
     "remark-rehype": "^8.1.0",
+    "sanitize-html": "2.13.1",
     "seedrandom": "^3.0.5",
+    "sharetribe-flex-integration-sdk": "1.14.1",
     "sharetribe-flex-sdk": "^1.24.2",
     "sitemap": "^9.0.1",
     "smoothscroll-polyfill": "^0.4.0",
@@ -131,6 +133,7 @@
     "postcss-preset-env": "^11.6.1",
     "prettier": "^1.18.2",
     "prompts": "^2.4.2",
+    "react-doctor": "^0.9.23",
     "recursive-readdir": "^2.2.2",
     "resolve": "^1.22.12",
     "resolve-url-loader": "^5.0.0",
@@ -228,7 +231,8 @@
     "test-server": "jest --roots ./server --testMatch='**/server/**/*.test.js' --testEnvironment=node",
     "heroku-postbuild": "yarn run build",
     "postinstall": "patch-package",
-    "translate": "node scripts/translations.js"
+    "translate": "node scripts/translations.js",
+    "doctor": "react-doctor --verbose"
   },
   "browserslist": {
     "production": [

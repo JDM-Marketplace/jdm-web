@@ -30,7 +30,7 @@ exports[`PaginationLinks should match snapshot with both links disabled 1`] = `
       <a
         aria-label="PaginationLinks.toPage"
         class="toPageLink currentPage"
-        href="/s?page=1&param=foobar"
+        href="/s/?page=1&param=foobar"
         title="PaginationLinks.toPage"
       >
         1
@@ -64,7 +64,7 @@ exports[`PaginationLinks should match snapshot with both links enabled 1`] = `
   <a
     aria-label="PaginationLinks.previous"
     class="prev"
-    href="/s?page=1&param=foobar"
+    href="/s/?page=1&param=foobar"
     title="PaginationLinks.previous"
   >
     <svg
@@ -90,7 +90,7 @@ exports[`PaginationLinks should match snapshot with both links enabled 1`] = `
       <a
         aria-label="PaginationLinks.toPage"
         class="toPageLink"
-        href="/s?page=1&param=foobar"
+        href="/s/?page=1&param=foobar"
         title="PaginationLinks.toPage"
       >
         1
@@ -102,7 +102,7 @@ exports[`PaginationLinks should match snapshot with both links enabled 1`] = `
       <a
         aria-label="PaginationLinks.toPage"
         class="toPageLink currentPage"
-        href="/s?page=2&param=foobar"
+        href="/s/?page=2&param=foobar"
         title="PaginationLinks.toPage"
       >
         2
@@ -114,7 +114,7 @@ exports[`PaginationLinks should match snapshot with both links enabled 1`] = `
       <a
         aria-label="PaginationLinks.toPage"
         class="toPageLink"
-        href="/s?page=3&param=foobar"
+        href="/s/?page=3&param=foobar"
         title="PaginationLinks.toPage"
       >
         3
@@ -124,7 +124,7 @@ exports[`PaginationLinks should match snapshot with both links enabled 1`] = `
   <a
     aria-label="PaginationLinks.next"
     class="next"
-    href="/s?page=3&param=foobar"
+    href="/s/?page=3&param=foobar"
     title="PaginationLinks.next"
   >
     <svg
@@ -174,7 +174,7 @@ exports[`PaginationLinks should match snapshot with prev disabled and next enabl
       <a
         aria-label="PaginationLinks.toPage"
         class="toPageLink currentPage"
-        href="/s?page=1&param=foobar"
+        href="/s/?page=1&param=foobar"
         title="PaginationLinks.toPage"
       >
         1
@@ -186,7 +186,7 @@ exports[`PaginationLinks should match snapshot with prev disabled and next enabl
       <a
         aria-label="PaginationLinks.toPage"
         class="toPageLink"
-        href="/s?page=2&param=foobar"
+        href="/s/?page=2&param=foobar"
         title="PaginationLinks.toPage"
       >
         2
@@ -198,7 +198,7 @@ exports[`PaginationLinks should match snapshot with prev disabled and next enabl
       <a
         aria-label="PaginationLinks.toPage"
         class="toPageLink"
-        href="/s?page=3&param=foobar"
+        href="/s/?page=3&param=foobar"
         title="PaginationLinks.toPage"
       >
         3
@@ -208,7 +208,7 @@ exports[`PaginationLinks should match snapshot with prev disabled and next enabl
   <a
     aria-label="PaginationLinks.next"
     class="next"
-    href="/s?page=2&param=foobar"
+    href="/s/?page=2&param=foobar"
     title="PaginationLinks.next"
   >
     <svg
@@ -235,7 +235,7 @@ exports[`PaginationLinks should match snapshot with prev enabled and next disabl
   <a
     aria-label="PaginationLinks.previous"
     class="prev"
-    href="/s?page=2&param=foobar"
+    href="/s/?page=2&param=foobar"
     title="PaginationLinks.previous"
   >
     <svg
@@ -261,7 +261,7 @@ exports[`PaginationLinks should match snapshot with prev enabled and next disabl
       <a
         aria-label="PaginationLinks.toPage"
         class="toPageLink"
-        href="/s?page=1&param=foobar"
+        href="/s/?page=1&param=foobar"
         title="PaginationLinks.toPage"
       >
         1
@@ -273,7 +273,7 @@ exports[`PaginationLinks should match snapshot with prev enabled and next disabl
       <a
         aria-label="PaginationLinks.toPage"
         class="toPageLink"
-        href="/s?page=2&param=foobar"
+        href="/s/?page=2&param=foobar"
         title="PaginationLinks.toPage"
       >
         2
@@ -285,7 +285,7 @@ exports[`PaginationLinks should match snapshot with prev enabled and next disabl
       <a
         aria-label="PaginationLinks.toPage"
         class="toPageLink currentPage"
-        href="/s?page=3&param=foobar"
+        href="/s/?page=3&param=foobar"
         title="PaginationLinks.toPage"
       >
         3

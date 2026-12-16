@@ -100,6 +100,32 @@ const post = (path, body, options = {}) => {
   return request(path, requestOptions);
 };
 
+// JSON GET that also works during server-side rendering (global fetch, absolute URL).
+const getJson = (path, marketplaceRootURL) => {
+  const url = `${apiBaseUrl(marketplaceRootURL)}${path}`;
+  return fetch(url, { headers: { Accept: 'application/json' } }).then(res => {
+    if (!res.ok) {
+      // The body may not be JSON (e.g. a proxy error page)
+      return res
+        .json()
+        .catch(() => ({}))
+        .then(data => {
+          throw Object.assign(new Error(data?.error || `Request failed: ${res.status}`), {
+            status: res.status,
+          });
+        });
+    }
+    return res.json();
+  });
+};
+
+// Blog posts from WordPress, see server/api/blog.js
+export const fetchBlogPosts = (page, marketplaceRootURL) =>
+  getJson(`/api/blog/posts?page=${encodeURIComponent(page)}`, marketplaceRootURL);
+
+export const fetchBlogPost = (slug, marketplaceRootURL) =>
+  getJson(`/api/blog/posts/${encodeURIComponent(slug)}`, marketplaceRootURL);
+
 // Fetch transaction line items from the local API endpoint.
 //
 // See `server/api/transaction-line-items.js` to see what data should

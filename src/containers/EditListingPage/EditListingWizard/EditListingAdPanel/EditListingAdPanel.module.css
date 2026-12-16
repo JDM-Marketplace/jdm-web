@@ -1,0 +1,122 @@
+@import '../../../../styles/customMediaQueries.css';
+
+.root {
+  flex-grow: 1;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 16px 0 16px;
+
+  @media (--viewportMedium) {
+    padding: 56px 24px 0 24px;
+  }
+}
+
+/* "‹ Back to Sell page" above the heading (new ads) */
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -12px 0 4px 0;
+  font-size: 14px;
+  font-weight: var(--fontWeightMedium);
+  color: var(--colorGrey700);
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--marketplaceColor);
+      text-decoration: underline;
+    }
+  }
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+
+  @media (--viewportMedium) {
+    margin-bottom: 48px;
+  }
+}
+
+.title {
+  /* Calmer than the template's 64px page h1, long listing titles wrap nicely */
+  font-weight: var(--fontWeightBold);
+  font-size: 28px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--colorGrey700);
+  margin: 0 0 12px 0;
+  padding: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+
+  @media (--viewportMedium) {
+    font-size: 40px;
+    line-height: 1.2;
+    margin: 0 0 16px 0;
+  }
+}
+
+.intro {
+  margin: 0 auto 6px auto;
+  padding: 0;
+  max-width: 560px;
+  color: var(--colorGrey700);
+  text-wrap: pretty;
+
+  @media (--viewportMedium) {
+    margin-bottom: 8px;
+  }
+}
+
+.form {
+  width: 100%;
+}
+
+/* JDM: notes about an ad kept in the browser for signed-out sellers (client feedback V1 #11) */
+.notice,
+.warning {
+  margin: -8px 0 24px 0;
+  padding: 12px 16px;
+  border-radius: var(--borderRadiusMedium);
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+
+  @media (--viewportMedium) {
+    margin-top: -16px;
+  }
+}
+
+.notice {
+  border: 1px solid var(--colorGrey100);
+  background-color: var(--colorGrey50);
+  color: var(--colorGrey700);
+}
+
+.warning {
+  border: 1px solid var(--colorAttention);
+  background-color: var(--colorGrey50);
+  color: var(--colorGrey800);
+}
+
+.noticeAction {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: var(--fontWeightSemiBold);
+  line-height: inherit;
+  color: var(--marketplaceColor);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--marketplaceColorDark);
+    }
+  }
+}

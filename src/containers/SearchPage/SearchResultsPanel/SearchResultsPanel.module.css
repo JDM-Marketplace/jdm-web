@@ -41,21 +41,15 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
+  /* JDM: two columns like the Miro search template, three once the page is wide enough
+     (the page shares the 1440px site width, SearchPage.module.css) */
   @media (--viewportMedium) {
-    padding: 0 0 96px 0;
-    grid-template-columns: repeat(2, 1fr);
+    padding: 0 0 48px 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (--viewportLarge) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  @media (min-width: 1440px) {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  @media (--viewportXLarge) {
-    grid-template-columns: repeat(5, 1fr);
+  @media (min-width: 1280px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -67,4 +61,11 @@
   /* margin-top: auto; pushes pagination to the end of the page. */
   margin-top: auto;
   background-color: transparent;
+  /* JDM: as much room below Back / Next as above (the cards' 72px / 48px bottom padding plus
+     the 14px / 16px gap), before the footer (client feedback) */
+  padding-bottom: 86px;
+
+  @media (--viewportMedium) {
+    padding-bottom: 64px;
+  }
 }

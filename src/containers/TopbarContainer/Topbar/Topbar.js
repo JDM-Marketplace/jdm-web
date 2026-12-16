@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import classNames from 'classnames';
 
 import appSettings from '../../../config/settings';
@@ -17,6 +17,7 @@ import {
   LinkedLogo,
   Modal,
   ModalMissingInformation,
+  NamedLink,
 } from '../../../components';
 import { getSearchPageResourceLocatorStringParams } from '../../SearchPage/SearchPage.shared';
 
@@ -31,9 +32,6 @@ import { getCurrentUserTypeRoles, showCreateListingLinkForUser } from '../../../
 
 const MAX_MOBILE_SCREEN_WIDTH = 1024;
 
-const SEARCH_DISPLAY_ALWAYS = 'always';
-const SEARCH_DISPLAY_NOT_LANDING_PAGE = 'notLandingPage';
-const SEARCH_DISPLAY_ONLY_SEARCH_PAGE = 'onlySearchPage';
 const MOBILE_MENU_BUTTON_ID = 'mobileMenuButton';
 const MOBILE_SEARCH_BUTTON_ID = 'mobileSearchButton';
 
@@ -209,6 +207,16 @@ const TopbarComponent = props => {
   };
 
   const showCreateListingsLink = showCreateListingLinkForUser(config, currentUser);
+
+  // The phone top bar's "Sell for FREE" button depends on currentUser. Until mount, use the
+  // anonymous rule on both SSR and the first client render so the markup matches.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  const showMobileSellLink = mounted
+    ? showCreateListingsLink
+    : showCreateListingLinkForUser(config, null);
   const { customer: isCustomer, provider: isProvider } = getCurrentUserTypeRoles(
     config,
     currentUser
@@ -282,19 +290,10 @@ const TopbarComponent = props => {
 
   const classes = classNames(rootClassName || css.root, className);
 
-  const { display: searchFormDisplay = SEARCH_DISPLAY_ALWAYS } = config?.topbar?.searchBar || {};
-
-  // Search form is shown conditionally depending on configuration and
-  // the current page.
-  const showSearchOnAllPages = searchFormDisplay === SEARCH_DISPLAY_ALWAYS;
-  const showSearchOnSearchPage =
-    searchFormDisplay === SEARCH_DISPLAY_ONLY_SEARCH_PAGE &&
-    ['SearchPage', 'SearchPageWithListingType'].includes(resolvedCurrentPage);
-  const showSearchNotOnLandingPage =
-    searchFormDisplay === SEARCH_DISPLAY_NOT_LANDING_PAGE && resolvedCurrentPage !== 'LandingPage';
-
-  const showSearchForm =
-    showSearchOnAllPages || showSearchOnSearchPage || showSearchNotOnLandingPage;
+  // JDM Marketplace: the top bar has no search bar on any page, so it looks the same everywhere
+  // (Miro "Navigation Menu"). Searching happens in the landing page hero and in the search page's
+  // Quick search filter, so the Console setting (Content > Top bar > Search bar) is not used.
+  const showSearchForm = false;
 
   const mobileSearchButtonMaybe = showSearchForm ? (
     <Button
@@ -308,6 +307,11 @@ const TopbarComponent = props => {
         ariaLabel={intl.formatMessage({ id: 'Topbar.searchIcon' })}
       />
     </Button>
+  ) : showMobileSellLink ? (
+    // JDM: the red "Sell for FREE" button on the right of the phone top bar
+    <NamedLink name="NewListingPage" className={css.mobileSellLink}>
+      <FormattedMessage id="Topbar.mobileSellCta" />
+    </NamedLink>
   ) : (
     <div className={css.searchMenu} />
   );

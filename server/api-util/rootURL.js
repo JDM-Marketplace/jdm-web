@@ -54,8 +54,10 @@ const port = rootURL => {
  */
 exports.getRootURL = options => {
   const { rootURL, useDevApiServerPort = false } = options || {};
-  const protocol = USING_SSL ? 'https' : 'http';
   const rUrl = rootURL || marketplaceRootUrl;
+  // JDM: an https root URL means https links (sitemaps, robots.txt) even when the host has not set
+  // REACT_APP_SHARETRIBE_USING_SSL (Kuberns staging served http:// sitemap links)
+  const protocol = USING_SSL || /^https:\/\//i.test(rUrl) ? 'https' : 'http';
   const portInRootUrl = port(rUrl);
   const portMaybe =
     portInRootUrl && useDevApiServer && useDevApiServerPort

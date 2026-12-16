@@ -32,6 +32,7 @@ import reducer, {
   loadData,
   setInitialValues,
   getShowListingImageParams,
+  sendInquiry,
 } from './ListingPage.duck';
 
 import ActionBar from './Notifications/ActionBar';
@@ -228,7 +229,7 @@ describe('ListingPage variants', () => {
     const listingRouteConfig = routeConfiguration.find(conf => conf.name === 'ListingPage');
     const ListingPage = listingRouteConfig.component;
 
-    const { getByPlaceholderText, getByRole, queryAllByRole, getByText } = render(
+    const { queryByPlaceholderText, getByRole, queryAllByRole, getByText } = render(
       <ListingPage {...props} />,
       {
         initialState,
@@ -238,9 +239,8 @@ describe('ListingPage variants', () => {
     );
 
     await waitFor(() => {
-      // Has main search in Topbar and it's a location search.
-      expect(getByPlaceholderText('TopbarSearchForm.placeholder')).toBeInTheDocument();
-      expect(screen.getByTestId('location-search')).toBeInTheDocument();
+      // JDM: no search bar in the Topbar
+      expect(queryByPlaceholderText('TopbarSearchForm.placeholder')).not.toBeInTheDocument();
 
       // Has hero (coverPhoto) section
       expect(screen.getByTestId('hero')).toBeInTheDocument();
@@ -284,7 +284,7 @@ describe('ListingPage variants', () => {
     const listingRouteConfig = routeConfiguration.find(conf => conf.name === 'ListingPage');
     const ListingPage = listingRouteConfig.component;
 
-    const { getByPlaceholderText, getByRole, queryAllByRole, getByText } = render(
+    const { queryByPlaceholderText, getByRole, queryAllByRole, getByText } = render(
       <ListingPage {...props} />,
       {
         initialState,
@@ -293,9 +293,8 @@ describe('ListingPage variants', () => {
       }
     );
     await waitFor(() => {
-      // Has main search in Topbar and it's a location search.
-      expect(getByPlaceholderText('TopbarSearchForm.placeholder')).toBeInTheDocument();
-      expect(screen.getByTestId('location-search')).toBeInTheDocument();
+      // JDM: no search bar in the Topbar
+      expect(queryByPlaceholderText('TopbarSearchForm.placeholder')).not.toBeInTheDocument();
 
       // Does not have hero (coverPhoto) section on carousel mode
       expect(screen.getByTestId('carousel')).toBeInTheDocument();
@@ -332,6 +331,177 @@ describe('ListingPage variants', () => {
   });
 });
 
+// JDM car listing (inquiry listing type) for the Miro listing page
+const jdmListingTypes = [
+  ...listingTypes,
+  {
+    id: 'standard-jdm-cars-listings',
+    transactionProcess: { name: 'default-inquiry', alias: 'default-inquiry/release-1' },
+    unitType: 'inquiry',
+    defaultListingFields: { images: true, description: true, price: true },
+  },
+];
+const jdmCarsOnly = { limitToCategoryIds: true, categoryIds: ['jdm-cars'] };
+const jdmListingFields = [
+  {
+    key: 'make',
+    scope: 'public',
+    schemaType: 'enum',
+    categoryConfig: jdmCarsOnly,
+    enumOptions: [{ option: 'nissan', label: 'Nissan' }],
+  },
+  {
+    key: 'model',
+    scope: 'public',
+    schemaType: 'enum',
+    categoryConfig: jdmCarsOnly,
+    enumOptions: [{ option: 'nissan-silvia', label: 'Silvia' }],
+  },
+  {
+    key: 'state',
+    scope: 'public',
+    schemaType: 'enum',
+    categoryConfig: jdmCarsOnly,
+    enumOptions: [{ option: 'vic', label: 'Victoria' }],
+  },
+  { key: 'year', scope: 'public', schemaType: 'long', categoryConfig: jdmCarsOnly },
+  { key: 'odometer', scope: 'public', schemaType: 'long', categoryConfig: jdmCarsOnly },
+];
+const jdmCategories = [{ id: 'jdm-cars', name: 'JDM Cars' }];
+const getJdmConfig = () => {
+  const config = getConfig('carousel');
+  return {
+    ...config,
+    listingTypes: { listingTypes: jdmListingTypes },
+    listingFields: { listingFields: jdmListingFields },
+    categories: { categories: jdmCategories },
+  };
+};
+const jdmId = 'jdm-listing-1';
+const jdmListing = createListing(
+  jdmId,
+  {
+    title: 'Clean S15 Spec R',
+    description: 'One owner.\nNever tracked.',
+    publicData: {
+      listingType: 'standard-jdm-cars-listings',
+      transactionProcessAlias: 'default-inquiry/release-1',
+      unitType: 'inquiry',
+      categoryLevel1: 'jdm-cars',
+      make: 'nissan',
+      model: 'nissan-silvia',
+      state: 'vic',
+      year: 2001,
+      odometer: 120000,
+    },
+  },
+  { author: createUser('user-1'), images: [] }
+);
+const jdmInitialState = {
+  ...initialState,
+  ListingPage: { ...initialState.ListingPage, id: jdmListing.id, reviews: [] },
+  marketplaceData: { entities: { listing: { [jdmId]: jdmListing } } },
+};
+
+describe('ListingPage JDM layout', () => {
+  it('shows a placeholder, not the template page, while the listing is still loading', async () => {
+    const config = getJdmConfig();
+    const routeConfiguration = getRouteConfiguration(config.layout);
+    const ListingPage = routeConfiguration.find(conf => conf.name === 'ListingPage').component;
+    // Opened from a listing card: the card's listing is in the store, the full one is on its way
+    const loadingState = {
+      ...jdmInitialState,
+      ListingPage: {
+        ...jdmInitialState.ListingPage,
+        showListingInProgress: true,
+        showListingFetchedForId: 'another-listing',
+      },
+    };
+    const props = {
+      params: { id: jdmId, slug: 'clean-s15-spec-r' },
+      scrollingDisabled: false,
+      onManageDisableScrolling: noop,
+      callSetInitialValues: noop,
+      setInitialValues: noop,
+    };
+
+    const { getByRole, queryByRole } = render(<ListingPage {...props} />, {
+      initialState: loadingState,
+      config,
+      routeConfiguration,
+    });
+
+    await waitFor(() => {
+      expect(getByRole('status')).toHaveTextContent('ListingPage.loadingListingMessage');
+    });
+    expect(queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+  });
+
+  it('renders breadcrumbs, the title, specs and the price box, without other listings', async () => {
+    const config = getJdmConfig();
+    const routeConfiguration = getRouteConfiguration(config.layout);
+    const ListingPage = routeConfiguration.find(conf => conf.name === 'ListingPage').component;
+    const props = {
+      params: { id: jdmId, slug: 'clean-s15-spec-r' },
+      scrollingDisabled: false,
+      onManageDisableScrolling: noop,
+      callSetInitialValues: noop,
+      setInitialValues: noop,
+    };
+
+    const { getByRole, getAllByRole, getByText, queryByRole, queryByTestId } = render(
+      <ListingPage {...props} />,
+      { initialState: jdmInitialState, config, routeConfiguration }
+    );
+
+    await waitFor(() => {
+      // Title is the h1 (client: "<h1>"), sections are h2
+      expect(getByRole('heading', { level: 1, name: 'Clean S15 Spec R' })).toBeInTheDocument();
+      expect(
+        getByRole('heading', { level: 2, name: 'ListingPage.jdm.specsTitle' })
+      ).toBeInTheDocument();
+      expect(
+        getByRole('heading', { level: 2, name: 'ListingPage.jdm.descriptionTitle' })
+      ).toBeInTheDocument();
+      // Not the template carousel layout
+      expect(queryByTestId('carousel')).not.toBeInTheDocument();
+    });
+    // Client feedback V1 #6: no "Other listings" section under the ad
+    expect(queryByRole('heading', { level: 2, name: /similar/i })).not.toBeInTheDocument();
+
+    // Breadcrumbs: Home > JDM Cars > Nissan > Silvia > title
+    const crumbs = within(getByRole('navigation', { name: 'JdmSeo.breadcrumbAriaLabel' }));
+    expect(crumbs.getByRole('link', { name: 'JdmSeo.breadcrumbCars' })).toHaveAttribute(
+      'href',
+      '/jdm-cars/'
+    );
+    expect(crumbs.getByRole('link', { name: 'Silvia' })).toHaveAttribute(
+      'href',
+      '/jdm-cars/nissan/silvia/'
+    );
+
+    // Specs are list items (client: "<li>"), Make and Model link to their search pages
+    const specs = within(
+      getByRole('heading', { name: 'ListingPage.jdm.specsTitle' }).parentNode
+    ).getAllByRole('listitem');
+    expect(specs.map(li => li.textContent)).toEqual([
+      'ListingPage.jdm.specMakeNissan',
+      'ListingPage.jdm.specModelSilvia',
+      'ListingPage.jdm.specYear2001',
+      'ListingPage.jdm.specLocationVictoria',
+      'ListingPage.jdm.specOdometerListingCard.odometer',
+    ]);
+    const specLinks = getAllByRole('link', { name: 'Nissan' });
+    expect(specLinks.some(a => a.getAttribute('href') === '/jdm-cars/nissan/')).toBe(true);
+
+    // No photos: a placeholder instead of an empty gallery
+    expect(getByText('ListingPage.jdm.noPhotos')).toBeInTheDocument();
+    // Price box
+    expect(getByRole('button', { name: /ListingPage.jdm.messageSeller/ })).toBeInTheDocument();
+    expect(getByText('ListingPage.jdm.seller')).toBeInTheDocument();
+  });
+});
+
 describe('Duck', () => {
   const listingFields = [];
   const config = {
@@ -364,6 +534,8 @@ describe('Duck', () => {
         sendInquiryInProgress: false,
         sendInquiryError: null,
         inquiryModalOpenForListingId: null,
+        showListingFetchedForId: null,
+        showListingInProgress: false,
       });
     });
 
@@ -851,5 +1023,89 @@ describe('ActionBar', () => {
       />
     );
     expect(actionBar.asFragment().firstChild).toBeNull();
+  });
+});
+
+describe('sendInquiry (Message Seller pop-up, inquiry process)', () => {
+  const inquiryListing = createListing('jdm-inquiry-listing', {
+    publicData: { transactionProcessAlias: 'default-inquiry/release-1', unitType: 'inquiry' },
+  });
+  const existingTxId = new UUID('existing-tx');
+  const newTxId = new UUID('new-tx');
+
+  const setup = ({ existing = [], queryFails = false } = {}) => {
+    const sdk = {
+      transactions: {
+        query: jest.fn(() =>
+          queryFails
+            ? Promise.reject(new Error('network'))
+            : Promise.resolve({ data: { data: existing } })
+        ),
+        initiate: jest.fn(() => Promise.resolve({ data: { data: { id: newTxId } } })),
+      },
+      messages: { send: jest.fn(() => Promise.resolve({})) },
+    };
+    const store = configureStore({
+      initialState: { ListingPage: reducer(undefined, { type: '@@INIT' }) },
+      sdk,
+    });
+    return { sdk, store };
+  };
+
+  it('adds the message to the buyer’s existing conversation about the listing', async () => {
+    const { sdk, store } = setup({ existing: [{ id: existingTxId, type: 'transaction' }] });
+
+    const txId = await store.dispatch(sendInquiry(inquiryListing, 'Still for sale?'));
+
+    expect(sdk.transactions.query).toHaveBeenCalledWith({
+      only: 'order',
+      listingId: inquiryListing.id,
+      processNames: 'default-inquiry',
+      perPage: 1,
+    });
+    expect(sdk.messages.send).toHaveBeenCalledWith({
+      transactionId: existingTxId,
+      content: 'Still for sale?',
+    });
+    expect(sdk.transactions.initiate).not.toHaveBeenCalled();
+    expect(txId).toEqual(existingTxId);
+  });
+
+  it('starts a new conversation when there is none', async () => {
+    const { sdk, store } = setup();
+
+    const txId = await store.dispatch(sendInquiry(inquiryListing, 'Is it available?'));
+
+    expect(sdk.transactions.initiate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        processAlias: 'default-inquiry/release-1',
+        params: {
+          listingId: inquiryListing.id,
+          protectedData: { inquiryMessage: 'Is it available?' },
+        },
+      })
+    );
+    expect(sdk.messages.send).not.toHaveBeenCalled();
+    expect(txId).toEqual(newTxId);
+  });
+
+  it('still sends the message when the lookup fails', async () => {
+    const { sdk, store } = setup({ queryFails: true });
+    const txId = await store.dispatch(sendInquiry(inquiryListing, 'Hi'));
+    expect(sdk.transactions.initiate).toHaveBeenCalledTimes(1);
+    expect(txId).toEqual(newTxId);
+  });
+
+  it('drops a second Send while the first is on its way (double click)', async () => {
+    const { sdk, store } = setup();
+
+    const first = store.dispatch(sendInquiry(inquiryListing, 'Hi'));
+    const second = store.dispatch(sendInquiry(inquiryListing, 'Hi'));
+
+    await expect(second).rejects.toMatchObject({ name: 'ConditionError' });
+    await first;
+    expect(sdk.transactions.query).toHaveBeenCalledTimes(1);
+    expect(sdk.transactions.initiate).toHaveBeenCalledTimes(1);
+    expect(store.getState().ListingPage.sendInquiryError).toBeNull();
   });
 });

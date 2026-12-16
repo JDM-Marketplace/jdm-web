@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { compose } from 'redux';
 import { withRouter } from 'react-router-dom';
 import { connect } from 'react-redux';
@@ -10,7 +10,6 @@ import {
   LISTING_PAGE_PARAM_TYPE_DRAFT,
   LISTING_PAGE_PARAM_TYPE_NEW,
   LISTING_PAGE_PARAM_TYPES,
-  LISTING_PAGE_PENDING_APPROVAL_VARIANT,
   NO_ACCESS_PAGE_POST_LISTINGS,
   NO_ACCESS_PAGE_USER_PENDING_APPROVAL,
   createSlug,
@@ -42,7 +41,9 @@ import {
   requestPublishListingDraft,
   requestUpdateListing,
   requestImageUpload,
-  removeListingImage,
+  removeListingImageFromAd,
+  restoreLocalImages,
+  requestHoldListingUntilEmailVerified,
   savePayoutDetails,
   selectFileUploads,
   selectFileUploadsDisabled,
@@ -51,6 +52,7 @@ import {
   uploadFile,
   clearUploadedFiles,
   downloadFile,
+  resetNewListingState,
 } from './EditListingPage.duck';
 import EditListingWizard from './EditListingWizard/EditListingWizard';
 import css from './EditListingPage.module.css';
@@ -147,6 +149,18 @@ const pickRenderableImages = (
  */
 export const EditListingPageComponent = props => {
   const intl = useIntl();
+  const { onResetNewListingState } = props;
+
+  // JDM: when leaving the page (e.g. after a new ad is published and we redirect to the
+  // "submitted" page), forget that ad. Otherwise the next "Post a new listing" visit
+  // still sees it as just published and redirects straight back to the submitted page.
+  useEffect(() => {
+    return () => {
+      if (onResetNewListingState) {
+        onResetNewListingState();
+      }
+    };
+  }, [onResetNewListingState]);
   const {
     currentUser,
     createStripeAccountError,
@@ -183,6 +197,9 @@ export const EditListingPageComponent = props => {
     onUploadFile,
     onClearUploadedFiles,
     onDownloadFile,
+    isAuthenticated,
+    onHoldListingUntilEmailVerified,
+    onRestoreLocalImages,
   } = props;
 
   const { id, type, returnURLType } = params;
@@ -205,7 +222,32 @@ export const EditListingPageComponent = props => {
   const hasStripeOnboardingDataIfNeeded = returnURLType ? !!currentUser?.id : true;
   const showWizard = hasStripeOnboardingDataIfNeeded && (isNewURI || currentListing.id);
 
-  if (!isUserAuthorized(currentUser)) {
+  // JDM: signed-out visitors can fill in a new ad and sign up when they submit it (client
+  // feedback V1 #11). Any other ad page (a draft, editing an ad) needs them to log in first.
+  const isGuest = !isAuthenticated;
+  const heldListing = page.heldListingId
+    ? ensureOwnListing(getOwnListing(page.heldListingId))
+    : null;
+
+  if (isGuest && !isNewURI) {
+    return (
+      <NamedRedirect
+        name="LoginPage"
+        state={{ from: `${location.pathname}${location.search}${location.hash}` }}
+      />
+    );
+  } else if (isNewListingFlow && heldListing?.id) {
+    // The ad is saved and waits for the seller to verify their email
+    return (
+      <NamedRedirect
+        name="ListingSubmittedPage"
+        params={{
+          id: heldListing.id.uuid,
+          slug: createSlug(heldListing.attributes.title || ''),
+        }}
+      />
+    );
+  } else if (!isGuest && !isUserAuthorized(currentUser)) {
     return (
       <NamedRedirect
         name="NoAccessPage"
@@ -227,13 +269,13 @@ export const EditListingPageComponent = props => {
     // redirect to listing page
     const listingSlug = currentListing ? createSlug(currentListing.attributes.title) : null;
 
+    // JDM: new ads wait for operator approval, show the "We'll take care of the rest" page.
     const redirectProps = isPendingApproval
       ? {
-          name: 'ListingPageVariant',
+          name: 'ListingSubmittedPage',
           params: {
             id: listingId.uuid,
             slug: listingSlug,
-            variant: LISTING_PAGE_PENDING_APPROVAL_VARIANT,
           },
         }
       : {
@@ -269,6 +311,7 @@ export const EditListingPageComponent = props => {
       createStripeAccountError,
       addExceptionError,
       deleteExceptionError,
+      holdListingError: page.holdListingError,
     };
     // TODO: is this dead code? (shouldRedirectAfterPosting is checked before)
     const newListingPublished =
@@ -289,11 +332,14 @@ export const EditListingPageComponent = props => {
 
     return (
       <Page title={intl.formatMessage({ id: titleId })} scrollingDisabled={scrollingDisabled}>
-        <TopbarContainer
-          mobileRootClassName={css.mobileTopbar}
-          desktopClassName={css.desktopTopbar}
-          mobileClassName={css.mobileTopbar}
-        />
+        {/* Sticky like the shared layouts (LayoutSingleColumn), which this page doesn't use */}
+        <div className={css.topbar}>
+          <TopbarContainer
+            mobileRootClassName={css.mobileTopbar}
+            desktopClassName={css.desktopTopbar}
+            mobileClassName={css.mobileTopbar}
+          />
+        </div>
         <EditListingWizard
           id="EditListingWizard"
           className={css.wizard}
@@ -325,7 +371,9 @@ export const EditListingPageComponent = props => {
           onManageDisableScrolling={onManageDisableScrolling}
           stripeOnboardingReturnURL={params.returnURLType}
           updatedTab={page.updatedTab}
-          updateInProgress={page.updateInProgress || page.createListingDraftInProgress}
+          updateInProgress={
+            page.updateInProgress || page.createListingDraftInProgress || page.holdListingInProgress
+          }
           payoutDetailsSaveInProgress={page.payoutDetailsSaveInProgress}
           payoutDetailsSaved={page.payoutDetailsSaved}
           stripeAccountFetched={stripeAccountFetched}
@@ -343,6 +391,10 @@ export const EditListingPageComponent = props => {
           onUploadFile={onUploadFile}
           onClearUploadedFiles={onClearUploadedFiles}
           onDownloadFile={onDownloadFile}
+          isGuest={isGuest}
+          adDraftStorageFailed={page.adDraftStorageFailed}
+          onRestoreLocalImages={onRestoreLocalImages}
+          onHoldListingUntilEmailVerified={onHoldListingUntilEmailVerified}
         />
       </Page>
     );
@@ -354,11 +406,14 @@ export const EditListingPageComponent = props => {
     };
     return (
       <Page title={intl.formatMessage(loadingPageMsg)} scrollingDisabled={scrollingDisabled}>
-        <TopbarContainer
-          mobileRootClassName={css.mobileTopbar}
-          desktopClassName={css.desktopTopbar}
-          mobileClassName={css.mobileTopbar}
-        />
+        {/* Sticky like the shared layouts (LayoutSingleColumn), which this page doesn't use */}
+        <div className={css.topbar}>
+          <TopbarContainer
+            mobileRootClassName={css.mobileTopbar}
+            desktopClassName={css.desktopTopbar}
+            mobileClassName={css.mobileTopbar}
+          />
+        </div>
       </Page>
     );
   }
@@ -382,7 +437,7 @@ const mapStateToProps = state => {
     return listings.length === 1 ? listings[0] : null;
   };
 
-  const { authScopes } = state.auth;
+  const { authScopes, isAuthenticated } = state.auth;
 
   return {
     getAccountLinkInProgress,
@@ -398,6 +453,7 @@ const mapStateToProps = state => {
     page,
     scrollingDisabled: isScrollingDisabled(state),
     authScopes,
+    isAuthenticated,
     fileUploads: selectFileUploads(state),
     fileUploadsDisabled: selectFileUploadsDisabled(state),
     hasPendingFileUploads: selectHasPendingFileUploads(state),
@@ -421,10 +477,14 @@ const mapDispatchToProps = dispatch => ({
   onPayoutDetailsSubmit: (values, isUpdateCall) =>
     dispatch(savePayoutDetails(values, isUpdateCall)),
   onGetStripeConnectAccountLink: params => dispatch(getStripeConnectAccountLink(params)),
-  onRemoveListingImage: imageId => dispatch(removeListingImage(imageId)),
+  onRemoveListingImage: imageId => dispatch(removeListingImageFromAd(imageId)),
+  onRestoreLocalImages: images => dispatch(restoreLocalImages(images)),
+  onHoldListingUntilEmailVerified: listingId =>
+    dispatch(requestHoldListingUntilEmailVerified(listingId)),
   onUploadFile: (file, tempId) => dispatch(uploadFile(file, tempId)),
   onClearUploadedFiles: tempIds => dispatch(clearUploadedFiles(tempIds)),
   onDownloadFile: fileAttachmentId => dispatch(downloadFile(fileAttachmentId)),
+  onResetNewListingState: () => dispatch(resetNewListingState()),
 });
 
 // Note: it is important that the withRouter HOC is **outside** the
