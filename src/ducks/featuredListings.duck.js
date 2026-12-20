@@ -8,7 +8,7 @@ import { JDM_CARD_PUBLIC_DATA_FIELDS } from '../util/jdmFields';
 const MAX_LISTING_COUNT = 20;
 // JDM: the landing page shows 3 rows of 5 cars and 1 row of 5 parts (client feedback V1 #34).
 // Sections are matched by their anchor ID in Console.
-const SECTION_LISTING_COUNT = { 'latest-cars': 15, 'latest-parts': 5 };
+const SECTION_LISTING_COUNT = { 'latest-cars': 10, 'latest-parts': 10 };
 
 // ================ HELPERS ==================== //
 
