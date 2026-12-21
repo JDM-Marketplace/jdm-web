@@ -523,8 +523,8 @@ select:hover {
 }
 select:focus {
   background-color: #fff;
-  border-color: #80bdff;
-  box-shadow: 0 0 0 0.2rem rgb(0 123 255 / 25%);
+  border-color: var(--marketplaceColor);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--marketplaceColor) 20%, transparent);
   transition: all ease-in-out 100ms;
 }
 select:disabled {
@@ -575,8 +575,8 @@ textarea:hover {
 input:focus,
 textarea:focus {
   background-color: #fff;
-  border-color: #80bdff;
-  box-shadow: 0 0 0 0.2rem rgb(0 123 255 / 25%);
+  border-color: var(--marketplaceColor);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--marketplaceColor) 20%, transparent);
   transition: all ease-in-out 100ms;
 }
 input:disabled,
@@ -924,8 +924,8 @@ textarea {
 }
 .marketplaceInputStyles:focus {
   background-color: #fff;
-  border-color: #80bdff;
-  box-shadow: 0 0 0 0.2rem rgb(0 123 255 / 25%);
+  border-color: var(--marketplaceColor);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--marketplaceColor) 20%, transparent);
   transition: all ease-in-out 100ms;
 }
 .marketplaceInputStyles:disabled {
