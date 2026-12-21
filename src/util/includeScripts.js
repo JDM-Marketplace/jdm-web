@@ -8,6 +8,19 @@ const MAPBOX_SCRIPT_ID = 'mapbox_GL_JS';
 const GOOGLE_MAPS_SCRIPT_ID = 'GoogleMapsApi';
 const STRIPE_SCRIPT_ID = 'stripe_js_v3';
 
+// JDM: Google Tag Manager container for the client's ads (Facebook etc.).
+// It loads on the live site only, so dev, staging and localhost send no data to it.
+const GOOGLE_TAG_MANAGER_ID = 'GTM-KK4CCRN2';
+const GOOGLE_TAG_MANAGER_HOSTS = ['jdmmarketplace.com.au', 'www.jdmmarketplace.com.au'];
+
+const isGoogleTagManagerHost = rootURL => {
+  try {
+    return GOOGLE_TAG_MANAGER_HOSTS.includes(new URL(rootURL).hostname);
+  } catch (e) {
+    return false;
+  }
+};
+
 /** Dispatched on `window` when Stripe.js has loaded (`window.Stripe` is available). */
 export const STRIPE_JS_LOADED_EVENT = 'stripe-js-loaded';
 
@@ -167,6 +180,24 @@ export const IncludeScripts = props => {
         cookie_flags: 'SameSite=None;Secure',
       });
     }
+  }
+
+  if (isGoogleTagManagerHost(rootURL)) {
+    // Google Tag Manager, as the container's install instructions give it.
+    analyticsLibraries.push(
+      <script
+        key="gtm.js"
+        async
+        src={`https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_MANAGER_ID}`}
+      ></script>
+    );
+    analyticsLibraries.push(
+      <script key="gtm-datalayer">
+        {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+      </script>
+    );
   }
 
   if (plausibleDomains) {
