@@ -18,11 +18,10 @@ import css from './SectionListings.module.css';
 
 // JDM: the landing page's "Latest JDM Cars" and "Latest JDM Parts" sections (anchor IDs set in
 // Console) show a grid instead of the carousel, with the "View all" link at the header's end
-// (client feedback V1 #34). Parts sit on a grey band in one row, which scrolls sideways on
-// narrower screens.
+// (client feedback V1 #34). Both are 2 rows of 5 on desktop; parts sit on a grey band.
 const GRID_SECTIONS = {
   'latest-cars': { listClassName: css.grid },
-  'latest-parts': { listClassName: css.row, isBand: true },
+  'latest-parts': { listClassName: css.grid, isBand: true },
 };
 
 const KEY_ARROW_LEFT = 'ArrowLeft';
@@ -200,11 +199,7 @@ const ListingCarouselComponent = props => {
   }
 
   return (
-    <ul
-      className={gridClassName || getColumnCSS(numColumns, false)}
-      ref={sliderRef}
-      role="list"
-    >
+    <ul className={gridClassName || getColumnCSS(numColumns, false)} ref={sliderRef} role="list">
       {listings.map(listing => (
         <li key={listing.id.uuid} className={css.listItem}>
           <ListingCard

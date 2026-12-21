@@ -81,6 +81,46 @@
   }
 }
 
+/* Quick search: a full row over Make / Model / Location / Price */
+.keywordsField {
+  grid-column: 1 / -1;
+}
+
+.keywordsInputWrapper {
+  position: relative;
+}
+
+.keywordsIcon {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 14px;
+  transform: translateY(-50%);
+  color: var(--colorGrey500);
+  pointer-events: none;
+}
+
+.keywordsInput {
+  width: 100%;
+  height: 48px;
+  padding-block: 0;
+  padding-inline: 42px 14px;
+  margin: 0;
+  font-size: 16px;
+  color: var(--colorGrey700);
+  background-color: var(--colorWhite);
+  border: 1px solid var(--colorGrey300);
+  border-radius: var(--borderRadiusMedium);
+
+  &::placeholder {
+    color: var(--colorGrey500);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--marketplaceColor);
+    outline-offset: 2px;
+  }
+}
+
 /* JDM Cars / JDM Parts radios under the fields */
 .types {
   display: flex;
