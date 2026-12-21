@@ -64,6 +64,10 @@ const defaultDirectives = {
     '*.g.doubleclick.net',
     '*.google.com',
 
+    // Meta Pixel (live site only, see src/util/includeScripts.js)
+    'connect.facebook.net',
+    'www.facebook.com',
+
     // Plausible analytics
     'plausible.io',
     '*.plausible.io',
@@ -112,6 +116,9 @@ const defaultDirectives = {
     '*.google.com',
     'google.com',
 
+    // Meta Pixel
+    'www.facebook.com',
+
     // Youtube (static image)
     '*.ytimg.com',
 
@@ -128,6 +135,8 @@ const defaultDirectives = {
     '*.google-analytics.com',
     'www.googleadservices.com',
     '*.g.doubleclick.net',
+    // Meta Pixel
+    'connect.facebook.net',
     'js.stripe.com',
     // Plausible analytics
     'plausible.io',

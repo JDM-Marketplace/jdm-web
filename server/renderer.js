@@ -138,6 +138,8 @@ exports.render = function(requestUrl, context, data, renderApp, webExtractor, no
       link: head.link.toString(),
       meta: head.meta.toString(),
       script: head.script.toString(),
+      // JDM: <noscript> tags from Helmet (the Meta Pixel fallback image)
+      noscript: head.noscript.toString(),
       preloadedStateScript,
       ssrStyles: webExtractor.getStyleTags(),
       ssrLinks: webExtractor.getLinkTags(),

@@ -24,7 +24,11 @@ import './styles/marketplaceDefaults.css';
 // Configs and store setup
 import appSettings from './config/settings';
 import defaultConfig from './config/configDefault';
-import { LoggingAnalyticsHandler, GoogleAnalyticsHandler } from './analytics/handlers';
+import {
+  LoggingAnalyticsHandler,
+  GoogleAnalyticsHandler,
+  MetaPixelHandler,
+} from './analytics/handlers';
 import configureStore from './store';
 
 // Utils
@@ -114,6 +118,9 @@ const setupAnalyticsHandlers = googleAnalyticsId => {
       handlers.push(new GoogleAnalyticsHandler());
     }
   }
+
+  // JDM: Meta Pixel page views on in-app navigation (no-op where the pixel isn't loaded)
+  handlers.push(new MetaPixelHandler());
 
   return handlers;
 };

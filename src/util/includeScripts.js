@@ -8,14 +8,15 @@ const MAPBOX_SCRIPT_ID = 'mapbox_GL_JS';
 const GOOGLE_MAPS_SCRIPT_ID = 'GoogleMapsApi';
 const STRIPE_SCRIPT_ID = 'stripe_js_v3';
 
-// JDM: Google Tag Manager container for the client's ads (Facebook etc.).
-// It loads on the live site only, so dev, staging and localhost send no data to it.
+// JDM: the client's ad tracking (Google Tag Manager and Meta Pixel).
+// They load on the live site only, so dev, staging and localhost send them no data.
 const GOOGLE_TAG_MANAGER_ID = 'GTM-KK4CCRN2';
-const GOOGLE_TAG_MANAGER_HOSTS = ['jdmmarketplace.com.au', 'www.jdmmarketplace.com.au'];
+const META_PIXEL_ID = '1036986819480080';
+const LIVE_SITE_HOSTS = ['jdmmarketplace.com.au', 'www.jdmmarketplace.com.au'];
 
-const isGoogleTagManagerHost = rootURL => {
+const isLiveSite = rootURL => {
   try {
-    return GOOGLE_TAG_MANAGER_HOSTS.includes(new URL(rootURL).hostname);
+    return LIVE_SITE_HOSTS.includes(new URL(rootURL).hostname);
   } catch (e) {
     return false;
   }
@@ -182,7 +183,9 @@ export const IncludeScripts = props => {
     }
   }
 
-  if (isGoogleTagManagerHost(rootURL)) {
+  const isLive = isLiveSite(rootURL);
+
+  if (isLive) {
     // Google Tag Manager, as the container's install instructions give it.
     analyticsLibraries.push(
       <script
@@ -197,6 +200,28 @@ export const IncludeScripts = props => {
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());`}
       </script>
+    );
+
+    // Meta Pixel, as Meta's install instructions give it. It tracks the first PageView;
+    // in-app navigation sends the next ones (MetaPixelHandler in src/analytics/handlers.js).
+    analyticsLibraries.push(
+      <script key="meta-pixel">
+        {`!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${META_PIXEL_ID}');
+fbq('track', 'PageView');`}
+      </script>
+    );
+    analyticsLibraries.push(
+      <noscript key="meta-pixel-noscript">
+        {`<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1" />`}
+      </noscript>
     );
   }
 

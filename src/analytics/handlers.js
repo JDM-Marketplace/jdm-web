@@ -4,6 +4,16 @@ export class LoggingAnalyticsHandler {
   }
 }
 
+// JDM: Meta Pixel (included on the live site only in util/includeScripts.js).
+// The pixel script tracks the first PageView itself; this sends one for each in-app navigation.
+export class MetaPixelHandler {
+  trackPageView(canonicalPath, previousPath) {
+    if (previousPath && window.fbq) {
+      window.fbq('track', 'PageView');
+    }
+  }
+}
+
 // Google Analytics 4 (GA4) using gtag.js script, which is included in util/includeScripts.js
 export class GoogleAnalyticsHandler {
   trackPageView(canonicalPath, previousPath) {
