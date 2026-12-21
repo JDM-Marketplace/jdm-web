@@ -71,6 +71,11 @@
       padding: 32px;
     }
 
+    /* Desktop: the hero search's Quick search field sits in the card's top right corner */
+    @media (--viewportLarge) {
+      position: relative;
+    }
+
     & h1 {
       justify-self: start;
       max-width: 15ch;

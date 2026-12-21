@@ -79,4 +79,20 @@ describe('HeroListingSearch', () => {
 
     expect(mockPush).toHaveBeenCalledWith('/jdm-parts/universal/vic/');
   });
+
+  it('sends a quick search to the search page with the other filters', async () => {
+    const user = userEvent.setup();
+    render(<HeroListingSearch />, { config });
+
+    await user.type(screen.getByLabelText('HeroListingSearch.keywordsLabel'), '  RB25 turbo ');
+    await user.selectOptions(screen.getByLabelText('HeroListingSearch.makeLabel'), 'nissan');
+    await user.click(screen.getByRole('button', { name: 'HeroListingSearch.submit' }));
+
+    const url = mockPush.mock.calls[0][0];
+    expect(url.startsWith('/s')).toBe(true);
+    const params = new URLSearchParams(url.split('?')[1]);
+    expect(params.get('keywords')).toBe('RB25 turbo');
+    expect(params.get('pub_make')).toBe('nissan');
+    expect(params.get('pub_categoryLevel1')).toBe('jdm-cars');
+  });
 });

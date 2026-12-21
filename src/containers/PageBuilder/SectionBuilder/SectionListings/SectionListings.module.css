@@ -315,7 +315,8 @@
   }
 }
 
-/* Cars: 2 columns on phones, 3 on tablets and small laptops, 5 from 1280px (3 rows of 5) */
+/* Cars and parts: 2 columns on phones, 3 on tablets and small laptops, 5 from 1280px
+   (2 rows of 5) */
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -333,53 +334,16 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
-  /* 7 full rows on phones instead of 7 and a half */
-  @media (max-width: 767px) {
-    & .listItem:nth-child(n + 15) {
+  /* 3 full rows of 3 on tablets instead of 3 and a lone card */
+  @media (min-width: 768px) and (max-width: 1279px) {
+    & .listItem:nth-child(n + 10) {
       display: none;
     }
   }
 }
 
-/* Parts: one row of 5 from 1280px; below that the row scrolls sideways and the next card peeks
-   in at the edge, with cards about as wide as the car grid's */
-.row {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 16px) / 1.8);
-  gap: 16px;
-  margin: 0;
-  padding: 0 0 4px 0;
-  list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  @media (--viewportMedium) {
-    grid-auto-columns: calc((100% - 48px) / 3.2);
-    gap: 24px;
-  }
-
-  @media (min-width: 1280px) {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding: 0;
-    overflow: visible;
-  }
-
-  & .listItem {
-    scroll-snap-align: start;
-  }
-}
-
 /* Undo the carousel sizing: grid tracks size the cards */
-.grid,
-.row {
+.grid {
   & .listItem {
     display: block;
     min-width: 0;
